@@ -1,0 +1,32 @@
+server:
+  # 8888 被占用时可设环境变量：$env:SERVER_PORT="8889"（前端 .env 里 API 端口需一致）
+  port: ${SERVER_PORT:8888}
+
+spring:
+  application:
+    name: carbon-v2-backend
+  datasource:
+    # 连接信息可用环境变量覆盖：MYSQL_URL、MYSQL_USER、MYSQL_PASSWORD（无需改文件）
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/carbon_v2?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:mapper/**/*.xml
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_in_production_please}
+    expires-seconds: ${JWT_EXPIRES_SECONDS:7200}
+  # Neo4j：关闭时不创建 Driver；开启后启动时全量同步 kg_edge/kg_fact，关系/路径查询优先走 Neo4j，失败回退 MySQL
+  neo4j:
+    enabled: ${NEO4J_ENABLED:false}
+    uri: ${NEO4J_URI:bolt://localhost:7687}
+    username: ${NEO4J_USERNAME:neo4j}
+    password: ${NEO4J_PASSWORD:password}
+    database: ${NEO4J_DATABASE:neo4j}

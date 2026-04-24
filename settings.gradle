@@ -1,0 +1,3 @@
+rootProject.name = 'carbon-v2'
+
+include 'backend'

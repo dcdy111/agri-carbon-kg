@@ -1,0 +1,189 @@
+/* 登录/注册页：生态科技风，全屏背景使用 background1.jpg（与产品主视觉一致） */
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+html,
+body {
+	min-height: 100vh;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	display: block;
+	min-height: 100vh;
+
+	/* 主视觉背景：农作物碳效 / 碳中和主题图 */
+	background-image: url("~@/assets/image/background1.jpg");
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-attachment: fixed;
+}
+
+/* 登录/注册卡片固定在视口右下角（#app 全屏时 flex 无法把内层 .box 推到底部） */
+.box {
+	position: fixed;
+	right: clamp(16px, 4vw, 48px);
+	bottom: clamp(16px, 4vh, 40px);
+	z-index: 100;
+	width: 380px;
+	min-height: 420px;
+	max-height: calc(100vh - clamp(32px, 8vh, 80px));
+	overflow-y: auto;
+	overflow-x: hidden;
+	border-radius: 12px;
+	margin: 0;
+	padding: 35px 40px;
+	background: #fdfcfc;
+	border: 3px solid #31b333;
+}
+
+form {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+}
+
+h3 {
+	color: #31b333;
+	font-weight: 500;
+	text-align: center;
+	letter-spacing: 0.1em;
+}
+
+.inputBox {
+	position: relative;
+	width: 300px;
+	margin-top: 30px;
+	opacity: 85%;
+}
+
+.inputBox input {
+	position: relative;
+	width: 100%;
+	padding: 5px 0px 2px;
+	background: transparent;
+	outline: none;
+	box-shadow: none;
+	border: none;
+	color: #23242a;
+	font-size: 1em;
+	letter-spacing: 0.05em;
+	transition: 0.5s;
+	z-index: 10;
+}
+
+.inputBox span {
+	position: absolute;
+	left: 0;
+	padding: 5px 0px 2px;
+	pointer-events: none;
+	font-size: 1em;
+	color: #23242a;
+	letter-spacing: 0.05em;
+	transition: 0.5s;
+}
+
+.inputBox input:valid~span,
+.inputBox input:focus~span {
+	color: #31b333;
+	transform: translateX(0px) translateY(-34px);
+	font-size: 0.75em;
+}
+
+.inputBox i {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 2px;
+	background: #31b333;
+	border-radius: 4px;
+	overflow: hidden;
+	transition: 0.5s;
+	pointer-events: none;
+	z-index: 9;
+}
+
+.inputBox input:valid~i,
+.inputBox input:focus~i {
+	height: 44px;
+}
+
+.links {
+	display: flex;
+	justify-content: space-between;
+}
+
+.links a {
+	margin: 10px 0;
+	font-size: 0.75em;
+	color: #464444;
+	text-decoration: none;
+}
+
+.links1 {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0 4px;
+}
+
+.submitBtn {
+	border: none;
+	outline: none;
+	padding: 11px 25px;
+	background: #31b333;
+	color: #fff;
+	cursor: pointer;
+	border-radius: 4px;
+	font-weight: 600;
+	width: 100%;
+	max-width: 200px;
+	margin-top: 10px;
+}
+
+.submitBtn:active {
+	opacity: 0.85;
+}
+
+.links a:hover,
+.links a:nth-child(2) {
+	color: #31b333;
+}
+
+input[type="submit"] {
+	border: none;
+	outline: none;
+	padding: 11px 25px;
+	background: #31b333;
+	cursor: pointer;
+	border-radius: 4px;
+	font-weight: 600;
+	width: 100px;
+	margin-top: 10px;
+}
+
+input[type="submit"]:active {
+	opacity: 0.8;
+}
+
+.login-title-img {
+	width: 370px;
+	/* 铺满表单 */
+	/* height: 160px;               想再高就调 */
+	object-fit: cover;
+	/* 不变形 */
+	border-radius: 8px 8px 0 0;
+	/* 仅上方圆角 */
+	display: block;
+	margin: 0 0 20px;
+	margin-left: -40px;
+	/* 底部留间距 */
+}

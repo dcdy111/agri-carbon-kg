@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.carbon.v2.api.v1.mapper.PortalVisualPayloadMapper">
+
+    <select id="selectPayloadJson" resultType="java.lang.String">
+        SELECT payload_json FROM portal_visual_payload WHERE payload_key = #{payloadKey}
+    </select>
+
+    <insert id="insertPayload">
+        INSERT INTO portal_visual_payload (payload_key, payload_json) VALUES (#{payloadKey}, #{payloadJson})
+    </insert>
+</mapper>

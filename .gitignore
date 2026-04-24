@@ -1,0 +1,35 @@
+# Python
+venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# ML Models
+*.pkl
+*.cbm
+*.joblib
+
+# Frontend
+frontend/node_modules/
+frontend/.env.local
+
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

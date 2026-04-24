@@ -1,0 +1,1133 @@
+<template>
+  <div class="agent-container">
+    <!-- 左侧对话列表 -->
+    <div class="agent-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-area">
+          <button class="home-btn" @click="goBack" title="返回主页">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <path d="M9 22V12h6v10"/>
+            </svg>
+          </button>
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L4 10L16 18L28 10L16 2Z" stroke="#fff" stroke-width="1.5" fill="none"/>
+            <path d="M4 16L16 24L28 16" stroke="#fff" stroke-width="1.5" fill="none"/>
+            <path d="M4 22L16 30L28 22" stroke="#fff" stroke-width="1.5" fill="none"/>
+          </svg>
+          <span class="logo-text">智禾碳枢</span>
+        </div>
+        <button class="new-chat-btn" @click="createNewChat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-linecap="round"/>
+          </svg>
+          <span>新建对话</span>
+        </button>
+      </div>
+
+      <div class="conversation-list">
+        <div 
+          v-for="chat in conversations" 
+          :key="chat.id"
+          :class="['conversation-item', { active: currentChatId === chat.id }]"
+          @click="switchChat(chat.id)"
+        >
+          <div class="conv-info">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="conv-title" v-if="!chat.editing" @dblclick="startEditChat(chat)">
+              {{ chat.title }}
+            </span>
+            <input 
+              v-else
+              v-model="chat.title"
+              class="conv-title-input"
+              @blur="saveEditChat(chat)"
+              @keyup.enter="saveEditChat(chat)"
+              autofocus
+            />
+          </div>
+          <div class="conv-actions" v-if="!chat.editing">
+            <button class="conv-action-btn" @click.stop="startEditChat(chat)" title="重命名">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </button>
+            <button class="conv-action-btn delete" @click.stop="deleteChat(chat.id)" title="删除">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">{{ meInitial }}</div>
+          <div class="user-detail">
+            <div class="user-name">{{ meName || '访客' }}</div>
+            <div class="user-plan">{{ meTier }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中间对话区 -->
+    <div class="agent-chat">
+      <div class="chat-header">
+        <h2>AI 智能助手</h2>
+        <p>支持碳汇计算、碳排放分析、农业知识问答</p>
+      </div>
+
+      <div class="chat-messages" ref="messagesContainer">
+        <div v-if="currentMessages.length === 0" class="empty-chat">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">开始对话</div>
+          <div class="empty-desc">输入问题，AI 智能助手为您解答</div>
+        </div>
+        <div v-for="(msg, idx) in currentMessages" :key="idx" class="message" :class="msg.role">
+          <div class="message-avatar">{{ msg.role === 'user' ? meInitial : 'AI' }}</div>
+          <div class="message-content">
+            <div class="message-text">{{ msg.content }}</div>
+            <div v-if="msg.files && msg.files.length" class="message-files">
+              <div v-for="file in msg.files" :key="file.name" class="file-tag">
+                <span>📎 {{ file.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="loading" class="message assistant">
+          <div class="message-avatar">AI</div>
+          <div class="message-content">
+            <div class="thinking-indicator">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="thinking-text">正在思考...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="quick-questions" v-if="quickQuestions.length">
+          <button 
+            v-for="q in quickQuestions" 
+            :key="q"
+            class="quick-btn"
+            @click="sendQuickQuestion(q)"
+          >
+            {{ q }}
+          </button>
+        </div>
+
+        <div class="input-wrapper">
+          <div class="file-preview" v-if="uploadedFiles.length">
+            <div v-for="file in uploadedFiles" :key="file.name" class="preview-item">
+              <span>{{ file.name }}</span>
+              <button @click="removeFile(file)">×</button>
+            </div>
+          </div>
+          <div class="input-container">
+            <textarea
+              v-model="userInput"
+              @keydown.enter.prevent="sendMessage"
+              placeholder="输入您的问题... (按 Enter 发送)"
+              rows="2"
+              ref="inputTextarea"
+            ></textarea>
+            <div class="input-actions">
+              <label class="upload-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+                <input type="file" multiple @change="handleFileUpload" style="display: none" accept="image/*,.pdf,.doc,.docx,.txt" />
+              </label>
+              <button class="send-btn" @click="sendMessage" :disabled="loading || (!userInput.trim() && uploadedFiles.length === 0)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧面板 -->
+    <div class="agent-sidepanel">
+      <!-- 实时知识图谱 -->
+      <div class="panel-section graph-section">
+        <div class="section-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d5a3b" stroke-width="1.5">
+            <circle cx="12" cy="12" r="3" stroke="currentColor"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor"/>
+          </svg>
+          <span>实时知识图谱</span>
+        </div>
+        <div class="graph-container" v-if="currentGraphData">
+          <div ref="graphChart" class="graph-chart"></div>
+        </div>
+        <div v-else class="empty-graph">
+          <span>发送消息后，知识图谱将在此显示</span>
+        </div>
+      </div>
+
+      <!-- 推理逻辑 -->
+      <div class="panel-section reasoning-section">
+        <div class="section-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d5a3b" stroke-width="1.5">
+            <path d="M2 12h4l2-5 3 10 2-7 3 4 2-3 2 5" stroke="currentColor" fill="none"/>
+          </svg>
+          <span>推理逻辑 & 计算过程</span>
+        </div>
+        <div class="reasoning-container" v-if="currentReasoningChain && currentReasoningChain.length">
+          <div class="reasoning-step" v-for="(step, idx) in currentReasoningChain" :key="idx">
+            <div class="step-marker">{{ idx + 1 }}</div>
+            <div class="step-content">{{ step }}</div>
+          </div>
+        </div>
+        <div v-else class="empty-reasoning">
+          <span>发送消息后，推理过程将在此显示</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import * as echarts from 'echarts'
+import axios from 'axios'
+import { API_BASE, API_PATHS } from '@/config/api.js'
+import { adminAuthHeaders } from '@/utils/adminAuth.js'
+import { sendToAgent } from '@/utils/agentApi'
+
+const STORAGE_KEY = 'agent_conversations'
+
+export default {
+  name: 'AgentPage',
+  data() {
+    return {
+      conversations: [],
+      currentChatId: null,
+      userInput: '',
+      loading: false,
+      uploadedFiles: [],
+      currentGraphData: null,
+      currentReasoningChain: null,
+      graphChart: null,
+      quickQuestions: [],
+      meName: '',
+      meTier: '',
+      meInitial: '访'
+    }
+  },
+  computed: {
+    currentMessages() {
+      const chat = this.conversations.find(c => c.id === this.currentChatId)
+      return chat ? chat.messages : []
+    }
+  },
+  mounted() {
+    this.loadConversations()
+    if (this.conversations.length === 0) {
+      this.createNewChat()
+    }
+    this.fetchMe()
+  },
+  methods: {
+    async fetchMe() {
+      try {
+        const token = sessionStorage.getItem('access_token')
+        if (!token) return
+        const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, { headers: adminAuthHeaders() })
+        if (resp.code !== 0 || !resp.data) return
+        const d = resp.data
+        if (d.realname && String(d.realname).trim()) {
+          this.meName = String(d.realname).trim()
+          this.meInitial = this.meName.charAt(0)
+        } else if (d.account) {
+          this.meName = d.account
+          this.meInitial = String(d.account).charAt(0) || '访'
+        }
+        const tier = d.tier
+        if (tier === 'FREE' || tier === 'free') this.meTier = '免费会员'
+        else if (tier) this.meTier = String(tier)
+      } catch (_) { /* 未登录 */ }
+    },
+    goBack() {
+      this.$router.push('/userhome/welcome')
+    },
+    loadConversations() {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        this.conversations = JSON.parse(saved)
+      } else {
+        this.conversations = [{
+          id: Date.now(),
+          title: '新对话',
+          messages: [],
+          createdAt: new Date().toISOString()
+        }]
+      }
+      this.currentChatId = this.conversations[0]?.id || null
+    },
+    saveConversations() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.conversations))
+    },
+    createNewChat() {
+      const newChat = {
+        id: Date.now(),
+        title: '新对话',
+        messages: [],
+        createdAt: new Date().toISOString()
+      }
+      this.conversations.unshift(newChat)
+      this.currentChatId = newChat.id
+      this.currentGraphData = null
+      this.currentReasoningChain = null
+      this.saveConversations()
+    },
+    switchChat(chatId) {
+      this.currentChatId = chatId
+      this.currentGraphData = null
+      this.currentReasoningChain = null
+      this.saveConversations()
+    },
+    startEditChat(chat) {
+      chat.editing = true
+      this.saveConversations()
+    },
+    saveEditChat(chat) {
+      chat.editing = false
+      if (!chat.title.trim()) chat.title = '新对话'
+      this.saveConversations()
+    },
+    deleteChat(chatId) {
+      if (this.conversations.length === 1) {
+        this.createNewChat()
+      }
+      const index = this.conversations.findIndex(c => c.id === chatId)
+      if (index !== -1) {
+        this.conversations.splice(index, 1)
+        if (this.currentChatId === chatId) {
+          this.currentChatId = this.conversations[0]?.id || null
+        }
+        this.saveConversations()
+      }
+    },
+    handleFileUpload(event) {
+      const files = Array.from(event.target.files)
+      this.uploadedFiles.push(...files)
+      event.target.value = ''
+    },
+    removeFile(file) {
+      const index = this.uploadedFiles.indexOf(file)
+      if (index !== -1) this.uploadedFiles.splice(index, 1)
+    },
+    sendQuickQuestion(question) {
+      this.userInput = question
+      this.sendMessage()
+    },
+    async sendMessage() {
+      if (!this.userInput.trim() && this.uploadedFiles.length === 0) return
+
+      const currentChat = this.conversations.find(c => c.id === this.currentChatId)
+      if (!currentChat) return
+
+      const userMessage = {
+        role: 'user',
+        content: this.userInput || '请分析我上传的文件',
+        files: [...this.uploadedFiles],
+        timestamp: new Date().toISOString()
+      }
+      currentChat.messages.push(userMessage)
+
+      if (currentChat.messages.length === 1 && currentChat.title === '新对话') {
+        const title = this.userInput.slice(0, 20) + (this.userInput.length > 20 ? '...' : '')
+        currentChat.title = title
+      }
+
+      const question = this.userInput
+      const files = [...this.uploadedFiles]
+      
+      this.userInput = ''
+      this.uploadedFiles = []
+      this.loading = true
+      this.saveConversations()
+      this.$nextTick(() => this.scrollToBottom())
+
+      try {
+        const response = await sendToAgent(question, files)
+        
+        const assistantMsg = {
+          role: 'assistant',
+          content: response.content,
+          timestamp: new Date().toISOString()
+        }
+        currentChat.messages.push(assistantMsg)
+        
+        if (response.graphData) {
+          this.currentGraphData = response.graphData
+          this.$nextTick(() => this.renderGraph())
+        }
+        if (response.reasoningChain) {
+          this.currentReasoningChain = response.reasoningChain
+        }
+        
+        this.saveConversations()
+        this.$nextTick(() => this.scrollToBottom())
+      } catch (error) {
+        console.error('Agent 请求失败:', error)
+        currentChat.messages.push({
+          role: 'assistant',
+          content: '抱歉，处理请求时出现错误，请稍后重试。'
+        })
+        this.saveConversations()
+      } finally {
+        this.loading = false
+        this.$nextTick(() => this.scrollToBottom())
+      }
+    },
+    renderGraph() {
+      if (!this.$refs.graphChart || !this.currentGraphData) return
+      if (this.graphChart) this.graphChart.dispose()
+      
+      this.graphChart = echarts.init(this.$refs.graphChart)
+      const option = {
+        tooltip: { formatter: p => p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}` : p.data.name },
+        series: [{
+          type: 'graph',
+          layout: 'force',
+          data: this.currentGraphData.nodes || [],
+          links: this.currentGraphData.links || [],
+          roam: true,
+          label: { show: true, position: 'right', fontSize: 11 },
+          lineStyle: { color: '#b0c4b0', curveness: 0.3 },
+          force: { repulsion: 500, edgeLength: [100, 150] },
+          itemStyle: { color: '#2d5a3b', borderColor: '#fff', borderWidth: 1 }
+        }]
+      }
+      this.graphChart.setOption(option)
+    },
+    scrollToBottom() {
+      const container = this.$refs.messagesContainer
+      if (container) container.scrollTop = container.scrollHeight
+    }
+  }
+}
+</script>
+
+<style scoped>
+.agent-container {
+  display: flex;
+  height: 100vh;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  overflow: hidden;
+}
+
+/* ========== 左侧对话列表 ========== */
+
+/* 对话详情区域 */
+.conv-details {
+  flex: 1;
+  overflow: hidden;
+}
+
+.conv-time {
+  display: block;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2px;
+}
+
+/* 三个小点按钮 */
+.more-btn {
+  background: none !important;
+  opacity: 0.6;
+}
+
+.more-btn:hover {
+  opacity: 1;
+  background: none !important;
+}
+
+/* 下拉菜单 */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 120px;
+  z-index: 100;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+  background: #f0f0f0;
+}
+
+.dropdown-item.danger {
+  color: #e74c3c;
+}
+
+.dropdown-item.danger:hover {
+  background: #fee;
+}
+
+/* 置顶对话样式 */
+.conversation-item[data-pinned="true"] {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.agent-sidebar {
+  width: 280px;
+  background: linear-gradient(180deg, #2d5a3b 0%, #1a3a25 100%);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.home-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  transition: all 0.2s;
+}
+
+.home-btn:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+}
+
+.new-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.new-chat-btn:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.conversation-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: rgba(255,255,255,0.85);
+}
+
+.conversation-item:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.conversation-item.active {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
+.conv-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.conv-title {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-title-input {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  border-radius: 4px;
+  padding: 4px 6px;
+  color: white;
+  font-size: 13px;
+  width: 120px;
+}
+
+.conv-actions {
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.conversation-item:hover .conv-actions {
+  opacity: 1;
+}
+
+.conv-action-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.conv-action-btn:hover {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
+.conv-action-btn.delete:hover {
+  color: #ff6b6b;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  background: #c8e6c9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d5a3b;
+}
+
+.user-name {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.user-plan {
+  color: #ffd93d;
+  font-size: 11px;
+}
+
+/* ========== 中间对话区 ========== */
+.agent-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  margin: 16px;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e8ecef;
+  background: #f8faf8;
+}
+
+.chat-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: #2d5a3b;
+}
+
+.chat-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #8892a0;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.empty-chat {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #5a7a5a;
+  margin-bottom: 8px;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #9aae9a;
+}
+
+.message {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #c8e6c9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d5a3b;
+  flex-shrink: 0;
+}
+
+.message.user .message-avatar {
+  background: #c8e6c9;
+  color: #2d5a3b;
+}
+
+.message-content {
+  max-width: 70%;
+}
+
+.message.user .message-content {
+  background: #c8e6c9;
+  color: #2d5a3b;
+  padding: 10px 16px;
+  border-radius: 18px;
+  border-bottom-right-radius: 4px;
+}
+
+.message.assistant .message-content {
+  background: #f0f5f0;
+  padding: 10px 16px;
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+}
+
+.message-text {
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.thinking-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.thinking-indicator .dot {
+  width: 8px;
+  height: 8px;
+  background: #2d5a3b;
+  border-radius: 50%;
+  animation: thinking 1.4s infinite;
+}
+
+.thinking-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+.thinking-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+
+.thinking-text {
+  font-size: 13px;
+  color: #5a7a5a;
+  margin-left: 6px;
+}
+
+@keyframes thinking {
+  0%, 60%, 100% { transform: scale(0.8); opacity: 0.5; }
+  30% { transform: scale(1.2); opacity: 1; }
+}
+
+.message-files {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.file-tag {
+  background: rgba(45,90,59,0.15);
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 11px;
+}
+
+/* 输入区域 */
+.chat-input-area {
+  padding: 16px 20px;
+  border-top: 1px solid #e8ecef;
+  background: #fafbfa;
+}
+
+.quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.quick-btn {
+  padding: 6px 14px;
+  background: #e8f0e8;
+  border: 1px solid #c8dcc8;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #2d5a3b;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-btn:hover {
+  background: #2d5a3b;
+  color: white;
+  border-color: #2d5a3b;
+}
+
+.input-wrapper {
+  background: white;
+  border: 1px solid #c8dcc8;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.input-wrapper:focus-within {
+  border-color: #2d5a3b;
+  box-shadow: 0 0 0 2px rgba(45,90,59,0.1);
+}
+
+.file-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px 0;
+  border-bottom: 1px solid #e8ecef;
+}
+
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #e8f0e8;
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 12px;
+}
+
+.preview-item button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #999;
+}
+
+.input-container {
+  display: flex;
+  align-items: flex-end;
+  padding: 10px 12px;
+}
+
+.input-container textarea {
+  flex: 1;
+  border: none;
+  padding: 8px 0;
+  font-family: inherit;
+  font-size: 14px;
+  resize: none;
+  outline: none;
+  min-height: 56px;
+  max-height: 120px;
+}
+
+.input-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+.upload-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f0e8;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.upload-btn:hover {
+  background: #d0e0d0;
+}
+
+.send-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2d5a3b;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: #1a3a25;
+  transform: scale(1.05);
+}
+
+.send-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.send-btn svg {
+  color: white;
+}
+
+/* ========== 右侧面板 ========== */
+.agent-sidepanel {
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 16px 0;
+  flex-shrink: 0;
+}
+
+.panel-section {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #f8faf8;
+  border-bottom: 1px solid #e0ece0;
+}
+
+.section-header span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d5a3b;
+}
+
+.debug-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.debug-btn {
+  background: #e8f0e8;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.debug-btn:hover {
+  background: #2d5a3b;
+  color: white;
+}
+
+.graph-section {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.graph-container {
+  flex: 1;
+  padding: 12px;
+  height: 260px;
+}
+
+.graph-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.empty-graph, .empty-reasoning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #9aae9a;
+  font-size: 13px;
+  text-align: center;
+}
+
+.debug-info {
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border-top: 1px solid #e0ece0;
+  font-size: 11px;
+}
+
+.debug-info details summary {
+  cursor: pointer;
+  color: #2d5a3b;
+}
+
+.debug-info pre {
+  margin: 8px 0 0;
+  padding: 8px;
+  background: #eee;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 10px;
+}
+
+.reasoning-section {
+  display: flex;
+  flex-direction: column;
+  max-height: 400px;
+}
+
+.reasoning-container {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.reasoning-step {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.step-marker {
+  width: 24px;
+  height: 24px;
+  background: #2d5a3b;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #444;
+  padding-top: 2px;
+}
+
+/* 滚动条 */
+.chat-messages::-webkit-scrollbar,
+.conversation-list::-webkit-scrollbar,
+.reasoning-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-track,
+.conversation-list::-webkit-scrollbar-track,
+.reasoning-container::-webkit-scrollbar-track {
+  background: #e8ece8;
+}
+
+.chat-messages::-webkit-scrollbar-thumb,
+.conversation-list::-webkit-scrollbar-thumb,
+.reasoning-container::-webkit-scrollbar-thumb {
+  background: #b0c4b0;
+  border-radius: 4px;
+}
+</style>

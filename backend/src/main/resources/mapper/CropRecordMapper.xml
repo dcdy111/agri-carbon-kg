@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.carbon.v2.api.v1.mapper.CropRecordMapper">
+
+    <resultMap id="CropFull" type="com.carbon.v2.api.v1.entity.CropRecord">
+        <id column="crop_id" property="cropId"/>
+        <result column="crop_name" property="cropName"/>
+        <result column="month" property="month"/>
+        <result column="fertilizer" property="fertilizer"/>
+        <result column="pesticide" property="pesticide"/>
+        <result column="area" property="area"/>
+        <result column="irrigate" property="irrigate"/>
+        <result column="film" property="film"/>
+        <result column="wm" property="wm"/>
+        <result column="gs" property="gs"/>
+        <result column="coefficient" property="coefficient"/>
+        <result column="absorption" property="absorption"/>
+        <result column="output" property="output"/>
+        <result column="emission_intensity" property="emissionIntensity"/>
+        <result column="absorption_intensity" property="absorptionIntensity"/>
+        <result column="carbon_sink" property="carbonSink"/>
+    </resultMap>
+
+    <sql id="cols">
+        crop_id, crop_name, month, fertilizer, pesticide, area, irrigate, film, wm, gs,
+        coefficient, absorption, output, emission_intensity, absorption_intensity, carbon_sink
+    </sql>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM crop_record
+    </select>
+
+    <select id="selectPage" resultMap="CropFull">
+        SELECT <include refid="cols"/> FROM crop_record
+        ORDER BY crop_id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findById" resultMap="CropFull">
+        SELECT <include refid="cols"/> FROM crop_record WHERE crop_id = #{cropId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="cropId">
+        INSERT INTO crop_record (
+            crop_name, month, fertilizer, pesticide, area, irrigate, film, wm, gs,
+            coefficient, absorption, output, emission_intensity, absorption_intensity, carbon_sink
+        ) VALUES (
+            #{cropName}, #{month}, #{fertilizer}, #{pesticide}, #{area}, #{irrigate}, #{film}, #{wm}, #{gs},
+            #{coefficient}, #{absorption}, #{output}, #{emissionIntensity}, #{absorptionIntensity}, #{carbonSink}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE crop_record SET
+            crop_name = #{cropName},
+            month = #{month},
+            fertilizer = #{fertilizer},
+            pesticide = #{pesticide},
+            area = #{area},
+            irrigate = #{irrigate},
+            film = #{film},
+            wm = #{wm},
+            gs = #{gs},
+            coefficient = #{coefficient},
+            absorption = #{absorption},
+            output = #{output},
+            emission_intensity = #{emissionIntensity},
+            absorption_intensity = #{absorptionIntensity},
+            carbon_sink = #{carbonSink}
+        WHERE crop_id = #{cropId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM crop_record WHERE crop_id = #{cropId}
+    </delete>
+
+    <select id="findLikeCropName" resultMap="CropFull">
+        SELECT <include refid="cols"/> FROM crop_record
+        WHERE crop_name LIKE CONCAT('%', #{cropName}, '%')
+        ORDER BY crop_id DESC
+    </select>
+</mapper>

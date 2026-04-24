@@ -1,0 +1,149 @@
+/* ========== 通用毛玻璃卡片表格 ========== */
+.gt-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5fff7 0%, #e6f9ea 100%);
+    padding: 25px;
+    font-family: "AlibabaPuHuiTi_2_55_Regular", "PingFang SC", sans-serif;
+}
+
+/* 顶部搜索栏 */
+.gt-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 15px 20px;
+    box-shadow: 0 4px 20px rgba(57, 191, 86, 0.12);
+    margin-bottom: 25px;
+}
+
+.gt-search-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #39bf56;
+    letter-spacing: 1px;
+}
+
+/* 按钮 */
+.gt-btn-add {
+    background: linear-gradient(135deg, #39bf56 0%, #2fab50 100%);
+    border: none;
+    border-radius: 20px;
+    padding: 6px 18px;
+    color: #fff;
+    transition: all 0.3s ease;
+}
+
+.gt-btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(57, 191, 86, 0.35);
+}
+
+.gt-btn-search {
+    background: linear-gradient(135deg, #409eff 0%, #3a8ee6 100%);
+    border: none;
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: #fff;
+}
+
+/* 输入框 */
+.gt-input {
+    border-radius: 20px;
+    border: 1px solid #d0f0d0;
+    padding: 6px 16px;
+    transition: all 0.25s;
+}
+
+.gt-input:focus {
+    border-color: #39bf56;
+    box-shadow: 0 0 0 3px rgba(57, 191, 86, 0.2);
+    outline: none;
+}
+
+/* 表格 */
+.gt-table {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    background: #fff;
+    margin-bottom: 0;
+}
+
+.gt-table thead {
+    background: linear-gradient(135deg, #39bf56 0%, #2c7e4b 100%);
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 0.8px;
+}
+
+.gt-table thead th {
+    border: none;
+    font-weight: 600;
+    padding: 14px 12px;
+    text-align: center;
+}
+
+.gt-table tbody tr {
+    transition: background 0.25s;
+}
+
+.gt-table tbody tr:nth-child(even) {
+    background: rgba(57, 191, 86, 0.04);
+}
+
+.gt-table tbody tr:hover {
+    background: rgba(57, 191, 86, 0.1);
+}
+
+/* 操作按钮 */
+.gt-btn-sm {
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 13px;
+    transition: all 0.25s;
+}
+
+.gt-btn-warning {
+    background: linear-gradient(135deg, #ffb703 0%, #ff9800 100%);
+    border: none;
+    color: #fff;
+}
+
+.gt-btn-warning:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 180, 0, 0.3);
+}
+
+.gt-btn-danger {
+    background: linear-gradient(135deg, #ff6b6b 0%, #e53e3e 100%);
+    border: none;
+    color: #fff;
+}
+
+.gt-btn-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 90, 90, 0.3);
+}
+
+/* 分页 */
+.gt-pagination {
+    margin: 10px 0;
+}
+
+.gt-pagination li a {
+    border-radius: 10px;
+    margin: 0 3px;
+    padding: 6px 12px;
+    border: none;
+    background: rgba(57, 191, 86, 0.1);
+    color: #2c7e4b;
+    transition: all 0.25s;
+}
+
+.gt-pagination li a:hover {
+    background: #39bf56;
+    color: #fff;
+}

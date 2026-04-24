@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.carbon.v2.api.v1.mapper.UserMapper">
+
+    <resultMap id="UserMap" type="com.carbon.v2.api.v1.entity.User">
+        <id column="id" property="id"/>
+        <result column="account" property="account"/>
+        <result column="password_hash" property="passwordHash"/>
+
+        <result column="realname" property="realname"/>
+        <result column="sex" property="sex"/>
+        <result column="age" property="age"/>
+        <result column="idcard" property="idcard"/>
+        <result column="phone" property="phone"/>
+        <result column="address" property="address"/>
+
+        <result column="role" property="role"/>
+        <result column="tier" property="tier"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByAccount" resultMap="UserMap">
+        SELECT *
+        FROM app_user
+        WHERE account = #{account}
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultMap="UserMap">
+        SELECT *
+        FROM app_user
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO app_user
+        (account, password_hash, realname, sex, age, idcard, phone, address, role, tier, status, created_at, updated_at)
+        VALUES
+        (#{account}, #{passwordHash}, #{realname}, #{sex}, #{age}, #{idcard}, #{phone}, #{address},
+         #{role}, #{tier}, #{status}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE app_user
+        SET
+            password_hash = #{passwordHash},
+            realname = #{realname},
+            sex = #{sex},
+            age = #{age},
+            idcard = #{idcard},
+            phone = #{phone},
+            address = #{address},
+            role = #{role},
+            tier = #{tier},
+            status = #{status},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findAll" resultMap="UserMap">
+        SELECT * FROM app_user ORDER BY id
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM app_user WHERE id = #{id}
+    </delete>
+
+    <update id="updateAdminFields">
+        UPDATE app_user
+        SET
+            realname = #{realname},
+            age = #{age},
+            phone = #{phone},
+            address = #{address},
+            role = #{role},
+            status = #{status},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,119 @@
+---
+description: 农业碳汇项目（Vue2 前端 + SpringBoot 后端）的代码风格规范
+globs: "frontend/src/**/*.{vue,js}"
+alwaysApply: false
+---
+
+# 智禾碳枢 - 前端代码风格
+
+## 技术栈
+
+- Vue 2.6（不是 Vue 3！）
+- Element UI 2.15
+- Vue Router 3.x
+- Axios（HTTP 请求）
+- ECharts 5.x（图表）
+- Less（CSS 预处理器）
+
+## 命名规范
+
+| 类型 | 规范 | 示例 |
+|------|------|------|
+| 组件文件 | PascalCase | `UserHome.vue`、`CarbonChart.vue` |
+| JS 变量 | camelCase | `userInfo`、`carbonData` |
+| 常量 | UPPER_SNAKE_CASE | `API_BASE_URL`、`MAX_RETRY` |
+| CSS 类 | kebab-case | `carbon-panel`、`el-button` |
+| API 路径 | kebab-case | `/api/v1/carbon-emission` |
+
+## 组件规范
+
+### Vue 组件结构（按顺序）
+
+```vue
+<template>
+  <!-- 组件模板 -->
+</template>
+
+<script>
+import { /* 依赖 */ } from 'xxx'
+
+export default {
+  name: 'ComponentName',
+  components: { /* 子组件 */ },
+  props: { /* 属性定义 */ },
+  data() { return { /* 响应式数据 */ } },
+  computed: { /* 计算属性 */ },
+  watch: { /* 监听器 */ },
+  created() { /* 生命周期 */ },
+  methods: { /* 方法 */ }
+}
+</script>
+
+<style lang="less" scoped>
+/* 样式 */
+</style>
+```
+
+### Props 定义（带验证）
+
+```js
+props: {
+  userId: {
+    type: Number,
+    required: true
+  },
+  userName: {
+    type: String,
+    default: ''
+  }
+}
+```
+
+## API 调用规范
+
+```js
+// 统一在 src/config/api.js 封装
+import axios from 'axios'
+
+const apiClient = axios.create({
+  baseURL: process.env.VUE_APP_API_BASE || '/api/v1',
+  timeout: 10000
+})
+
+// 响应拦截器
+apiClient.interceptors.response.use(
+  response => response.data,
+  error => {
+    // 统一错误处理
+    const message = error.response?.data?.message || '请求失败'
+    Vue.prototype.$message.error(message)
+    return Promise.reject(error)
+  }
+)
+
+export default apiClient
+```
+
+## ECharts 使用规范
+
+```js
+import * as echarts from 'echarts'
+
+// 在 mounted 中初始化
+mounted() {
+  this.chart = echarts.init(this.$refs.chartRef)
+  this.initChart()
+},
+
+// 窗口变化时 resize
+activated() {
+  this.chart?.resize()
+}
+```
+
+## 避免的做法
+
+- ❌ 不要在 Vue 2 中使用 Composition API（`<script setup>`）
+- ❌ 不要用 `v-model` 的 `.sync` 修饰符（Vue 2 用 `.sync`，Vue 3 用 `v-model:xxx`）
+- ❌ 不要混用 Element UI 和 Bootstrap 样式
+- ❌ 不要用 `console.log` 调试，用 Vue Devtools 或断点

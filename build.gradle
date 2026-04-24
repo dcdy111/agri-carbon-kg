@@ -1,0 +1,6 @@
+// 聚合根：在 V2 目录执行 `./gradlew bootRun` 即启动 backend
+tasks.register('bootRun') {
+    group = 'application'
+    description = 'Runs the Spring Boot application (backend module)'
+    dependsOn ':backend:bootRun'
+}
