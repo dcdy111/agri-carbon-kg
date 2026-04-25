@@ -25,11 +25,13 @@ npm install
 npm run serve
 ```
 
-### 3. 后端启动 (需要 JDK 17)
+### 3. 后端启动 (需要 JDK 21)
 ```bash
 cd backend
 gradlew bootRun
 ```
+
+默认后端端口为 `8888`。
 
 ### 4. ML 模块
 ```bash

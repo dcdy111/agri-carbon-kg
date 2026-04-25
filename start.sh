@@ -22,12 +22,12 @@ cd frontend && npm run serve &
 FRONTEND_PID=$!
 
 echo ""
-echo "[3/3] 提示: 后端需要 JDK 17"
+echo "[3/3] 提示: 后端需要 JDK 21"
 echo "   启动后端: cd backend && ./gradlew bootRun"
 echo ""
 echo "========================================"
 echo "   前端地址: http://localhost:8080"
-echo "   后端地址: http://localhost:8081"
+echo "   后端地址: http://localhost:8888"
 echo "========================================"
 echo ""
 echo "按 Ctrl+C 停止服务"
