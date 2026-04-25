@@ -27,7 +27,7 @@
           <p>全国碳排放与碳汇实时展示</p>
         </div>
 
-        <!-- 2. 碳知科普（原碳汇分析改为碳知科普） -->
+        <!-- 2. 碳知百科 -->
         <div class="feature-card" @click="go('/userhome/carbonKnowledge')">
           <div class="card-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
@@ -35,8 +35,8 @@
               <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor" stroke-width="1.5"/>
             </svg>
           </div>
-          <h3>碳知科普</h3>
-          <p>碳汇知识、趣味故事与互动学习</p>
+          <h3>碳知百科</h3>
+          <p>碳源、碳汇、碳效与政策标准知识库</p>
         </div>
 
         <!-- 3. 碳效计算 -->

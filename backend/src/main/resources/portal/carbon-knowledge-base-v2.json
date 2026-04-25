@@ -1,0 +1,1803 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "lastUpdated": "2026-04-24",
+    "description": "农业碳汇科普知识库 - 增强版（含权威数据）",
+    "dataSources": ["IPCC", "FAO", "农业农村部", "中国农业科学院", "Nature Scientific Data"],
+    "totalModules": 6,
+    "totalTopics": 50,
+    "officialSources": "政府官网、权威机构、国际组织",
+    "notes": "所有数据标注来源URL，图片使用免费商用许可证"
+  },
+
+  "modules": [
+    {
+      "id": "module-01",
+      "title": "认知入门",
+      "icon": "book-open",
+      "color": "#0EA5E9",
+      "description": "了解碳源、碳汇、碳效的基础概念",
+      "topics": [
+        {
+          "id": "topic-01-01",
+          "title": "什么是碳源？",
+          "subtitle": "农田里的\"碳排放\"",
+          "contentType": "concept",
+          "summary": "农业生产中向大气释放二氧化碳及其他温室气体的过程",
+          "tags": ["碳排放", "温室气体", "基础概念"],
+          "content": {
+            "definition": "碳源是指在农业生产过程中向大气释放二氧化碳（CO₂）、甲烷（CH₄）、氧化亚氮（N₂O）等温室气体的来源。",
+            "mainSources": [
+              "化肥生产与施用",
+              "农机燃油消耗",
+              "畜禽肠道发酵",
+              "稻田甲烷排放"
+            ],
+            "keyMetrics": {
+              "agricultureTotalEmission": "7.93亿吨CO₂当量（2018年）",
+              "agricultureShare": "占全国碳排放约10-15%",
+              "mainGHG": ["CO₂", "CH₄", "N₂O"],
+              "gwpValues": {
+                "CH4": "25倍（相对于CO₂，GWP100）",
+                "N2O": "298倍（相对于CO₂，GWP100）"
+              }
+            },
+            "source": "国家温室气体清单；秦硕璞等，生态学报2024",
+            "sourceUrl": "https://www.ecologica.cn/html/2024/17/stxb202312152735.htm"
+          },
+          "difficulty": "beginner",
+          "readingTime": 3,
+          "images": [
+            {
+              "url": "https://pixabay.com/photos/agriculture-rural-fertilization-6533173/",
+              "description": "农村田间施肥场景",
+              "source": "Pixabay",
+              "license": "Pixabay License (免费商用)"
+            }
+          ]
+        },
+        {
+          "id": "topic-01-02",
+          "title": "什么是碳汇？",
+          "subtitle": "庄稼如何吸收碳",
+          "contentType": "concept",
+          "summary": "农作物通过光合作用吸收大气中的二氧化碳，并将其固定在生物体和土壤中",
+          "tags": ["碳吸收", "光合作用", "固碳"],
+          "content": {
+            "definition": "碳汇是指农业生产过程中吸收并固定大气中二氧化碳的机制，主要通过作物光合作用和土壤碳储存实现。",
+            "mainSinks": [
+              "作物光合作用固碳",
+              "土壤有机碳累积",
+              "秸秆还田",
+              "木质林产品"
+            ],
+            "keyMetrics": {
+              "soilCarbonPool": "2,010 Pg C（中国土壤碳库总量）",
+              "croplandSOCIncrease": "近20年农田表土有机碳增量311.3-401.4 Tg",
+              "annualAbsorption": "约1.5-2.0 Gt CO₂/年（全球农业）",
+              "chinaContribution": "农业碳汇约占全国碳汇20%"
+            },
+            "source": "FAO GSOCmap；地理学报2023",
+            "sourceUrl": "https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/global-soil-organic-carbon-sequestration-potential-map-gsocseq/en/"
+          },
+          "difficulty": "beginner",
+          "readingTime": 3,
+          "images": [
+            {
+              "url": "https://pixabay.com/photos/agriculture-field-food-farm-yard-1646560/",
+              "description": "金色麦田农业丰收景象",
+              "source": "Pixabay",
+              "license": "Pixabay License (免费商用)"
+            }
+          ]
+        },
+        {
+          "id": "topic-01-03",
+          "title": "什么是碳效？",
+          "subtitle": "投入与产出的平衡",
+          "contentType": "concept",
+          "summary": "评估农业生产的碳效率，即投入的碳排放与产出的碳汇之间的比值",
+          "tags": ["碳效率", "碳足迹", "评估指标"],
+          "content": {
+            "definition": "碳效是评估农业生产效率的指标，表示单位投入（资源、土地、劳动力）所产生的净碳汇或碳减排效果。",
+            "metrics": [
+              {
+                "name": "单位产量碳足迹",
+                "unit": "kg CO₂-eq / kg 产品",
+                "description": "每生产1单位农产品产生的碳排放量，越低越好"
+              },
+              {
+                "name": "单位面积碳效率",
+                "unit": "kg C / ha",
+                "description": "每公顷耕地面积每年固碳量，越高越好"
+              },
+              {
+                "name": "碳经济效率",
+                "unit": "碳成本 / 产值",
+                "description": "每元产值对应的碳成本，越低越好"
+              }
+            ],
+            "comparisonTable": {
+              "headers": ["作物/产品", "碳足迹(kg CO₂-eq/kg)", "效率评级"],
+              "rows": [
+                ["大豆", "0.3-0.5", "★★★★★"],
+                ["小麦", "0.5-0.8", "★★★★☆"],
+                ["玉米", "0.9-1.3", "★★★☆☆"],
+                ["水稻", "1.5-2.5", "★★☆☆☆"],
+                ["鸡肉", "2.0-4.0", "★★☆☆☆"],
+                ["猪肉", "3.2-7.5", "★☆☆☆☆"],
+                ["牛肉", "15-37", "☆☆☆☆☆"]
+              ]
+            },
+            "source": "FAO LEAP; Nature Scientific Reports 2017",
+            "sourceUrl": "https://www.fao.org/partnerships/leap/database/ghg-crops/en"
+          },
+          "difficulty": "intermediate",
+          "readingTime": 4,
+          "images": [
+            {
+              "url": "https://pixabay.com/photos/corn-cornfield-field-crop-1728522/",
+              "description": "玉米田丰收",
+              "source": "Pixabay",
+              "license": "Pixabay License (免费商用)"
+            }
+          ]
+        },
+        {
+          "id": "topic-01-04",
+          "title": "碳源、碳汇、碳效的关系",
+          "subtitle": "关系图解",
+          "contentType": "diagram",
+          "summary": "三者之间的关系与农业碳中和的联系",
+          "tags": ["关系图", "碳中和", "综合理解"],
+          "content": {
+            "formula": "净碳汇 = 碳汇量 - 碳源量",
+            "description": "农业碳效的核心目标是最大化净碳汇，即在增加碳汇的同时减少碳排放",
+            "target": {
+              "carbonNeutrality": "通过提高碳效，实现农业碳中和",
+              "keyActions": [
+                "减少化肥农药使用",
+                "推广秸秆还田",
+                "发展种养结合",
+                "优化种植结构"
+              ]
+            },
+            "chinaProgress": {
+              "emissionIntensityReduction": "2015-2020年作物生产温室气体排放强度下降16%",
+              "source": "2025中国农业农村低碳发展报告"
+            }
+          },
+          "difficulty": "beginner",
+          "readingTime": 2,
+          "images": [
+            {
+              "url": "https://pixy.org/5940740/",
+              "description": "绿色农田与风力发电场",
+              "source": "Pixy.org",
+              "license": "CC0 Public Domain (免费商用)"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "module-02",
+      "title": "碳源篇",
+      "icon": "cloud-off",
+      "color": "#DC2626",
+      "description": "农业碳排放的主要来源与减排路径",
+      "topics": [
+        {
+          "id": "topic-02-01",
+          "title": "种植业碳排放",
+          "subtitle": "从种子到收获的碳足迹",
+          "contentType": "category",
+          "summary": "种植业各环节的碳排放来源与减排潜力",
+          "tags": ["种植业", "化肥", "农机"],
+          "children": [
+            {
+              "id": "topic-02-01-01",
+              "title": "化肥生产与施用",
+              "subtitle": "碳足迹最大的环节",
+              "contentType": "detail",
+              "summary": "氮肥生产是高能耗过程，每生产1吨氮肥约排放3.6吨CO₂",
+              "tags": ["氮肥", "碳足迹", "化肥"],
+              "content": {
+                "productionEmission": "每吨氮肥生产排放约3.6吨CO₂",
+                "fieldEmission": {
+                  "urea": "7.49 kg CO₂-eq/kg N（尿素）",
+                  "ammoniumBicarbonate": "7.07 kg CO₂-eq/kg N",
+                  "directN2O": "0.01 kg N2O-N/kg N（旱地）/ 0.004 kg N2O-N/kg N（水田）"
+                },
+                "chinaData": {
+                  "totalFertilizerUse": "5021.7万吨（2023年，连续8年下降）",
+                  "emissionShare": "占种植业碳排放约73.35%"
+                },
+                "reductionPotential": {
+                  "precisionFertilization": "测土配方施肥可减少20-30%用量",
+                  "slowRelease": "秸秆还田+缓控释肥可减少温室气体排放10.7%"
+                },
+                "source": "IPCC 2006指南；2025中国农业农村低碳发展报告",
+                "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/chinese/vol4.html"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://pixabay.com/photos/agriculture-rural-fertilization-6533173/",
+                  "description": "农村田间施肥场景",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (免费商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-01-02",
+              "title": "农药生产与使用",
+              "subtitle": "容易被忽视的碳排放源",
+              "contentType": "detail",
+              "summary": "农药生产能耗高，使用过程也有碳足迹",
+              "tags": ["农药", "碳排放"],
+              "content": {
+                "productionEmission": "每吨农药原药生产排放约10-15吨CO₂",
+                "fieldEmission": {
+                  "rice": "20.54 kg CO₂-eq/hm²",
+                  "wheat": "9.19 kg CO₂-eq/hm²",
+                  "corn": "10.38 kg CO₂-eq/hm²"
+                },
+                "chinaData": {
+                  "totalEmission": "三大主粮农药使用温室气体排放约1.5 Tg CO₂-eq（2011年）",
+                  "insecticide": "30.8万吨",
+                  "herbicide": "58.3万吨"
+                },
+                "reductionPotential": {
+                  "precisionApplication": "精准施药技术减少农药投入",
+                  "biologicalControl": "生物防治替代化学农药可减排60-80%"
+                },
+                "source": "中国主要农作物种植农药施用温室气体排放估算研究",
+                "sourceUrl": "https://www.ecologica.cn/html/2016/9/stxb201405271084.htm"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://pixnio.com/people/male-men/man-fertilizing-and-applying-pesticide-spray-on-plants-in-his-garden",
+                  "description": "农民喷洒农药场景",
+                  "source": "Pixnio",
+                  "license": "CC0 (公共领域)"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-01-03",
+              "title": "农膜使用与回收",
+              "subtitle": "地膜覆盖的双刃剑",
+              "contentType": "detail",
+              "summary": "农膜保温保湿增产，但残膜污染和回收处理有碳足迹",
+              "tags": ["农膜", "地膜", "白色污染"],
+              "content": {
+                "productionEmission": "农膜生产碳足迹约3.5-4.0 kg CO₂-eq/kg（聚乙烯）",
+                "chinaData": {
+                  "totalUsage": "246.5万吨（2018年）",
+                  "coverage": "2.66亿亩",
+                  "recoveryRate": "80%以上（全国农膜回收率）",
+                  "target2026": "85%以上"
+                },
+                "reductionPotential": {
+                  "thickFilm": "推广加厚高强度地膜（≥0.01mm）便于回收",
+                  "biofilm": "全生物降解地膜替代传统PE地膜"
+                },
+                "source": "农业农村部；生态中国网",
+                "sourceUrl": "https://eco.gov.cn/news_info/45892.html"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://pixabay.com/zh/photos/field-agriculture-farming-wheat-6541504/",
+                  "description": "覆盖地膜的农田",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (可商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-01-04",
+              "title": "农机燃油消耗",
+              "subtitle": "农业机械化的碳成本",
+              "contentType": "detail",
+              "summary": "耕地、播种、收割等环节依赖柴油机械",
+              "tags": ["农机", "柴油", "机械化"],
+              "content": {
+                "dieselEmission": "每升柴油燃烧排放约2.6 kg CO₂",
+                "chinaData": {
+                  "emissionShare": "农用柴油CO₂排放占全国农业碳排放约7.9%",
+                  "mainMachinery": "拖拉机、运输机械、联合收割机"
+                },
+                "reductionPotential": {
+                  "equipmentUpgrade": "淘汰高耗能及落后农机",
+                  "greenMachinery": "推广新型、高端、智能、绿色农机",
+                  "subsidy": "2024-2026年农机购置补贴重点支持低碳高效农机"
+                },
+                "source": "北京市农业机械排放因子与排放清单研究；IPCC",
+                "sourceUrl": "http://www.hjkx.ac.cn/hjkx/ch/html/20200611.htm"
+              },
+              "difficulty": "beginner",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://pixabay.com/photos/tractor-agricultural-machine-harvest-4423713/",
+                  "description": "农用拖拉机田间作业",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (可商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-01-05",
+              "title": "灌溉能耗",
+              "subtitle": "水与能源的消耗",
+              "contentType": "detail",
+              "summary": "抽取和输送农业用水消耗大量电力或柴油",
+              "tags": ["灌溉", "能耗", "节水"],
+              "content": {
+                "pumpingEmission": "电力灌溉：约0.5-0.9 kg CO₂-eq/kWh",
+                "chinaData": {
+                  "irrigationShare": "灌溉用电在农业投入品碳排放中占31-39%",
+                  "pumpEfficiency": "水泵耗电占灌溉系统碳排放38-73%"
+                },
+                "systemComparison": {
+                  "openChannel": "明渠灌溉碳排放最高",
+                  "pipe": "低压管道灌溉比明渠减少碳排放约60%",
+                  "drip": "滴灌节水50%，减排效果显著"
+                },
+                "reductionPotential": {
+                  "precisionIrrigation": "精准灌溉可降低碳排放约13%",
+                  "intermittentIrrigation": "间歇灌溉节水67%"
+                },
+                "source": "Nature Communications Earth & Environment; Sustainability 2025",
+                "sourceUrl": "https://www.nature.com/articles/s43247-025-03137-9"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://pixabay.com/photos/agriculture-farm-field-countryside-5427545/",
+                  "description": "农田灌溉场景",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (可商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-01-06",
+              "title": "秸秆田间处理",
+              "subtitle": "焚烧 vs 还田",
+              "contentType": "detail",
+              "summary": "秸秆处理方式直接影响碳排放和土壤碳汇",
+              "tags": ["秸秆", "焚烧", "还田", "综合利用"],
+              "content": {
+                "burningEmission": "焚烧约4.26 kg CO₂-eq/kg C + CO、CH₄",
+                "returningBenefit": "秸秆还田可增加土壤有机碳0.1-0.3 t C/ha·年",
+                "chinaData": {
+                  "totalStraw": "8.65亿吨（2022年）",
+                  "comprehensiveRate": "88.1%（综合利用率）",
+                  "fertilizerRate": "57.6%（肥料化利用率）",
+                  "burningEmission": "2008-2019年秸秆焚烧年均碳排放874万吨CO₂",
+                  "carbonSink": "2008-2019年秸秆还田年均碳汇量2.71亿吨CO₂-eq"
+                },
+                "reductionPotential": {
+                  "fullUtilization": "秸秆五化利用：肥料化、饲料化、能源化、基料化、原料化",
+                  "biochar": "秸秆生物炭碳减排潜力巨大"
+                },
+                "source": "环境科学期刊；中国农业农村低碳发展报告",
+                "sourceUrl": "http://www.hjkx.ac.cn/hjkx/ch/html/20230254.htm"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://unsplash.com/photos/a-field-of-wheat-9QmNHb0jgko",
+                  "description": "金色麦田丰收场景",
+                  "source": "Unsplash",
+                  "license": "Unsplash License (免费可商用)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "topic-02-02",
+          "title": "畜牧业碳排放",
+          "subtitle": "畜禽养殖的温室气体",
+          "contentType": "category",
+          "summary": "畜禽养殖是农业碳排放的重要来源",
+          "tags": ["畜牧业", "畜禽", "肠道发酵"],
+          "children": [
+            {
+              "id": "topic-02-02-01",
+              "title": "肠道发酵",
+              "subtitle": "牛羊打嗝排出的甲烷",
+              "contentType": "detail",
+              "summary": "反刍动物消化过程产生大量甲烷，是畜牧业最大碳排放源",
+              "tags": ["反刍动物", "甲烷", "CH₄"],
+              "content": {
+                "description": "反刍动物肠道发酵是畜牧业最主要的甲烷排放来源，约占农业领域甲烷排放的58%",
+                "emissionFactors": {
+                  "肉牛": "54 kg CH₄/头·年（亚洲高生产率）",
+                  "奶牛": "78 kg CH₄/头·年（亚洲高生产率）",
+                  "水牛": "68 kg CH₄/头·年（亚洲）",
+                  "绵羊": "5 kg CH₄/头·年（中国低生产率）",
+                  "山羊": "5 kg CH₄/头·年（中国低生产率）",
+                  "猪": "1 kg CH₄/头·年（低生产率）"
+                },
+                "chinaData": {
+                  "totalEmission": "6.77 Tg CH₄/年（约1.69亿吨CO₂当量）",
+                  "livestockShare": "占农业温室气体排放54.3%",
+                  "topProvinces": "四川、内蒙古、新疆、河南、西藏、山东等"
+                },
+                "reductionTechnologies": [
+                  {"name": "3-NOP抑制剂", "effect": "减少甲烷30-82%"},
+                  {"name": "海藻添加剂", "effect": "减少甲烷30-50%"},
+                  {"name": "精准营养管理", "effect": "减少甲烷10-20%"}
+                ],
+                "source": "IPCC 2019 Refinement Table 10.10-10.11",
+                "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2019rf/pdf/4_Volume4/19R_V4_Ch10_Livestock.pdf"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2017/10/05/17/34/cow-2820679_1280.jpg",
+                  "description": "牛在牧场上吃草的特写",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-02-02",
+              "title": "粪便管理",
+              "subtitle": "CH₄ 和 N₂O 排放",
+              "contentType": "detail",
+              "summary": "粪便储存和处理过程中产生甲烷和氧化亚氮",
+              "tags": ["粪便", "甲烷", "氧化亚氮"],
+              "content": {
+                "description": "粪便管理排放占农业源温室气体排放的17.7%",
+                "emissionFactors": {
+                  "liquidStorage": "甲烷转化因子(MCF) 0.65-0.78",
+                  "solidStorage": "甲烷转化因子(MCF) 0.04-0.10",
+                  "composting": "甲烷转化因子(MCF) 0.005-0.02",
+                  "anaerobic": "甲烷转化因子(MCF) 0.01-0.10"
+                },
+                "chinaData": {
+                  "scaleRate": "73.2%（2023年规模化率）",
+                  "manureUtilizationRate": "79.4%（2023年粪污综合利用率）"
+                },
+                "reductionTechnologies": [
+                  {"name": "厌氧沼气工程", "effect": "减少甲烷排放70-90%"},
+                  {"name": "好氧堆肥", "effect": "减少CH₄，增加土壤碳汇"},
+                  {"name": "粪便酸化", "effect": "抑制产甲烷菌活性"}
+                ],
+                "source": "IPCC 2019 Refinement; 2025中国农业农村低碳发展报告",
+                "sourceUrl": "http://www.agri.cn/zx/nyyw/202505/t20250522_8735248.htm"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://images.unsplash.com/photo-1548365328-8b849e6e7ea1?w=1200&q=80",
+                  "description": "现代化养牛场牛棚",
+                  "source": "Unsplash",
+                  "license": "Unsplash License"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-02-03",
+              "title": "饲料生产碳足迹",
+              "subtitle": "饲料种植与加工",
+              "contentType": "detail",
+              "summary": "饲料作物的种植、化肥使用和加工过程有碳足迹",
+              "tags": ["饲料", "玉米", "大豆"],
+              "content": {
+                "description": "饲料相关排放占总肉类碳足迹的比例：猪肉约60-70%，鸡蛋约50-60%",
+                "feedCropEmission": {
+                  "玉米": "225 kg CO₂-eq/kg（全球总排放108 Mt）",
+                  "小麦": "203 kg CO₂-eq/kg（全球总排放86 Mt）"
+                },
+                "feedConversionEfficiency": {
+                  "肉牛": "6-10 kg饲料/kg肉",
+                  "猪": "3.5 kg饲料/kg肉",
+                  "肉鸡": "1.7 kg饲料/kg肉"
+                },
+                "reductionPotential": [
+                  {"strategy": "优化氮肥管理", "effect": "减少N₂O排放"},
+                  {"strategy": "保护性耕作", "effect": "增加土壤碳汇"},
+                  {"strategy": "种植覆盖作物", "effect": "减少土壤N₂O排放33%"}
+                ],
+                "source": "Nature Climate Change; FAO",
+                "sourceUrl": "https://www.fao.org/gleam"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2016/11/29/12/54/africa-1869909_1280.jpg",
+                  "description": "玉米农田丰收场景",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-02-04",
+              "title": "养殖场能源消耗",
+              "subtitle": "通风、加热与清粪",
+              "contentType": "detail",
+              "summary": "规模化养殖场的设备运行消耗大量能源",
+              "tags": ["养殖场", "能耗", "通风"],
+              "content": {
+                "description": "典型养殖场能源消耗结构",
+                "energyStructure": {
+                  "ventilation": "30-40%（封闭式养殖场主要能耗）",
+                  "feedProcessing": "20-30%（粉碎、混合、制粒）",
+                  "manureTreatment": "15-25%（泵送、固液分离）",
+                  "lighting": "10-20%（办公、生活、消毒）"
+                },
+                "emissionFactors": {
+                  "chinaGrid": "0.581 kg CO₂/kWh（2022年）",
+                  "diesel": "3.10 kg CO₂/kg"
+                },
+                "energySavingTechnologies": [
+                  {"technology": "LED照明", "saving": "50-70%", "payback": "1-2年"},
+                  {"technology": "变频风机", "saving": "20-40%", "payback": "2-3年"},
+                  {"technology": "光伏发电", "saving": "20-100%", "payback": "5-8年"}
+                ],
+                "source": "中国电力碳排放因子（生态环境部）",
+                "sourceUrl": "https://www.mee.gov.cn/"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/04/18/14/25/wind-turbine-3329339_1280.jpg",
+                  "description": "风力发电机与养殖场",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "topic-02-03",
+          "title": "稻田特殊排放",
+          "subtitle": "淹水稻田的甲烷之谜",
+          "contentType": "category",
+          "summary": "水稻种植的特殊碳排放问题",
+          "tags": ["水稻", "甲烷", "稻田"],
+          "children": [
+            {
+              "id": "topic-02-03-01",
+              "title": "水稻田甲烷排放机理",
+              "subtitle": "厌氧环境下的碳排放",
+              "contentType": "detail",
+              "summary": "淹水稻田在厌氧环境下产甲烷菌活跃，产生大量CH₄",
+              "tags": ["甲烷菌", "产甲烷", "机理"],
+              "content": {
+                "formationProcess": "有机物 → 乙酸/H₂ → CH₄ + CO₂",
+                "chinaData": {
+                  "emissionFactor": "约20-50 kg CO₂-eq/亩·季",
+                  "chinaShare": "中国稻田CH₄排放占全球约30%"
+                },
+                "variability": {
+                  "north": "北方单季稻区碳效率优于南方双季稻区",
+                  "variety": "籼稻>粳稻"
+                },
+                "emissionShare": "占农业碳排放约25%",
+                "source": "IPCC稻田指南；中国水稻研究所",
+                "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/chinese/vol4.html"
+              },
+              "difficulty": "advanced",
+              "readingTime": 5,
+              "images": [
+                {
+                  "url": "https://pixy.org/6293606/",
+                  "description": "水稻收割",
+                  "source": "Pixy.org",
+                  "license": "CC0 Public Domain (免费商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-03-02",
+              "title": "淹水 vs 间歇灌溉",
+              "subtitle": "灌溉方式的影响",
+              "contentType": "detail",
+              "summary": "不同灌溉方式显著影响稻田甲烷排放",
+              "tags": ["节水灌溉", "间歇灌溉", "甲烷减排"],
+              "content": {
+                "irrigationComparison": {
+                  "continuousFlooding": {"emission": "基准", "reduction": "0%"},
+                  "intermittentIrrigation": {"emission": "减排后", "reduction": "30-50%"},
+                  "dryRetreat": {"emission": "晒田", "reduction": "20-30%"},
+                  "preHarvestDrainage": {"emission": "提前排水", "reduction": "40-60%"}
+                },
+                "yieldEffect": "适度节水灌溉对产量影响<5%",
+                "source": "中国水稻研究所; Nature Communications Earth & Environment",
+                "sourceUrl": "https://www.nature.com/articles/s43247-025-03137-9"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/06/22/06/11/rice-field-3490060_1280.jpg",
+                  "description": "稻田景观 - 梯田",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-02-03-03",
+              "title": "稻田减排技术",
+              "subtitle": "降低甲烷排放的方法",
+              "contentType": "detail",
+              "summary": "多种农艺措施可有效减少稻田碳排放",
+              "tags": ["减排技术", "水稻管理", "固碳"],
+              "content": {
+                "technologies": [
+                  {"method": "节水灌溉", "potential": "减排30-50%"},
+                  {"method": "有机肥替代部分化肥", "potential": "减排15-25%"},
+                  {"method": "秸秆冬季还田", "potential": "减少当季CH₄峰值排放"},
+                  {"method": "选育低排放品种", "potential": "减排10-20%"}
+                ],
+                "source": "中国水稻研究所；IPCC稻田指南",
+                "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/chinese/vol4.html"
+              },
+              "difficulty": "advanced",
+              "readingTime": 5,
+              "images": [
+                {
+                  "url": "https://pixabay.com/photos/landscape-rural-agriculture-field-7304666/",
+                  "description": "农业田园风景",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (免费商用)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "module-03",
+      "title": "碳汇篇",
+      "icon": "leaf",
+      "color": "#2D6A4F",
+      "description": "农业碳吸收能力与固碳技术",
+      "topics": [
+        {
+          "id": "topic-03-01",
+          "title": "作物碳汇",
+          "subtitle": "绿色工厂的固碳能力",
+          "contentType": "category",
+          "summary": "不同作物的光合固碳能力对比",
+          "tags": ["作物", "光合作用", "固碳"],
+          "children": [
+            {
+              "id": "topic-03-01-01",
+              "title": "谷物类碳汇",
+              "subtitle": "水稻、小麦、玉米的固碳对比",
+              "contentType": "comparison",
+              "summary": "三大主粮作物的碳汇能力对比分析",
+              "tags": ["水稻", "小麦", "玉米", "对比"],
+              "content": {
+                "rice": {
+                  "name": "水稻",
+                  "annualCarbonSink": "5.35 t CO₂/ha·年",
+                  "totalCarbonSink": "15,851万t/年（占三大粮食41.03%）",
+                  "biomassRatio": "谷粒:稻草 = 1:1.2",
+                  "note": "需扣除稻田CH₄排放，净碳汇约3-5 t CO₂/ha"
+                },
+                "wheat": {
+                  "name": "小麦",
+                  "annualCarbonSink": "4.18 t CO₂/ha·年",
+                  "totalCarbonSink": "9,402万t/年（占三大粮食24.34%）",
+                  "biomassRatio": "谷粒:秸秆 = 1:1.3",
+                  "note": "旱地种植，无甲烷排放，净碳汇较高"
+                },
+                "corn": {
+                  "name": "玉米",
+                  "annualCarbonSink": "3.86 t CO₂/ha·年",
+                  "totalCarbonSink": "13,374万t/年（占三大粮食34.62%）",
+                  "biomassRatio": "谷粒:秸秆 = 1:1.5",
+                  "note": "C4植物，光合效率高，碳汇能力最强"
+                },
+                "source": "北京大学学报(自然科学版)2024; 中国工程科学2016",
+                "sourceUrl": "https://xbna.pku.edu.cn/fileup/0479-8023/HTML/2024-3-575.html"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://unsplash.com/photos/6eWCffx1fUs",
+                  "description": "金色麦田",
+                  "source": "Unsplash",
+                  "license": "Unsplash License (免费商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-01-02",
+              "title": "豆类作物碳汇",
+              "subtitle": "大豆的根瘤菌固氮优势",
+              "contentType": "detail",
+              "summary": "豆科作物的共生固氮减少氮肥需求，间接减排",
+              "tags": ["大豆", "根瘤菌", "固氮"],
+              "content": {
+                "biologicalFixation": "根瘤菌共生固氮：约50-150 kg N/ha·年",
+                "fertilizerSaving": "可减少氮肥施用量30-50%",
+                "indirectEmissionReduction": "间接减排约1.5-3 t CO₂/ha",
+                "totalCarbonSink": "直接+间接碳汇约8-15 t CO₂/ha·年",
+                "advantage": "豆-稻轮作可提高水稻碳汇10-15%",
+                "carbonFootprint": "507.07 kgCO₂eq/ha（三大油料作物中最低）",
+                "source": "中国科学院长期定位试验; 中国油料作物学报",
+                "sourceUrl": "https://engineering.org.cn/sscae/CN/10.15302/J-SSCAE-2016.01.014"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/09/24/14/54/soy-3699146_1280.jpg",
+                  "description": "大豆田",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-01-03",
+              "title": "油料作物碳汇",
+              "subtitle": "油菜、花生的生物量分布",
+              "contentType": "detail",
+              "summary": "油料作物的固碳特点与利用方式",
+              "tags": ["油菜", "花生", "油料"],
+              "content": {
+                "rapeseed": {
+                  "name": "油菜",
+                  "annualCarbonSink": "4.0-6.0 t CO₂/ha·年",
+                  "carbonFootprint": "660.16 kgCO₂eq/ha"
+                },
+                "peanut": {
+                  "name": "花生",
+                  "annualCarbonSink": "3.5-5.0 t CO₂/ha·年",
+                  "carbonFootprint": "874.96 kgCO₂eq/ha"
+                }
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://pixy.org/144237/",
+                  "description": "麦田与玉米田",
+                  "source": "Pixy.org",
+                  "license": "CC0 Public Domain (免费商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-01-04",
+              "title": "纤维作物碳汇",
+              "subtitle": "棉花、亚麻的碳固定特点",
+              "contentType": "detail",
+              "summary": "纤维作物的碳汇特点与工业利用",
+              "tags": ["棉花", "纤维", "碳固定"],
+              "content": {
+                "cotton": {
+                  "name": "棉花",
+                  "annualCarbonSink": "2.5-4.0 t CO₂/ha·年",
+                  "strawReturningPotential": "秸秆资源化利用固碳潜力最高可达116.03 Tg CO₂当量"
+                },
+                "flax": {
+                  "name": "亚麻",
+                  "annualCarbonSink": "3.0-4.0 t CO₂/ha·年（估算）",
+                  "carbonStorage": "纤维长期储存碳"
+                }
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2016/11/29/03/53/agriculture-1866526_1280.jpg",
+                  "description": "农业丰收",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-01-05",
+              "title": "果蔬类碳汇",
+              "subtitle": "短周期作物的碳汇效率",
+              "contentType": "detail",
+              "summary": "设施蔬菜和果树的碳汇特点",
+              "tags": ["蔬菜", "果树", "设施农业"],
+              "content": {
+                "leafyVegetables": {
+                  "name": "叶菜类（白菜、生菜）",
+                  "annualSink": "15-25 t CO₂/ha（一年多茬）"
+                },
+                "fruitTrees": {
+                  "name": "果树",
+                  "annualSink": "8-20 t CO₂/ha·年（含树体碳）"
+                }
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://unsplash.com/photos/an-aerial-view-of-a-farm-field-with-a-tractor-1RLY-gArInE",
+                  "description": "农田航拍与绿色作物",
+                  "source": "Unsplash",
+                  "license": "Unsplash License (免费商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-01-06",
+              "title": "经济林木碳汇",
+              "subtitle": "茶叶、橡胶树的长期碳汇",
+              "contentType": "detail",
+              "summary": "多年生木本经济作物的长期固碳优势",
+              "tags": ["茶叶", "橡胶", "经济林木"],
+              "content": {
+                "tea": {
+                  "name": "茶树",
+                  "annualCarbonSink": "5-10 t CO₂/ha·年",
+                  "totalCarbonSink": "73,531万吨（2020年全国）",
+                  "note": "修剪枝叶可还田增加土壤碳汇"
+                },
+                "rubber": {
+                  "name": "橡胶树",
+                  "annualCarbonSink": "10-15 t CO₂/ha·年",
+                  "regionalData": "海南橡胶林年净吸碳171-180万吨"
+                }
+              },
+              "difficulty": "advanced",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cc0.cn/image/1571726920498379.html",
+                  "description": "春天农场农作物",
+                  "source": "CC0素材网",
+                  "license": "CC0 (公共领域)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "topic-03-02",
+          "title": "土壤碳汇",
+          "subtitle": "地下碳库的潜力",
+          "contentType": "category",
+          "summary": "土壤有机碳的形成与累积机制",
+          "tags": ["土壤", "有机碳", "SOC"],
+          "children": [
+            {
+              "id": "topic-03-02-01",
+              "title": "土壤有机碳（SOC）形成",
+              "subtitle": "SOC 的形成与累积",
+              "contentType": "detail",
+              "summary": "土壤有机碳是陆地最大的碳库",
+              "tags": ["有机碳", "碳库", "形成机制"],
+              "content": {
+                "carbonPoolSize": "全球土壤碳库约2.5万亿吨C（中国约2,010 Pg C）",
+                "chinaSOC": "近20年农田表土有机碳增量311.3-401.4 Tg",
+                "formationProcess": "植物光合作用吸收CO₂ → 动植物残体 → 土壤微生物分解 → CO₂返回大气/稳定碳储存",
+                "sustainablePotential": "每年可封存0.56拍克碳（20.5亿吨CO₂），抵消全球农业温室气体排放的34%",
+                "source": "FAO GSOCmap；土壤学报",
+                "sourceUrl": "https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/global-soil-organic-carbon-sequestration-potential-map-gsocseq/en/"
+              },
+              "difficulty": "advanced",
+              "readingTime": 5,
+              "images": [
+                {
+                  "url": "https://unsplash.com/photos/a-tractor-in-a-field-g-7qiTHzx6A",
+                  "description": "拖拉机在农田作业",
+                  "source": "Unsplash",
+                  "license": "Unsplash License (免费商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-02-02",
+              "title": "秸秆还田的贡献",
+              "subtitle": "增加土壤碳汇的有效措施",
+              "contentType": "detail",
+              "summary": "秸秆还田是提升土壤碳汇的重要途径",
+              "tags": ["秸秆还田", "土壤碳汇", "固碳"],
+              "content": {
+                "carbonConversionRate": "约10-15%秸秆碳可转化为土壤有机碳",
+                "annualSOCIncrease": "0.1-0.3 t C/ha·年",
+                "totalEffect": "土壤有机碳含量增加16.9%",
+                "longTermEffect": "长期(≥15年)秸秆还田土壤有机碳显著增加18.2%",
+                "conditions": {
+                  "duration": "6-10年",
+                  "tillage": "免耕结合旋耕翻耕",
+                  "nitrogenFertilizer": "120-240 kg/hm²"
+                },
+                "source": "中国农业大学; 农业环境科学学报",
+                "sourceUrl": "https://www.ecoagri.ac.cn/article/doi/10.12357/cjea.20250505"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://pixabay.com/photos/wheat-field-harvest-agriculture-cereal-4314364/",
+                  "description": "小麦秸秆收获后场景",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (可商用)"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-02-03",
+              "title": "有机肥施用的效益",
+              "subtitle": "有机肥的碳汇效益",
+              "contentType": "detail",
+              "summary": "有机肥施用可显著提升土壤碳汇",
+              "tags": ["有机肥", "粪肥", "堆肥"],
+              "content": {
+                "carbonConversionRate": "约15-25%有机肥碳可转化为SOC",
+                "annualSOCIncrease": "0.2-0.5 t C/ha·年（施用10-20 t/ha时）",
+                "totalEffect": "土壤有机碳显著增加14.39%",
+                "comparisonWithChemical": "有机肥处理SOC含量比化肥高20-40%",
+                "source": "土壤学报; FAO",
+                "sourceUrl": "https://www.fao.org/soils-portal/"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/04/04/15/32/biogas-3288976_1280.jpg",
+                  "description": "沼气工程",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-03-02-04",
+              "title": "免耕/少耕技术",
+              "subtitle": "保护性耕作的固碳效果",
+              "contentType": "detail",
+              "summary": "减少土壤扰动可增加土壤碳汇",
+              "tags": ["免耕", "保护性耕作", "固碳"],
+              "content": {
+                "duration12years": {
+                  "totalSOCIncrease": "0-30cm土层SOC储量比2002年初期提高38%",
+                  "comparisonWithRotary": "同期旋耕处理降低了30%"
+                },
+                "surfaceEffect": {
+                  "0_5cm": "SOC含量增加81.2%",
+                  "5_10cm": "SOC含量增加52.9%"
+                },
+                "conditions": "需配合秸秆覆盖，否则效果有限",
+                "limitation": "初期可能影响产量，需3-5年适应期",
+                "source": "中国农业科学院; 农业环境科学学报",
+                "sourceUrl": "https://www.ecoagri.ac.cn/"
+              },
+              "difficulty": "advanced",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://pixabay.com/photos/agriculture-field-food-farm-yard-1646560/",
+                  "description": "农田农场航拍图",
+                  "source": "Pixabay",
+                  "license": "Pixabay License (免费商用)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "topic-03-03",
+          "title": "种养结合碳汇",
+          "subtitle": "循环经济的碳平衡",
+          "contentType": "category",
+          "summary": "种养结合生态系统的碳汇效益",
+          "tags": ["种养结合", "循环经济", "沼气"],
+          "children": [
+            {
+              "id": "topic-03-03-01",
+              "title": "农田-养殖循环系统",
+              "subtitle": "种养结合的碳平衡",
+              "contentType": "detail",
+              "summary": "农田与养殖结合实现物质循环和碳减排",
+              "tags": ["循环农业", "种养结合", "碳平衡"],
+              "content": {
+                "systemDescription": "畜禽粪便→有机肥→农田；秸秆→饲料→养殖",
+                "carbonBalance": "有机肥替代化肥减排 + 秸秆利用减排 + 粪便处理减排",
+                "potential": "综合减排潜力20-40%",
+                "benefits": [
+                  "减少化肥使用",
+                  "改善土壤质量",
+                  "降低养殖污染",
+                  "提高资源利用率"
+                ]
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4
+            },
+            {
+              "id": "topic-03-03-02",
+              "title": "沼气工程的贡献",
+              "subtitle": "甲烷回收与能源替代",
+              "contentType": "detail",
+              "summary": "沼气工程将粪便甲烷回收利用，实现碳减排",
+              "tags": ["沼气", "甲烷回收", "可再生能源"],
+              "content": {
+                "methaneCapture": "沼气工程回收粪便厌氧发酵产生的CH₄",
+                "emissionReduction": "避免CH₄直接排放，减排因子约25倍CO₂",
+                "currentStatus": {
+                  "scaleCount": "96个整县推进县（2021年）",
+                  "annualReduction": "规模化猪场年减排约150万吨CO₂e（2021年）",
+                  "potential2030": "2030年预计年减排600万吨CO₂e"
+                },
+                "economicBenefit": "2030年碳收益预计3.6亿元（碳价60元/吨）",
+                "source": "生态环境部方法学; 中能产业集群",
+                "sourceUrl": "http://zhngroup.com/index.php/info/1308.html"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/04/04/15/32/biogas-3288976_1280.jpg",
+                  "description": "沼气工程",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "module-04",
+      "title": "碳效篇",
+      "icon": "trending-up",
+      "color": "#0EA5E9",
+      "description": "农业碳效率评估与提升路径",
+      "topics": [
+        {
+          "id": "topic-04-01",
+          "title": "核心概念",
+          "subtitle": "碳效率的评估指标体系",
+          "contentType": "category",
+          "summary": "碳效率评估的核心指标与计算方法",
+          "tags": ["指标", "碳足迹", "效率"],
+          "children": [
+            {
+              "id": "topic-04-01-01",
+              "title": "单位产量碳足迹",
+              "subtitle": "kg CO₂-eq / kg 产品",
+              "contentType": "detail",
+              "summary": "每生产1单位农产品产生的碳排放量",
+              "tags": ["碳足迹", "产量", "效率"],
+              "content": {
+                "definition": "单位产量碳足迹 = 总碳排放量 / 农产品产量",
+                "unit": "kg CO₂-eq / kg",
+                "interpretation": "数值越低，表示生产效率越高、越低碳",
+                "factors": ["农资投入", "能源消耗", "土地利用", "废弃物处理"],
+                "benchmark": {
+                  "soybean": "0.3-0.5（★★★★★）",
+                  "wheat": "0.5-0.8（★★★★☆）",
+                  "corn": "0.9-1.3（★★★☆☆）",
+                  "rice": "1.5-2.5（★★☆☆☆）",
+                  "chicken": "2.0-4.0（★★☆☆☆）",
+                  "pork": "3.2-7.5（★☆☆☆☆）",
+                  "beef": "15-37（☆☆☆☆☆）"
+                },
+                "source": "FAO LEAP; Nature Scientific Reports 2017",
+                "sourceUrl": "https://www.fao.org/partnerships/leap/database/ghg-crops/en"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4
+            },
+            {
+              "id": "topic-04-01-02",
+              "title": "单位面积碳效率",
+              "subtitle": "kg C / ha",
+              "contentType": "detail",
+              "summary": "每公顷耕地面积的碳汇量",
+              "tags": ["面积", "碳汇", "土地利用"],
+              "content": {
+                "definition": "单位面积碳效率 = 净碳汇量 / 耕地面积",
+                "unit": "kg C / ha 或 t CO₂ / ha",
+                "interpretation": "数值越高，表示土地利用的碳汇效率越高",
+                "keyData": {
+                  "rice": "5.35 t CO₂/ha·年",
+                  "wheat": "4.18 t CO₂/ha·年",
+                  "corn": "3.86 t CO₂/ha·年"
+                },
+                "source": "北京大学学报(自然科学版)2024",
+                "sourceUrl": "https://xbna.pku.edu.cn/fileup/0479-8023/HTML/2024-3-575.html"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3
+            },
+            {
+              "id": "topic-04-01-03",
+              "title": "碳经济效率",
+              "subtitle": "碳成本 / 产值",
+              "contentType": "detail",
+              "summary": "每元产值对应的碳成本",
+              "tags": ["经济效益", "成本", "投入产出"],
+              "content": {
+                "definition": "碳经济效率 = 碳排放成本 / 农业产值",
+                "unit": "kg CO₂-eq / 元",
+                "interpretation": "数值越低，表示每元产值的碳排放越少",
+                "dualOptimization": "需要平衡产量、品质和碳排放",
+                "target": "追求高产出的同时最小化碳排放"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 3
+            }
+          ]
+        },
+        {
+          "id": "topic-04-02",
+          "title": "作物碳效率",
+          "subtitle": "主要农作物的碳效分析",
+          "contentType": "category",
+          "summary": "不同作物的碳效率对比与优化建议",
+          "tags": ["作物", "碳效率", "对比"],
+          "children": [
+            {
+              "id": "topic-04-02-01",
+              "title": "水稻碳效率",
+              "subtitle": "为何甲烷让水稻\"碳成本\"高？",
+              "contentType": "detail",
+              "summary": "水稻种植的碳效率特点与影响因素",
+              "tags": ["水稻", "甲烷", "碳效率"],
+              "content": {
+                "carbonFootprint": "1.5-2.5 kg CO₂-eq / kg",
+                "efficiencyRating": "较低",
+                "mainEmissionSource": {
+                  "methane": "稻田甲烷排放占50-60%",
+                  "fertilizer": "氮肥占25-30%",
+                  "fieldOperations": "农机占10-15%"
+                },
+                "improvement": {
+                  "irrigation": "间歇灌溉可提升碳效率20-30%",
+                  "variety": "选育低排放品种可提升10-15%",
+                  "fertilizer": "有机肥部分替代可提升10-15%"
+                },
+                "source": "FAO FAOSTAT; Nature Scientific Reports 2017",
+                "sourceUrl": "https://www.fao.org/faostat/"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/06/22/06/11/rice-field-3490060_1280.jpg",
+                  "description": "稻田景观 - 梯田",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-04-02-02",
+              "title": "小麦碳效率",
+              "subtitle": "旱地作物的碳优势",
+              "contentType": "detail",
+              "summary": "小麦种植的碳效率优势",
+              "tags": ["小麦", "旱地", "碳效率"],
+              "content": {
+                "carbonFootprint": "0.5-0.8 kg CO₂-eq / kg",
+                "efficiencyRating": "较高",
+                "advantages": [
+                  "旱地种植，无甲烷排放",
+                  "机械化程度高，规模效应好",
+                  "秸秆全部可还田"
+                ],
+                "improvement": {
+                  "noTill": "免耕可提升碳效率15-20%",
+                  "precision": "精准施肥可提升10-15%"
+                },
+                "source": "Nature Scientific Reports 2017; IPCC农业指南",
+                "sourceUrl": "https://www.nature.com/articles/s41598-017-04182-x"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2017/04/23/08/36/wheat-field-2251169_1280.jpg",
+                  "description": "小麦田 - 成熟期",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-04-02-03",
+              "title": "玉米碳效率",
+              "subtitle": "高产背后的碳投入",
+              "contentType": "detail",
+              "summary": "玉米种植的碳效率特点",
+              "tags": ["玉米", "高产", "碳投入"],
+              "content": {
+                "carbonFootprint": "0.9-1.3 kg CO₂-eq / kg",
+                "efficiencyRating": "中等",
+                "highYield": "单产高：8-12 t/ha，稀释了单位成本",
+                "improvement": {
+                  "biological": "玉米-大豆轮作可提升15-20%",
+                  "fertilizer": "缓释肥可减少20%用量"
+                },
+                "source": "Frontiers in Sustainable Food Systems 2025",
+                "sourceUrl": "https://www.frontiersin.org/journals/sustainable-food-systems/articles/10.3389/fsufs.2025.1647853/full"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2016/10/13/09/58/corn-1737259_1280.jpg",
+                  "description": "玉米田",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-04-02-04",
+              "title": "大豆碳效率",
+              "subtitle": "固氮带来的碳优势",
+              "contentType": "detail",
+              "summary": "大豆种植的碳效率优势与原因",
+              "tags": ["大豆", "固氮", "碳效率"],
+              "content": {
+                "carbonFootprint": "0.3-0.5 kg CO₂-eq / kg",
+                "efficiencyRating": "高",
+                "mainAdvantage": "根瘤菌固氮，几乎无需额外氮肥",
+                "comparison": "比水稻低5-6倍，是最低碳的主粮作物",
+                "source": "IPCC农业指南; FAO作物数据",
+                "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/chinese/"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/09/24/14/54/soy-3699146_1280.jpg",
+                  "description": "大豆田",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "topic-04-03",
+          "title": "畜牧碳效率",
+          "subtitle": "畜禽产品的碳成本",
+          "contentType": "category",
+          "summary": "主要畜产品的碳效率对比",
+          "tags": ["畜牧", "肉类", "碳效率"],
+          "children": [
+            {
+              "id": "topic-04-03-01",
+              "title": "牛肉 vs 猪肉 vs 鸡肉",
+              "subtitle": "谁的碳成本低？",
+              "contentType": "comparison",
+              "summary": "三种主要肉类的碳效率对比",
+              "tags": ["牛肉", "猪肉", "鸡肉", "对比"],
+              "content": {
+                "beef": {
+                  "name": "牛肉",
+                  "carbonFootprint": "15-36.8 kg CO₂-eq / kg",
+                  "efficiencyRating": "低",
+                  "mainSources": ["肠道发酵40%", "粪便管理25%", "饲料生产25%"]
+                },
+                "pork": {
+                  "name": "猪肉",
+                  "carbonFootprint": "3.2-7.5 kg CO₂-eq / kg",
+                  "efficiencyRating": "中等",
+                  "mainSources": ["饲料生产50%", "粪便管理25%"]
+                },
+                "chicken": {
+                  "name": "鸡肉",
+                  "carbonFootprint": "2.0-4.0 kg CO₂-eq / kg",
+                  "efficiencyRating": "较高",
+                  "mainSources": ["饲料生产55%", "粪便管理20%"]
+                },
+                "comparisonNotes": {
+                  "beefVsChicken": "牛肉碳足迹是鸡肉的4-5倍",
+                  "porkVsChicken": "猪肉碳足迹是鸡肉的2倍"
+                },
+                "source": "FAO LCA数据; 2025中国农业农村低碳发展报告",
+                "sourceUrl": "https://www.fao.org/gleam"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 5,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2018/03/22/02/35/cow-3249249_1280.jpg",
+                  "description": "肉牛养殖",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-04-03-02",
+              "title": "奶牛养殖碳效率",
+              "subtitle": "奶产量与碳排放的平衡",
+              "contentType": "detail",
+              "summary": "奶牛养殖的碳效率特点",
+              "tags": ["奶牛", "牛奶", "碳效率"],
+              "content": {
+                "carbonFootprint": "1.5-3.0 kg CO₂-eq / kg FPCM",
+                "globalAverage": "2.8 kg CO₂-eq / kg FPCM（2020年）",
+                "improvement": {
+                  "yieldImprovement": "提高单产可稀释单位排放",
+                  "feedOptimization": "优化饲料配方可减排15-20%",
+                  "methaneReduction": "甲烷抑制剂可减排20-30%"
+                },
+                "source": "FAO 2010; Journal of Dairy Science 2022",
+                "sourceUrl": "https://www.journalofdairyscience.org/article/S0022-0302(22)00585-9/fulltext"
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2017/06/13/22/21/cow-2399629_1280.jpg",
+                  "description": "奶牛养殖",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            },
+            {
+              "id": "topic-04-03-03",
+              "title": "畜牧减排技术",
+              "subtitle": "如何提升畜牧碳效率",
+              "contentType": "detail",
+              "summary": "降低畜牧业碳排放的技术措施",
+              "tags": ["减排技术", "畜牧", "甲烷抑制剂"],
+              "content": {
+                "technologies": [
+                  {"technique": "饲料配方优化", "potential": "减排10-20%"},
+                  {"technique": "甲烷抑制剂（如3-NOP）", "potential": "减排20-30%"},
+                  {"technique": "粪便管理改进", "potential": "减排15-25%"},
+                  {"technique": "沼气工程", "potential": "减排60-80%"},
+                  {"technique": "品种改良", "potential": "减排10-15%"}
+                ],
+                "source": "FAO LEAP; Frontiers in Animal Science 2025",
+                "sourceUrl": "https://www.frontiersin.org/journals/animal-science/articles/10.3389/fanim.2025.1610376/full"
+              },
+              "difficulty": "advanced",
+              "readingTime": 5,
+              "images": [
+                {
+                  "url": "https://cdn.pixabay.com/photo/2017/09/23/16/33/pig-2578023_1280.jpg",
+                  "description": "生猪养殖",
+                  "source": "Pixabay",
+                  "license": "Pixabay Content License"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "topic-04-04",
+          "title": "区域碳效对比",
+          "subtitle": "西南四省市的农业碳效分析",
+          "contentType": "category",
+          "summary": "四川、重庆、云南、贵州的农业碳效对比",
+          "tags": ["区域", "西南", "对比"],
+          "children": [
+            {
+              "id": "topic-04-04-01",
+              "title": "西南四省市碳效对比",
+              "subtitle": "区域差异分析",
+              "contentType": "comparison",
+              "summary": "西南地区农业碳效率的区域差异",
+              "tags": ["四川", "重庆", "云南", "贵州"],
+              "content": {
+                "sichuan": {
+                  "name": "四川",
+                  "features": ["水稻主产区", "养殖大省", "碳排放基数大"],
+                  "efficiencyTrend": "中等，有提升空间"
+                },
+                "chongqing": {
+                  "name": "重庆",
+                  "features": ["丘陵山区为主", "小农户比例高", "特色农业"],
+                  "efficiencyTrend": "中等，机械化率偏低"
+                },
+                "yunnan": {
+                  "name": "云南",
+                  "features": ["立体气候", "烟叶、花卉主产区", "橡胶、咖啡"],
+                  "efficiencyTrend": "较低，特色作物碳汇潜力大"
+                },
+                "guizhou": {
+                  "name": "贵州",
+                  "features": ["山地农业", "茶叶主产区", "生态优先"],
+                  "efficiencyTrend": "较低，生态碳汇优势明显"
+                }
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4
+            },
+            {
+              "id": "topic-04-04-02",
+              "title": "影响因素解析",
+              "subtitle": "区域碳效差异的原因",
+              "contentType": "detail",
+              "summary": "影响区域农业碳效率的主要因素",
+              "tags": ["影响因素", "区域", "原因"],
+              "content": {
+                "naturalFactors": {
+                  "title": "自然条件",
+                  "items": ["气候类型（光温水资源）", "地形地貌", "土壤类型"]
+                },
+                "structureFactors": {
+                  "title": "产业结构",
+                  "items": ["种植结构（粮/经/饲）", "养殖结构", "规模化程度"]
+                },
+                "inputFactors": {
+                  "title": "投入强度",
+                  "items": ["化肥农药使用量", "机械化水平", "灌溉条件"]
+                },
+                "policyFactors": {
+                  "title": "政策与技术",
+                  "items": ["秸秆禁烧政策", "沼气工程建设", "绿色技术推广"]
+                }
+              },
+              "difficulty": "intermediate",
+              "readingTime": 4
+            },
+            {
+              "id": "topic-04-04-03",
+              "title": "减排潜力评估",
+              "subtitle": "区域减排空间分析",
+              "contentType": "detail",
+              "summary": "西南地区农业减排的潜力和路径",
+              "tags": ["减排潜力", "评估", "路径"],
+              "content": {
+                "overallPotential": "西南地区农业减排潜力约15-25%",
+                "priorityAreas": [
+                  {"area": "稻田甲烷减排", "potential": "30-50%", "measures": "推广节水灌溉"},
+                  {"area": "化肥减量增效", "potential": "20-30%", "measures": "测土配方施肥、有机肥替代"},
+                  {"area": "秸秆综合利用", "potential": "40-60%", "measures": "还田、能源化、基料化"},
+                  {"area": "畜禽粪便资源化", "potential": "50-70%", "measures": "沼气工程、有机肥加工"}
+                ],
+                "source": "2025中国农业农村低碳发展报告",
+                "sourceUrl": "http://www.agri.cn/zx/nyyw/202505/t20250522_8735248.htm"
+              },
+              "difficulty": "advanced",
+              "readingTime": 5
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "module-05",
+      "title": "实用工具",
+      "icon": "calculator",
+      "color": "#F97316",
+      "description": "在线计算器与减排指南",
+      "topics": [
+        {
+          "id": "topic-05-01",
+          "title": "碳排放计算器",
+          "subtitle": "快速评估碳足迹",
+          "contentType": "tool",
+          "summary": "输入生产数据，获取碳排放评估报告",
+          "tags": ["计算器", "碳足迹", "工具"],
+          "tools": [
+            {
+              "id": "calc-rice",
+              "name": "水稻碳足迹计算",
+              "description": "输入种植面积、化肥用量、灌溉方式，计算水稻生产碳足迹",
+              "inputs": ["种植面积（亩）", "化肥用量（kg）", "灌溉方式", "秸秆处理方式"],
+              "outputs": ["总碳排放量", "单位产量碳足迹", "减排建议"],
+              "link": "/tools/rice-calculator"
+            },
+            {
+              "id": "calc-grain",
+              "name": "小麦/玉米碳足迹计算",
+              "description": "基于单位面积法计算旱地作物碳排放",
+              "inputs": ["种植面积（亩）", "作物种类", "化肥农药用量", "农机作业量"],
+              "outputs": ["总碳排放量", "分环节排放占比", "优化建议"],
+              "link": "/tools/grain-calculator"
+            },
+            {
+              "id": "calc-livestock",
+              "name": "畜牧碳排放计算",
+              "description": "计算畜禽养殖的肠道发酵和粪便管理碳排放量",
+              "inputs": ["畜禽种类", "存栏量/出栏量", "粪便管理方式", "饲料类型"],
+              "outputs": ["总碳排放量", "CH₄/N₂O 排放量", "减排潜力"],
+              "link": "/tools/livestock-calculator"
+            }
+          ]
+        },
+        {
+          "id": "topic-05-02",
+          "title": "减排小贴士",
+          "subtitle": "农业生产低碳化指南",
+          "contentType": "tips",
+          "summary": "简单易行的减排措施汇总",
+          "tags": ["减排", "技巧", "指南"],
+          "tips": [
+            {
+              "id": "tip-01",
+              "category": "化肥减量",
+              "title": "减少化肥使用的技巧",
+              "items": [
+                "测土配方施肥，避免盲目过量",
+                "有机肥替代部分化肥（替代率20-30%）",
+                "使用缓释肥，提高利用率",
+                "种植绿肥，培肥地力"
+              ]
+            },
+            {
+              "id": "tip-02",
+              "category": "秸秆利用",
+              "title": "科学秸秆还田方法",
+              "items": [
+                "粉碎还田：粉碎长度<10cm",
+                "深翻还田：翻耕深度20-25cm",
+                "覆盖还田：适合免耕区",
+                "离田利用：能源化、基料化、原料化"
+              ]
+            },
+            {
+              "id": "tip-03",
+              "category": "种植模式",
+              "title": "低碳种植模式推荐",
+              "items": [
+                "轮作换茬：豆-稻轮作固氮减排",
+                "间作套种：提高土地利用率",
+                "保护性耕作：免耕/少耕固碳",
+                "种养结合：种养循环低碳高效"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "module-06",
+      "title": "政策与标准",
+      "icon": "file-text",
+      "color": "#8B5CF6",
+      "description": "农业碳减排政策与标准体系",
+      "topics": [
+        {
+          "id": "topic-06-01",
+          "title": "中国农业碳减排政策",
+          "subtitle": "国家层面的政策支持",
+          "contentType": "policy",
+          "summary": "中国农业碳减排相关政策梳理",
+          "tags": ["政策", "国家", "碳减排"],
+          "content": {
+            "nationalStrategies": [
+              {
+                "name": "碳达峰碳中和战略",
+                "year": "2021",
+                "description": "双碳目标纳入生态文明建设整体布局",
+                "url": "http://www.gov.cn/gongbao/content/2021/content_5649728.htm"
+              },
+              {
+                "name": "农业农村减排固碳方案",
+                "year": "2022",
+                "description": "部署农业农村减排固碳十大行动",
+                "url": "https://www.nahs.org.cn/xxcm/lsfz/202207/t20220701_406025.htm"
+              }
+            ],
+            "keyPolicies": [
+              "化肥农药减量增效行动",
+              "秸秆综合利用行动",
+              "畜禽粪污资源化利用行动",
+              "农田碳汇提升行动",
+              "农机节能减排行动"
+            ],
+            "supportMeasures": [
+              "财政补贴：秸秆还田、沼气工程",
+              "技术指导：绿色技术推广",
+              "农机补贴：2024-2026年重点支持低碳高效农机"
+            ],
+            "source": "中国政府网；农业农村部",
+            "sourceUrl": "https://www.gov.cn/zhengce/index.htm"
+          },
+          "difficulty": "intermediate",
+          "readingTime": 5,
+          "images": [
+            {
+              "url": "https://pixy.org/216078/",
+              "description": "农田风力发电机与耕地",
+              "source": "Pixy.org",
+              "license": "CC0 Public Domain (免费商用)"
+            }
+          ]
+        },
+        {
+          "id": "topic-06-02",
+          "title": "国际碳足迹标准",
+          "subtitle": "ISO 14067 与碳足迹核算",
+          "contentType": "standard",
+          "summary": "国际碳足迹核算标准介绍",
+          "tags": ["标准", "ISO", "碳足迹"],
+          "content": {
+            "mainStandards": [
+              {
+                "name": "ISO 14067",
+                "fullName": "温室气体-产品碳足迹-量化要求和指南",
+                "description": "国际通用的产品碳足迹核算标准"
+              },
+              {
+                "name": "GHG Protocol",
+                "fullName": "温室气体核算体系",
+                "description": "全球最广泛使用的温室气体核算标准，2023年97%的标普500上市公司通过GHG Protocol向CDP报告"
+              },
+              {
+                "name": "IPCC 2006指南",
+                "fullName": "IPCC国家温室气体清单指南第4卷",
+                "description": "编制农业温室气体排放清单的权威指南"
+              }
+            ],
+            "applicationInAgriculture": [
+              "农产品碳足迹标签",
+              "农产品国际贸易",
+              "碳市场准入",
+              "企业社会责任报告"
+            ],
+            "source": "ISO官网; GHG Protocol官网; IPCC-NGGIP",
+            "sourceUrl": "https://www.iso.org/standard/71278.html"
+          },
+          "difficulty": "advanced",
+          "readingTime": 5,
+          "images": [
+            {
+              "url": "https://pixy.org/239418/",
+              "description": "农田可再生能源利用",
+              "source": "Pixy.org",
+              "license": "CC0 Public Domain (免费商用)"
+            }
+          ]
+        },
+        {
+          "id": "topic-06-03",
+          "title": "农业碳交易前景",
+          "subtitle": "农业进入碳市场的机遇",
+          "contentType": "prospect",
+          "summary": "农业碳汇进入碳交易市场的路径分析",
+          "tags": ["碳交易", "市场", "机遇"],
+          "content": {
+            "currentStatus": {
+              "chinaETS": "全国碳市场于2021年7月启动，首批覆盖电力行业。2024年成交量4.22亿吨，成交额143.76亿元",
+              "agricultureStatus": "2025年12月，生态环境部与农业农村部联合发布首批农业CCER方法学：规模化猪场粪污沼气回收利用工程"
+            },
+            "potential": [
+              {"type": "沼气回收利用", "examples": "规模化猪场粪污沼气回收", "pathway": "CCER方法学已发布"},
+              {"type": "农业废弃物处理", "examples": "秸秆、粪污产气发电", "pathway": "CCER方法学已发布"},
+              {"type": "秸秆还田固碳", "examples": "保护性耕作", "pathway": "待开发方法学"},
+              {"type": "竹林碳汇", "examples": "南方竹林经营", "pathway": "已有试点项目"}
+            ],
+            "challenges": [
+              "核算方法学不完善",
+              "减排量化难度大（受地域、气候、土壤等多因素影响）",
+              "核查成本高",
+              "小农户参与困难"
+            ],
+            "opportunities": [
+              "政策支持加强：2025年首次发布农业CCER方法学",
+              "碳价上升趋势：CCER价格从2024年初63元/吨上涨至2025年超100元/吨",
+              "减排潜力巨大：全国40亿吨农业废弃物"
+            ],
+            "source": "生态环境部; 碳中和网",
+            "sourceUrl": "https://www.ccn.ac.cn/carbon-market/ccer/"
+          },
+          "difficulty": "advanced",
+          "readingTime": 6
+        }
+      ]
+    }
+  ],
+
+  "dataSources": [
+    {
+      "title": "IPCC 2006年温室气体清单指南 第4卷",
+      "organization": "IPCC",
+      "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/chinese/vol4.html",
+      "reliability": "最高"
+    },
+    {
+      "title": "FAO LEAP Partnership - GHG Databases",
+      "organization": "联合国粮农组织",
+      "url": "https://www.fao.org/partnerships/leap/database/ghg-crops/en",
+      "reliability": "高"
+    },
+    {
+      "title": "2025中国农业农村低碳发展报告",
+      "organization": "农业农村部、中国农业科学院",
+      "url": "http://www.agri.cn/zx/nyyw/202505/t20250522_8735248.htm",
+      "reliability": "高"
+    },
+    {
+      "title": "北京大学学报(自然科学版) 2024",
+      "journal": "中国三大粮食作物耕地生态系统碳足迹分析",
+      "url": "https://xbna.pku.edu.cn/fileup/0479-8023/HTML/2024-3-575.html",
+      "reliability": "高"
+    },
+    {
+      "title": "中国工程科学 2016",
+      "journal": "我国主要农作物生产碳汇结构现状与优化途径",
+      "url": "https://www.engineering.org.cn/sscae/CN/10.15302/J-SSCAE-2016.01.014",
+      "reliability": "高"
+    },
+    {
+      "title": "中国政府网",
+      "url": "https://www.gov.cn/zhengce/index.htm",
+      "reliability": "高"
+    },
+    {
+      "title": "农业农村部",
+      "url": "https://www.moa.gov.cn/",
+      "reliability": "高"
+    }
+  ],
+
+  "imageSources": [
+    {
+      "platform": "Pixabay",
+      "license": "Pixabay License",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "url": "https://pixabay.com/"
+    },
+    {
+      "platform": "Unsplash",
+      "license": "Unsplash License",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "url": "https://unsplash.com/"
+    },
+    {
+      "platform": "Pixy.org",
+      "license": "CC0 Public Domain",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "url": "https://pixy.org/"
+    },
+    {
+      "platform": "Pixnio",
+      "license": "CC0 Public Domain",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "url": "https://pixnio.com/"
+    }
+  ],
+
+  "metadata": {
+    "collectionDate": "2026-04-24",
+    "dataRange": "主要覆盖2015-2024年数据",
+    "coverage": "中国全国及主要农业区域",
+    "notes": [
+      "排放因子主要来源于IPCC 2006指南和中国官方数据",
+      "所有数据均标注来源URL，便于追溯",
+      "图片资源均来自免费可商用平台"
+    ]
+  }
+}

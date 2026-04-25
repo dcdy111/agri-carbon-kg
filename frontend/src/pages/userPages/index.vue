@@ -90,7 +90,7 @@
             <div class="nav-subitem" @click="navigateTo('/userhome/knowledge/entity')"><span class="sub-dot"></span><span>实体查询</span></div>
             <div class="nav-subitem" @click="navigateTo('/userhome/knowledge/relation')"><span class="sub-dot"></span><span>关系查询</span></div>
             <div class="nav-subitem" @click="navigateTo('/userhome/knowledge/path')"><span class="sub-dot"></span><span>最短路径查询</span></div>
-            <div class="nav-subitem" @click="navigateTo('/userhome/carbonKnowledge')"><span class="sub-dot"></span><span>碳知科普</span></div>
+            <div class="nav-subitem" @click="navigateTo('/userhome/carbonKnowledge')"><span class="sub-dot"></span><span>碳知百科</span></div>
           </div>
         </div>
 
@@ -487,5 +487,62 @@ export default {
 .sidebar::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.3);
   border-radius: 4px;
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    width: 76px;
+  }
+
+  .logo-area {
+    justify-content: center;
+    padding: 18px 10px;
+  }
+
+  .logo-text,
+  .user-card,
+  .nav-text,
+  .badge,
+  .group-arrow,
+  .footer-nav .nav-text {
+    display: none !important;
+  }
+
+  .collapse-btn {
+    display: none;
+  }
+
+  .user-card-mini {
+    display: flex;
+    margin: 12px 10px;
+    padding: 10px;
+  }
+
+  .nav-menu {
+    padding: 8px 10px;
+  }
+
+  .nav-item,
+  .nav-group-header {
+    justify-content: center;
+    padding: 12px 10px;
+    gap: 0;
+  }
+
+  .nav-group-items {
+    display: none !important;
+  }
+
+  .footer-nav {
+    padding: 14px 10px;
+  }
+
+  .main-content {
+    margin-left: 76px;
+  }
+
+  .sidebar.collapsed + .main-content {
+    margin-left: 76px;
+  }
 }
 </style>
