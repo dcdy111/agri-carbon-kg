@@ -261,15 +261,20 @@
                     <table>
                       <thead>
                         <tr>
-                          <th v-for="header in block.headers || []" :key="block.id + header">
+                          <th v-for="header in normalizeTableHeaders(block)" :key="block.id + header">
                             {{ header }}
                           </th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr v-for="(row, rowIndex) in block.rows || []" :key="block.id + rowIndex">
+                        <tr v-for="(row, rowIndex) in normalizeTableRows(block)" :key="block.id + rowIndex">
                           <td v-for="(cell, cellIndex) in row" :key="block.id + rowIndex + '-' + cellIndex">
                             {{ cell }}
+                          </td>
+                        </tr>
+                        <tr v-if="!normalizeTableRows(block).length">
+                          <td :colspan="Math.max(normalizeTableHeaders(block).length, 1)" class="table-empty">
+                            暂无表格数据
                           </td>
                         </tr>
                       </tbody>
@@ -647,6 +652,60 @@ export default {
       const target = document.getElementById(anchorId)
       if (!target) return
       target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+    normalizeTableHeaders(block) {
+      if (!block) return []
+      if (Array.isArray(block.headers)) {
+        return block.headers
+          .map((item) => this.stringifyTableCell(item))
+          .filter(Boolean)
+      }
+      if (typeof block.headers === 'string') {
+        return block.headers
+          .split(/[|/]/)
+          .map((item) => item.trim())
+          .filter(Boolean)
+      }
+      if (Array.isArray(block.columns)) {
+        return block.columns
+          .map((item) => this.stringifyTableCell(item))
+          .filter(Boolean)
+      }
+      return []
+    },
+    normalizeTableRows(block) {
+      if (!block || !Array.isArray(block.rows)) return []
+      const headers = this.normalizeTableHeaders(block)
+      return block.rows
+        .map((row) => {
+          if (Array.isArray(row)) {
+            return row.map((cell) => this.stringifyTableCell(cell))
+          }
+          if (row && typeof row === 'object') {
+            if (headers.length) {
+              return headers.map((header) => this.stringifyTableCell(row[header]))
+            }
+            return Object.keys(row).map((key) => this.stringifyTableCell(row[key]))
+          }
+          return [this.stringifyTableCell(row)]
+        })
+        .filter((row) => row.some(Boolean))
+    },
+    stringifyTableCell(value) {
+      if (value === null || value === undefined) return ''
+      if (Array.isArray(value)) {
+        return value
+          .map((item) => this.stringifyTableCell(item))
+          .filter(Boolean)
+          .join(' / ')
+      }
+      if (typeof value === 'object') {
+        return Object.values(value)
+          .map((item) => this.stringifyTableCell(item))
+          .filter(Boolean)
+          .join(' / ')
+      }
+      return String(value)
     },
     go(path) {
       this.$router.push(path)
@@ -1283,6 +1342,12 @@ thead th {
   background: #f4f8f2;
   color: var(--brand-strong);
   font-weight: 600;
+}
+
+.table-empty {
+  color: var(--text-soft);
+  text-align: center;
+  padding: 18px 14px;
 }
 
 .step-list {
