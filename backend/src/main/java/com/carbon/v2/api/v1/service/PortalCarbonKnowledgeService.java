@@ -558,6 +558,7 @@ public class PortalCarbonKnowledgeService {
             }
             LinkedHashMap<String, Object> image = new LinkedHashMap<>();
             image.put("url", text(imageNode, "url"));
+            image.put("sourceUrl", firstNonBlank(text(imageNode, "sourceUrl"), text(imageNode, "url")));
             image.put("description", text(imageNode, "description"));
             image.put("source", text(imageNode, "source"));
             image.put("license", text(imageNode, "license"));
@@ -579,13 +580,14 @@ public class PortalCarbonKnowledgeService {
 
         for (Map<String, Object> image : images) {
             String imageUrl = Objects.toString(image.get("url"), null);
-            if (!notBlank(imageUrl) || seen.contains(imageUrl)) {
+            String imageSourceUrl = firstNonBlank(Objects.toString(image.get("sourceUrl"), null), imageUrl);
+            if (!notBlank(imageSourceUrl) || seen.contains(imageSourceUrl)) {
                 continue;
             }
             String source = Objects.toString(image.get("source"), "图片来源");
             String note = firstNonBlank(Objects.toString(image.get("description"), null), Objects.toString(image.get("license"), null));
-            sources.add(sourceEntry(source, imageUrl, note));
-            seen.add(imageUrl);
+            sources.add(sourceEntry(source, imageSourceUrl, note));
+            seen.add(imageSourceUrl);
         }
         return sources;
     }

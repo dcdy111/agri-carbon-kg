@@ -11,10 +11,23 @@ export async function sendToAgent(question, files = []) {
     question: question || '',
     fileNames
   })
+
+  const graph = data.graph || (data.graphData ? { knowledge_graph: data.graphData } : null)
+  const reasoningChain = Array.isArray(data.reasoning_chain)
+    ? data.reasoning_chain
+    : Array.isArray(data.reasoningChain)
+      ? data.reasoningChain
+      : []
+
   return {
     type: data.type || 'qa',
-    content: data.content || '',
-    graphData: data.graphData,
-    reasoningChain: data.reasoningChain
+    content: data.response || data.content || '',
+    response: data.response || data.content || '',
+    graph,
+    graphData: graph && graph.knowledge_graph ? graph.knowledge_graph : data.graphData,
+    calculation: data.calculation || null,
+    reasoningChain,
+    evidence: Array.isArray(data.evidence) ? data.evidence : [],
+    answerBlocks: Array.isArray(data.answer_blocks) ? data.answer_blocks : []
   }
 }

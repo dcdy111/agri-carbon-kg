@@ -110,7 +110,7 @@
     </aside>
 
     <main class="main-content">
-      <router-view :key="$route.fullPath"></router-view>
+      <router-view :key="$route.path"></router-view>
     </main>
   </div>
 </template>

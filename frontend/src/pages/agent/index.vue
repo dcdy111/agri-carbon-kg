@@ -175,6 +175,56 @@
         </div>
       </div>
 
+      <!-- 证据链 -->
+      <div class="panel-section evidence-section">
+        <div class="section-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d5a3b" stroke-width="1.5">
+            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z" stroke="currentColor"/>
+          </svg>
+          <span>证据链</span>
+        </div>
+        <div class="evidence-container" v-if="currentEvidence.length">
+          <div class="evidence-card" v-for="(item, idx) in currentEvidence" :key="idx">
+            <div class="evidence-top">
+              <span class="evidence-title">{{ item.title }}</span>
+              <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+            </div>
+            <div class="evidence-text">{{ item.text }}</div>
+            <div class="evidence-source" v-if="item.source">来源：{{ item.source }}</div>
+          </div>
+        </div>
+        <div v-else class="empty-evidence">
+          <span>发送消息后，证据支撑将在此显示</span>
+        </div>
+      </div>
+
+      <!-- 计算结果 -->
+      <div class="panel-section calculation-section">
+        <div class="section-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d5a3b" stroke-width="1.5">
+            <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="currentColor"/>
+            <path d="M8 7h8M8 11h3M8 15h3M14 11h2M14 15h2" stroke="currentColor" stroke-linecap="round"/>
+          </svg>
+          <span>计算结果</span>
+        </div>
+        <div class="calculation-container" v-if="currentCalculation && currentCalculation.result">
+          <div class="calculation-value">
+            {{ formatPanelValue(currentCalculation.result.value) }}
+            <span class="calculation-unit">{{ currentCalculation.result.unit }}</span>
+          </div>
+          <div class="calculation-formula" v-if="currentCalculation.result.formula">
+            公式：{{ currentCalculation.result.formula }}
+          </div>
+          <div class="calculation-description" v-if="currentCalculation.result.description">
+            {{ currentCalculation.result.description }}
+          </div>
+        </div>
+        <div v-else class="empty-calculation">
+          <span>当前问答无计算结果</span>
+        </div>
+      </div>
+
       <!-- 推理逻辑 -->
       <div class="panel-section reasoning-section">
         <div class="section-header">
@@ -217,6 +267,8 @@ export default {
       uploadedFiles: [],
       currentGraphData: null,
       currentReasoningChain: null,
+      currentEvidence: [],
+      currentCalculation: null,
       graphChart: null,
       quickQuestions: [],
       meName: '',
@@ -273,6 +325,7 @@ export default {
         }]
       }
       this.currentChatId = this.conversations[0]?.id || null
+      this.applyLatestPanelData(this.conversations[0] || null)
     },
     saveConversations() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.conversations))
@@ -288,12 +341,14 @@ export default {
       this.currentChatId = newChat.id
       this.currentGraphData = null
       this.currentReasoningChain = null
+      this.currentEvidence = []
+      this.currentCalculation = null
       this.saveConversations()
     },
     switchChat(chatId) {
       this.currentChatId = chatId
-      this.currentGraphData = null
-      this.currentReasoningChain = null
+      const chat = this.conversations.find(c => c.id === chatId)
+      this.applyLatestPanelData(chat)
       this.saveConversations()
     },
     startEditChat(chat) {
@@ -364,17 +419,24 @@ export default {
         
         const assistantMsg = {
           role: 'assistant',
-          content: response.content,
+          content: response.response || response.content,
+          meta: {
+            graph: response.graphData || null,
+            reasoningChain: response.reasoningChain || [],
+            evidence: response.evidence || [],
+            calculation: response.calculation || null,
+            answerBlocks: response.answerBlocks || []
+          },
           timestamp: new Date().toISOString()
         }
         currentChat.messages.push(assistantMsg)
-        
-        if (response.graphData) {
-          this.currentGraphData = response.graphData
+
+        this.currentGraphData = response.graphData || null
+        this.currentReasoningChain = response.reasoningChain || []
+        this.currentEvidence = response.evidence || []
+        this.currentCalculation = response.calculation || null
+        if (this.currentGraphData) {
           this.$nextTick(() => this.renderGraph())
-        }
-        if (response.reasoningChain) {
-          this.currentReasoningChain = response.reasoningChain
         }
         
         this.saveConversations()
@@ -411,6 +473,21 @@ export default {
         }]
       }
       this.graphChart.setOption(option)
+    },
+    applyLatestPanelData(chat) {
+      const messages = chat && Array.isArray(chat.messages) ? chat.messages : []
+      const assistant = [...messages].reverse().find(item => item.role === 'assistant' && item.meta)
+      this.currentGraphData = assistant && assistant.meta ? assistant.meta.graph || null : null
+      this.currentReasoningChain = assistant && assistant.meta ? assistant.meta.reasoningChain || [] : []
+      this.currentEvidence = assistant && assistant.meta ? assistant.meta.evidence || [] : []
+      this.currentCalculation = assistant && assistant.meta ? assistant.meta.calculation || null : null
+      if (this.currentGraphData) {
+        this.$nextTick(() => this.renderGraph())
+      }
+    },
+    formatPanelValue(value) {
+      if (typeof value === 'number') return value.toFixed(2)
+      return value
     },
     scrollToBottom() {
       const container = this.$refs.messagesContainer
@@ -1041,7 +1118,7 @@ export default {
   height: 100%;
 }
 
-.empty-graph, .empty-reasoning {
+.empty-graph, .empty-reasoning, .empty-evidence, .empty-calculation {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1076,6 +1153,82 @@ export default {
   display: flex;
   flex-direction: column;
   max-height: 400px;
+}
+
+.evidence-container,
+.calculation-container {
+  padding: 16px;
+}
+
+.evidence-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.evidence-card {
+  border: 1px solid #e0ece0;
+  border-radius: 14px;
+  padding: 12px;
+  background: #fbfdfb;
+}
+
+.evidence-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.evidence-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #254b31;
+}
+
+.evidence-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #edf6ee;
+  color: #2d5a3b;
+  font-size: 11px;
+}
+
+.evidence-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #405040;
+}
+
+.evidence-source {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #748574;
+}
+
+.calculation-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #20492e;
+}
+
+.calculation-unit {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #617561;
+}
+
+.calculation-formula,
+.calculation-description {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4a5c4a;
 }
 
 .reasoning-container {
@@ -1114,13 +1267,15 @@ export default {
 /* 滚动条 */
 .chat-messages::-webkit-scrollbar,
 .conversation-list::-webkit-scrollbar,
-.reasoning-container::-webkit-scrollbar {
+.reasoning-container::-webkit-scrollbar,
+.evidence-container::-webkit-scrollbar {
   width: 4px;
 }
 
 .chat-messages::-webkit-scrollbar-track,
 .conversation-list::-webkit-scrollbar-track,
-.reasoning-container::-webkit-scrollbar-track {
+.reasoning-container::-webkit-scrollbar-track,
+.evidence-container::-webkit-scrollbar-track {
   background: #e8ece8;
 }
 

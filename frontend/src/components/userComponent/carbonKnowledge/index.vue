@@ -87,50 +87,53 @@
               </button>
             </div>
 
-            <div v-show="isOpen(module.id)" class="module-body">
-              <div
-                v-for="topic in module.children"
-                :key="topic.id"
-                class="tree-node"
-              >
-                <div class="tree-node-row">
-                  <button
-                    v-if="topic.children && topic.children.length"
-                    class="tree-toggle"
-                    @click="toggleNode(topic.id)"
-                  >
-                    <svg viewBox="0 0 24 24" :class="{ open: isOpen(topic.id) }">
-                      <path d="M8 10L12 14L16 10"></path>
-                    </svg>
-                  </button>
-                  <span v-else class="tree-bullet"></span>
-
-                  <button
-                    class="tree-link"
-                    :class="{ active: isSelected(topic.articleId) }"
-                    @click="selectArticle(topic.articleId)"
-                  >
-                    <span>{{ topic.title }}</span>
-                  </button>
-                </div>
-
+            <transition name="nav-collapse">
+              <div v-if="isOpen(module.id)" class="module-body">
                 <div
-                  v-if="topic.children && topic.children.length"
-                  v-show="isOpen(topic.id)"
-                  class="tree-children"
+                  v-for="topic in module.children"
+                  :key="topic.id"
+                  class="tree-node"
                 >
-                  <button
-                    v-for="child in topic.children"
-                    :key="child.id"
-                    class="leaf-link"
-                    :class="{ active: isSelected(child.articleId) }"
-                    @click="selectArticle(child.articleId)"
-                  >
-                    {{ child.title }}
-                  </button>
+                  <div class="tree-node-row">
+                    <button
+                      v-if="topic.children && topic.children.length"
+                      class="tree-toggle"
+                      @click="toggleNode(topic.id)"
+                    >
+                      <svg viewBox="0 0 24 24" :class="{ open: isOpen(topic.id) }">
+                        <path d="M8 10L12 14L16 10"></path>
+                      </svg>
+                    </button>
+                    <span v-else class="tree-bullet"></span>
+
+                    <button
+                      class="tree-link"
+                      :class="{ active: isSelected(topic.articleId) }"
+                      @click="selectArticle(topic.articleId)"
+                    >
+                      <span>{{ topic.title }}</span>
+                    </button>
+                  </div>
+
+                  <transition name="nav-collapse">
+                    <div
+                      v-if="topic.children && topic.children.length && isOpen(topic.id)"
+                      class="tree-children"
+                    >
+                      <button
+                        v-for="child in topic.children"
+                        :key="child.id"
+                        class="leaf-link"
+                        :class="{ active: isSelected(child.articleId) }"
+                        @click="selectArticle(child.articleId)"
+                      >
+                        {{ child.title }}
+                      </button>
+                    </div>
+                  </transition>
                 </div>
               </div>
-            </div>
+            </transition>
           </div>
         </div>
       </aside>
@@ -142,8 +145,10 @@
           <p>稍等一下，我把结构化词条和导航一起铺开。</p>
         </div>
 
-        <div v-else-if="selectedArticle" class="article-wrap">
-          <div class="breadcrumb">
+        <template v-else-if="selectedArticle">
+          <transition name="article-fade" mode="out-in">
+            <div :key="selectedArticle.id" class="article-wrap">
+            <div class="breadcrumb">
             <button
               v-for="crumb in selectedArticle.breadcrumbs || []"
               :key="'crumb-' + crumb.id"
@@ -186,8 +191,8 @@
                 <div class="hero-media-title">配图索引</div>
                 <p>{{ selectedArticle.heroMedia.description || '词条配图参考' }}</p>
                 <a
-                  v-if="selectedArticle.heroMedia.url"
-                  :href="selectedArticle.heroMedia.url"
+                  v-if="selectedArticle.heroMedia.url || selectedArticle.heroMedia.sourceUrl"
+                  :href="selectedArticle.heroMedia.sourceUrl || selectedArticle.heroMedia.url"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -312,7 +317,7 @@
                       <div class="image-copy">
                         <h4>{{ image.description || '词条配图' }}</h4>
                         <p>{{ image.source || '外部来源' }}</p>
-                        <a :href="image.url" target="_blank" rel="noopener noreferrer">查看来源</a>
+                        <a :href="image.sourceUrl || image.url" target="_blank" rel="noopener noreferrer">查看来源</a>
                       </div>
                     </div>
                   </div>
@@ -436,14 +441,18 @@
                 </section>
               </div>
             </aside>
-          </section>
-        </div>
+            </section>
+            </div>
+          </transition>
+        </template>
 
-        <div v-else class="empty-state">
+        <template v-else>
+          <div class="empty-state">
           <div class="empty-badge">暂无内容</div>
           <h2>还没有选中词条</h2>
           <p>从左侧目录进入，或者搜索“碳源、碳汇、秸秆还田、ISO 14067”等关键词。</p>
-        </div>
+          </div>
+        </template>
       </main>
     </div>
   </div>
@@ -934,6 +943,7 @@ export default {
 
 .module-body {
   padding: 0 12px 14px;
+  transform-origin: top;
 }
 
 .tree-node {
@@ -970,6 +980,7 @@ export default {
   padding: 6px 0 2px;
   display: grid;
   gap: 8px;
+  transform-origin: top;
 }
 
 .leaf-link {
@@ -1006,6 +1017,32 @@ export default {
 
 .article-wrap {
   padding: 20px;
+  will-change: opacity, transform;
+}
+
+.article-fade-enter-active,
+.article-fade-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.article-fade-enter,
+.article-fade-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.nav-collapse-enter-active,
+.nav-collapse-leave-active {
+  overflow: hidden;
+  max-height: 720px;
+  transition: opacity 0.2s ease, transform 0.2s ease, max-height 0.24s ease;
+}
+
+.nav-collapse-enter,
+.nav-collapse-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+  max-height: 0;
 }
 
 .breadcrumb {

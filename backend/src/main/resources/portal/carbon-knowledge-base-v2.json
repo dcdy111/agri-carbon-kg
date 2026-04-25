@@ -3,13 +3,18 @@
     "version": "2.0.0",
     "lastUpdated": "2026-04-24",
     "description": "农业碳汇科普知识库 - 增强版（含权威数据）",
-    "dataSources": ["IPCC", "FAO", "农业农村部", "中国农业科学院", "Nature Scientific Data"],
+    "dataSources": [
+      "IPCC",
+      "FAO",
+      "农业农村部",
+      "中国农业科学院",
+      "Nature Scientific Data"
+    ],
     "totalModules": 6,
     "totalTopics": 50,
     "officialSources": "政府官网、权威机构、国际组织",
     "notes": "所有数据标注来源URL，图片使用免费商用许可证"
   },
-
   "modules": [
     {
       "id": "module-01",
@@ -24,7 +29,11 @@
           "subtitle": "农田里的\"碳排放\"",
           "contentType": "concept",
           "summary": "农业生产中向大气释放二氧化碳及其他温室气体的过程",
-          "tags": ["碳排放", "温室气体", "基础概念"],
+          "tags": [
+            "碳排放",
+            "温室气体",
+            "基础概念"
+          ],
           "content": {
             "definition": "碳源是指在农业生产过程中向大气释放二氧化碳（CO₂）、甲烷（CH₄）、氧化亚氮（N₂O）等温室气体的来源。",
             "mainSources": [
@@ -36,7 +45,11 @@
             "keyMetrics": {
               "agricultureTotalEmission": "7.93亿吨CO₂当量（2018年）",
               "agricultureShare": "占全国碳排放约10-15%",
-              "mainGHG": ["CO₂", "CH₄", "N₂O"],
+              "mainGHG": [
+                "CO₂",
+                "CH₄",
+                "N₂O"
+              ],
               "gwpValues": {
                 "CH4": "25倍（相对于CO₂，GWP100）",
                 "N2O": "298倍（相对于CO₂，GWP100）"
@@ -49,10 +62,11 @@
           "readingTime": 3,
           "images": [
             {
-              "url": "https://pixabay.com/photos/agriculture-rural-fertilization-6533173/",
-              "description": "农村田间施肥场景",
-              "source": "Pixabay",
-              "license": "Pixabay License (免费商用)"
+              "url": "/carbon-knowledge-images/fertilizer-spreader.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amazone_fertiliser_spreader_by_the_footpath_-_geograph.org.uk_-_1285439.jpg",
+              "description": "农田施肥作业场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 2.0"
             }
           ]
         },
@@ -62,7 +76,11 @@
           "subtitle": "庄稼如何吸收碳",
           "contentType": "concept",
           "summary": "农作物通过光合作用吸收大气中的二氧化碳，并将其固定在生物体和土壤中",
-          "tags": ["碳吸收", "光合作用", "固碳"],
+          "tags": [
+            "碳吸收",
+            "光合作用",
+            "固碳"
+          ],
           "content": {
             "definition": "碳汇是指农业生产过程中吸收并固定大气中二氧化碳的机制，主要通过作物光合作用和土壤碳储存实现。",
             "mainSinks": [
@@ -84,10 +102,11 @@
           "readingTime": 3,
           "images": [
             {
-              "url": "https://pixabay.com/photos/agriculture-field-food-farm-yard-1646560/",
-              "description": "金色麦田农业丰收景象",
-              "source": "Pixabay",
-              "license": "Pixabay License (免费商用)"
+              "url": "/carbon-knowledge-images/vegetable-fields.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:2137Grasslands,_trees,_paddy_vegetable_fields.jpg",
+              "description": "农田与果蔬种植景观",
+              "source": "Wikimedia Commons",
+              "license": "CC0"
             }
           ]
         },
@@ -97,7 +116,11 @@
           "subtitle": "投入与产出的平衡",
           "contentType": "concept",
           "summary": "评估农业生产的碳效率，即投入的碳排放与产出的碳汇之间的比值",
-          "tags": ["碳效率", "碳足迹", "评估指标"],
+          "tags": [
+            "碳效率",
+            "碳足迹",
+            "评估指标"
+          ],
           "content": {
             "definition": "碳效是评估农业生产效率的指标，表示单位投入（资源、土地、劳动力）所产生的净碳汇或碳减排效果。",
             "metrics": [
@@ -118,15 +141,47 @@
               }
             ],
             "comparisonTable": {
-              "headers": ["作物/产品", "碳足迹(kg CO₂-eq/kg)", "效率评级"],
+              "headers": [
+                "作物/产品",
+                "碳足迹(kg CO₂-eq/kg)",
+                "效率评级"
+              ],
               "rows": [
-                ["大豆", "0.3-0.5", "★★★★★"],
-                ["小麦", "0.5-0.8", "★★★★☆"],
-                ["玉米", "0.9-1.3", "★★★☆☆"],
-                ["水稻", "1.5-2.5", "★★☆☆☆"],
-                ["鸡肉", "2.0-4.0", "★★☆☆☆"],
-                ["猪肉", "3.2-7.5", "★☆☆☆☆"],
-                ["牛肉", "15-37", "☆☆☆☆☆"]
+                [
+                  "大豆",
+                  "0.3-0.5",
+                  "★★★★★"
+                ],
+                [
+                  "小麦",
+                  "0.5-0.8",
+                  "★★★★☆"
+                ],
+                [
+                  "玉米",
+                  "0.9-1.3",
+                  "★★★☆☆"
+                ],
+                [
+                  "水稻",
+                  "1.5-2.5",
+                  "★★☆☆☆"
+                ],
+                [
+                  "鸡肉",
+                  "2.0-4.0",
+                  "★★☆☆☆"
+                ],
+                [
+                  "猪肉",
+                  "3.2-7.5",
+                  "★☆☆☆☆"
+                ],
+                [
+                  "牛肉",
+                  "15-37",
+                  "☆☆☆☆☆"
+                ]
               ]
             },
             "source": "FAO LEAP; Nature Scientific Reports 2017",
@@ -136,10 +191,11 @@
           "readingTime": 4,
           "images": [
             {
-              "url": "https://pixabay.com/photos/corn-cornfield-field-crop-1728522/",
-              "description": "玉米田丰收",
-              "source": "Pixabay",
-              "license": "Pixabay License (免费商用)"
+              "url": "/carbon-knowledge-images/corn-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+              "description": "玉米田景观",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
             }
           ]
         },
@@ -149,7 +205,11 @@
           "subtitle": "关系图解",
           "contentType": "diagram",
           "summary": "三者之间的关系与农业碳中和的联系",
-          "tags": ["关系图", "碳中和", "综合理解"],
+          "tags": [
+            "关系图",
+            "碳中和",
+            "综合理解"
+          ],
           "content": {
             "formula": "净碳汇 = 碳汇量 - 碳源量",
             "description": "农业碳效的核心目标是最大化净碳汇，即在增加碳汇的同时减少碳排放",
@@ -171,16 +231,16 @@
           "readingTime": 2,
           "images": [
             {
-              "url": "https://pixy.org/5940740/",
-              "description": "绿色农田与风力发电场",
-              "source": "Pixy.org",
-              "license": "CC0 Public Domain (免费商用)"
+              "url": "/carbon-knowledge-images/carbon-cycle-diagram.png",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carbon_cycle-cute_diagram-no.svg",
+              "description": "碳循环关系示意图",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
             }
           ]
         }
       ]
     },
-
     {
       "id": "module-02",
       "title": "碳源篇",
@@ -194,7 +254,11 @@
           "subtitle": "从种子到收获的碳足迹",
           "contentType": "category",
           "summary": "种植业各环节的碳排放来源与减排潜力",
-          "tags": ["种植业", "化肥", "农机"],
+          "tags": [
+            "种植业",
+            "化肥",
+            "农机"
+          ],
           "children": [
             {
               "id": "topic-02-01-01",
@@ -202,7 +266,11 @@
               "subtitle": "碳足迹最大的环节",
               "contentType": "detail",
               "summary": "氮肥生产是高能耗过程，每生产1吨氮肥约排放3.6吨CO₂",
-              "tags": ["氮肥", "碳足迹", "化肥"],
+              "tags": [
+                "氮肥",
+                "碳足迹",
+                "化肥"
+              ],
               "content": {
                 "productionEmission": "每吨氮肥生产排放约3.6吨CO₂",
                 "fieldEmission": {
@@ -225,10 +293,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://pixabay.com/photos/agriculture-rural-fertilization-6533173/",
-                  "description": "农村田间施肥场景",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (免费商用)"
+                  "url": "/carbon-knowledge-images/fertilizer-spreader.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amazone_fertiliser_spreader_by_the_footpath_-_geograph.org.uk_-_1285439.jpg",
+                  "description": "农田施肥作业场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
                 }
               ]
             },
@@ -238,7 +307,10 @@
               "subtitle": "容易被忽视的碳排放源",
               "contentType": "detail",
               "summary": "农药生产能耗高，使用过程也有碳足迹",
-              "tags": ["农药", "碳排放"],
+              "tags": [
+                "农药",
+                "碳排放"
+              ],
               "content": {
                 "productionEmission": "每吨农药原药生产排放约10-15吨CO₂",
                 "fieldEmission": {
@@ -262,10 +334,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://pixnio.com/people/male-men/man-fertilizing-and-applying-pesticide-spray-on-plants-in-his-garden",
-                  "description": "农民喷洒农药场景",
-                  "source": "Pixnio",
-                  "license": "CC0 (公共领域)"
+                  "url": "/carbon-knowledge-images/pesticide-spraying.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cropduster_spraying_pesticides.jpg",
+                  "description": "农田喷洒农药场景",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -275,7 +348,11 @@
               "subtitle": "地膜覆盖的双刃剑",
               "contentType": "detail",
               "summary": "农膜保温保湿增产，但残膜污染和回收处理有碳足迹",
-              "tags": ["农膜", "地膜", "白色污染"],
+              "tags": [
+                "农膜",
+                "地膜",
+                "白色污染"
+              ],
               "content": {
                 "productionEmission": "农膜生产碳足迹约3.5-4.0 kg CO₂-eq/kg（聚乙烯）",
                 "chinaData": {
@@ -295,10 +372,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://pixabay.com/zh/photos/field-agriculture-farming-wheat-6541504/",
-                  "description": "覆盖地膜的农田",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (可商用)"
+                  "url": "/carbon-knowledge-images/mulch-film.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Field_under_plastic_mulch_film_-_geograph.org.uk_-_3955031.jpg",
+                  "description": "农田地膜覆盖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
                 }
               ]
             },
@@ -308,7 +386,11 @@
               "subtitle": "农业机械化的碳成本",
               "contentType": "detail",
               "summary": "耕地、播种、收割等环节依赖柴油机械",
-              "tags": ["农机", "柴油", "机械化"],
+              "tags": [
+                "农机",
+                "柴油",
+                "机械化"
+              ],
               "content": {
                 "dieselEmission": "每升柴油燃烧排放约2.6 kg CO₂",
                 "chinaData": {
@@ -327,10 +409,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://pixabay.com/photos/tractor-agricultural-machine-harvest-4423713/",
-                  "description": "农用拖拉机田间作业",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (可商用)"
+                  "url": "/carbon-knowledge-images/tractor-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Silage_windrows_and_two_tractors_2.jpg",
+                  "description": "农机在农田作业",
+                  "source": "Wikimedia Commons",
+                  "license": "CC0"
                 }
               ]
             },
@@ -340,7 +423,11 @@
               "subtitle": "水与能源的消耗",
               "contentType": "detail",
               "summary": "抽取和输送农业用水消耗大量电力或柴油",
-              "tags": ["灌溉", "能耗", "节水"],
+              "tags": [
+                "灌溉",
+                "能耗",
+                "节水"
+              ],
               "content": {
                 "pumpingEmission": "电力灌溉：约0.5-0.9 kg CO₂-eq/kWh",
                 "chinaData": {
@@ -363,10 +450,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://pixabay.com/photos/agriculture-farm-field-countryside-5427545/",
+                  "url": "/carbon-knowledge-images/irrigation-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Field_irrigation_in_Iraq.JPG",
                   "description": "农田灌溉场景",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (可商用)"
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -376,7 +464,12 @@
               "subtitle": "焚烧 vs 还田",
               "contentType": "detail",
               "summary": "秸秆处理方式直接影响碳排放和土壤碳汇",
-              "tags": ["秸秆", "焚烧", "还田", "综合利用"],
+              "tags": [
+                "秸秆",
+                "焚烧",
+                "还田",
+                "综合利用"
+              ],
               "content": {
                 "burningEmission": "焚烧约4.26 kg CO₂-eq/kg C + CO、CH₄",
                 "returningBenefit": "秸秆还田可增加土壤有机碳0.1-0.3 t C/ha·年",
@@ -398,12 +491,36 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://unsplash.com/photos/a-field-of-wheat-9QmNHb0jgko",
-                  "description": "金色麦田丰收场景",
-                  "source": "Unsplash",
-                  "license": "Unsplash License (免费可商用)"
+                  "url": "/carbon-knowledge-images/straw-burning.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burning_Straw_-_geograph.org.uk_-_52995.jpg",
+                  "description": "秸秆焚烧场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/tractor-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Silage_windrows_and_two_tractors_2.jpg",
+              "description": "农机在农田作业",
+              "source": "Wikimedia Commons",
+              "license": "CC0"
+            },
+            {
+              "url": "/carbon-knowledge-images/fertilizer-spreader.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amazone_fertiliser_spreader_by_the_footpath_-_geograph.org.uk_-_1285439.jpg",
+              "description": "农田施肥作业场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 2.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/irrigation-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Field_irrigation_in_Iraq.JPG",
+              "description": "农田灌溉场景",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
             }
           ]
         },
@@ -413,7 +530,11 @@
           "subtitle": "畜禽养殖的温室气体",
           "contentType": "category",
           "summary": "畜禽养殖是农业碳排放的重要来源",
-          "tags": ["畜牧业", "畜禽", "肠道发酵"],
+          "tags": [
+            "畜牧业",
+            "畜禽",
+            "肠道发酵"
+          ],
           "children": [
             {
               "id": "topic-02-02-01",
@@ -421,7 +542,11 @@
               "subtitle": "牛羊打嗝排出的甲烷",
               "contentType": "detail",
               "summary": "反刍动物消化过程产生大量甲烷，是畜牧业最大碳排放源",
-              "tags": ["反刍动物", "甲烷", "CH₄"],
+              "tags": [
+                "反刍动物",
+                "甲烷",
+                "CH₄"
+              ],
               "content": {
                 "description": "反刍动物肠道发酵是畜牧业最主要的甲烷排放来源，约占农业领域甲烷排放的58%",
                 "emissionFactors": {
@@ -438,9 +563,18 @@
                   "topProvinces": "四川、内蒙古、新疆、河南、西藏、山东等"
                 },
                 "reductionTechnologies": [
-                  {"name": "3-NOP抑制剂", "effect": "减少甲烷30-82%"},
-                  {"name": "海藻添加剂", "effect": "减少甲烷30-50%"},
-                  {"name": "精准营养管理", "effect": "减少甲烷10-20%"}
+                  {
+                    "name": "3-NOP抑制剂",
+                    "effect": "减少甲烷30-82%"
+                  },
+                  {
+                    "name": "海藻添加剂",
+                    "effect": "减少甲烷30-50%"
+                  },
+                  {
+                    "name": "精准营养管理",
+                    "effect": "减少甲烷10-20%"
+                  }
                 ],
                 "source": "IPCC 2019 Refinement Table 10.10-10.11",
                 "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2019rf/pdf/4_Volume4/19R_V4_Ch10_Livestock.pdf"
@@ -449,10 +583,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2017/10/05/17/34/cow-2820679_1280.jpg",
-                  "description": "牛在牧场上吃草的特写",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/cow-farm.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cow_on_a_farm_in_Namibia.jpg",
+                  "description": "牛场与肉牛养殖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
             },
@@ -462,7 +597,11 @@
               "subtitle": "CH₄ 和 N₂O 排放",
               "contentType": "detail",
               "summary": "粪便储存和处理过程中产生甲烷和氧化亚氮",
-              "tags": ["粪便", "甲烷", "氧化亚氮"],
+              "tags": [
+                "粪便",
+                "甲烷",
+                "氧化亚氮"
+              ],
               "content": {
                 "description": "粪便管理排放占农业源温室气体排放的17.7%",
                 "emissionFactors": {
@@ -476,9 +615,18 @@
                   "manureUtilizationRate": "79.4%（2023年粪污综合利用率）"
                 },
                 "reductionTechnologies": [
-                  {"name": "厌氧沼气工程", "effect": "减少甲烷排放70-90%"},
-                  {"name": "好氧堆肥", "effect": "减少CH₄，增加土壤碳汇"},
-                  {"name": "粪便酸化", "effect": "抑制产甲烷菌活性"}
+                  {
+                    "name": "厌氧沼气工程",
+                    "effect": "减少甲烷排放70-90%"
+                  },
+                  {
+                    "name": "好氧堆肥",
+                    "effect": "减少CH₄，增加土壤碳汇"
+                  },
+                  {
+                    "name": "粪便酸化",
+                    "effect": "抑制产甲烷菌活性"
+                  }
                 ],
                 "source": "IPCC 2019 Refinement; 2025中国农业农村低碳发展报告",
                 "sourceUrl": "http://www.agri.cn/zx/nyyw/202505/t20250522_8735248.htm"
@@ -487,10 +635,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://images.unsplash.com/photo-1548365328-8b849e6e7ea1?w=1200&q=80",
-                  "description": "现代化养牛场牛棚",
-                  "source": "Unsplash",
-                  "license": "Unsplash License"
+                  "url": "/carbon-knowledge-images/manure-lagoon.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manure_disposal_lagoons_(IA_CAT31328196).pdf",
+                  "description": "粪污处理与储存示意",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -500,7 +649,11 @@
               "subtitle": "饲料种植与加工",
               "contentType": "detail",
               "summary": "饲料作物的种植、化肥使用和加工过程有碳足迹",
-              "tags": ["饲料", "玉米", "大豆"],
+              "tags": [
+                "饲料",
+                "玉米",
+                "大豆"
+              ],
               "content": {
                 "description": "饲料相关排放占总肉类碳足迹的比例：猪肉约60-70%，鸡蛋约50-60%",
                 "feedCropEmission": {
@@ -513,9 +666,18 @@
                   "肉鸡": "1.7 kg饲料/kg肉"
                 },
                 "reductionPotential": [
-                  {"strategy": "优化氮肥管理", "effect": "减少N₂O排放"},
-                  {"strategy": "保护性耕作", "effect": "增加土壤碳汇"},
-                  {"strategy": "种植覆盖作物", "effect": "减少土壤N₂O排放33%"}
+                  {
+                    "strategy": "优化氮肥管理",
+                    "effect": "减少N₂O排放"
+                  },
+                  {
+                    "strategy": "保护性耕作",
+                    "effect": "增加土壤碳汇"
+                  },
+                  {
+                    "strategy": "种植覆盖作物",
+                    "effect": "减少土壤N₂O排放33%"
+                  }
                 ],
                 "source": "Nature Climate Change; FAO",
                 "sourceUrl": "https://www.fao.org/gleam"
@@ -524,10 +686,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2016/11/29/12/54/africa-1869909_1280.jpg",
-                  "description": "玉米农田丰收场景",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/soybean-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soybean_field_in_Boone_County,_Indiana_-_Norm.jpg",
+                  "description": "大豆田种植场景",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -537,7 +700,11 @@
               "subtitle": "通风、加热与清粪",
               "contentType": "detail",
               "summary": "规模化养殖场的设备运行消耗大量能源",
-              "tags": ["养殖场", "能耗", "通风"],
+              "tags": [
+                "养殖场",
+                "能耗",
+                "通风"
+              ],
               "content": {
                 "description": "典型养殖场能源消耗结构",
                 "energyStructure": {
@@ -551,9 +718,21 @@
                   "diesel": "3.10 kg CO₂/kg"
                 },
                 "energySavingTechnologies": [
-                  {"technology": "LED照明", "saving": "50-70%", "payback": "1-2年"},
-                  {"technology": "变频风机", "saving": "20-40%", "payback": "2-3年"},
-                  {"technology": "光伏发电", "saving": "20-100%", "payback": "5-8年"}
+                  {
+                    "technology": "LED照明",
+                    "saving": "50-70%",
+                    "payback": "1-2年"
+                  },
+                  {
+                    "technology": "变频风机",
+                    "saving": "20-40%",
+                    "payback": "2-3年"
+                  },
+                  {
+                    "technology": "光伏发电",
+                    "saving": "20-100%",
+                    "payback": "5-8年"
+                  }
                 ],
                 "source": "中国电力碳排放因子（生态环境部）",
                 "sourceUrl": "https://www.mee.gov.cn/"
@@ -562,12 +741,36 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/04/18/14/25/wind-turbine-3329339_1280.jpg",
-                  "description": "风力发电机与养殖场",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/wind-turbine.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wind_turbine,_Knockbain_-_geograph.org.uk_-_4316243.jpg",
+                  "description": "农业相关可再生能源设施",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/cow-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cow_on_a_farm_in_Namibia.jpg",
+              "description": "牛场与肉牛养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/pig-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pig_Pen_-_Finkley_Down_Farm_-_geograph.org.uk_-_1528618.jpg",
+              "description": "生猪养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 2.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/chicken-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chickens_at_Parafield_Poultry_Farm(GN12787).jpg",
+              "description": "家禽养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC0"
             }
           ]
         },
@@ -577,7 +780,11 @@
           "subtitle": "淹水稻田的甲烷之谜",
           "contentType": "category",
           "summary": "水稻种植的特殊碳排放问题",
-          "tags": ["水稻", "甲烷", "稻田"],
+          "tags": [
+            "水稻",
+            "甲烷",
+            "稻田"
+          ],
           "children": [
             {
               "id": "topic-02-03-01",
@@ -585,7 +792,11 @@
               "subtitle": "厌氧环境下的碳排放",
               "contentType": "detail",
               "summary": "淹水稻田在厌氧环境下产甲烷菌活跃，产生大量CH₄",
-              "tags": ["甲烷菌", "产甲烷", "机理"],
+              "tags": [
+                "甲烷菌",
+                "产甲烷",
+                "机理"
+              ],
               "content": {
                 "formationProcess": "有机物 → 乙酸/H₂ → CH₄ + CO₂",
                 "chinaData": {
@@ -604,10 +815,11 @@
               "readingTime": 5,
               "images": [
                 {
-                  "url": "https://pixy.org/6293606/",
-                  "description": "水稻收割",
-                  "source": "Pixy.org",
-                  "license": "CC0 Public Domain (免费商用)"
+                  "url": "/carbon-knowledge-images/rice-paddy.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_rice_sheaves_planted_in_a_paddy_field_with_long_shadows_at_golden_hour_in_Don_Det_Laos.jpg",
+                  "description": "稻田种植场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
             },
@@ -617,13 +829,29 @@
               "subtitle": "灌溉方式的影响",
               "contentType": "detail",
               "summary": "不同灌溉方式显著影响稻田甲烷排放",
-              "tags": ["节水灌溉", "间歇灌溉", "甲烷减排"],
+              "tags": [
+                "节水灌溉",
+                "间歇灌溉",
+                "甲烷减排"
+              ],
               "content": {
                 "irrigationComparison": {
-                  "continuousFlooding": {"emission": "基准", "reduction": "0%"},
-                  "intermittentIrrigation": {"emission": "减排后", "reduction": "30-50%"},
-                  "dryRetreat": {"emission": "晒田", "reduction": "20-30%"},
-                  "preHarvestDrainage": {"emission": "提前排水", "reduction": "40-60%"}
+                  "continuousFlooding": {
+                    "emission": "基准",
+                    "reduction": "0%"
+                  },
+                  "intermittentIrrigation": {
+                    "emission": "减排后",
+                    "reduction": "30-50%"
+                  },
+                  "dryRetreat": {
+                    "emission": "晒田",
+                    "reduction": "20-30%"
+                  },
+                  "preHarvestDrainage": {
+                    "emission": "提前排水",
+                    "reduction": "40-60%"
+                  }
                 },
                 "yieldEffect": "适度节水灌溉对产量影响<5%",
                 "source": "中国水稻研究所; Nature Communications Earth & Environment",
@@ -633,10 +861,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/06/22/06/11/rice-field-3490060_1280.jpg",
-                  "description": "稻田景观 - 梯田",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/rice-irrigation.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_4663_Irrigation_channel_and_flooded_rice_bays_near_Griffith_NSW_1995.jpg",
+                  "description": "稻田灌溉渠道与田块",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 3.0"
                 }
               ]
             },
@@ -646,13 +875,29 @@
               "subtitle": "降低甲烷排放的方法",
               "contentType": "detail",
               "summary": "多种农艺措施可有效减少稻田碳排放",
-              "tags": ["减排技术", "水稻管理", "固碳"],
+              "tags": [
+                "减排技术",
+                "水稻管理",
+                "固碳"
+              ],
               "content": {
                 "technologies": [
-                  {"method": "节水灌溉", "potential": "减排30-50%"},
-                  {"method": "有机肥替代部分化肥", "potential": "减排15-25%"},
-                  {"method": "秸秆冬季还田", "potential": "减少当季CH₄峰值排放"},
-                  {"method": "选育低排放品种", "potential": "减排10-20%"}
+                  {
+                    "method": "节水灌溉",
+                    "potential": "减排30-50%"
+                  },
+                  {
+                    "method": "有机肥替代部分化肥",
+                    "potential": "减排15-25%"
+                  },
+                  {
+                    "method": "秸秆冬季还田",
+                    "potential": "减少当季CH₄峰值排放"
+                  },
+                  {
+                    "method": "选育低排放品种",
+                    "potential": "减排10-20%"
+                  }
                 ],
                 "source": "中国水稻研究所；IPCC稻田指南",
                 "sourceUrl": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/chinese/vol4.html"
@@ -661,18 +906,34 @@
               "readingTime": 5,
               "images": [
                 {
-                  "url": "https://pixabay.com/photos/landscape-rural-agriculture-field-7304666/",
-                  "description": "农业田园风景",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (免费商用)"
+                  "url": "/carbon-knowledge-images/rice-paddy.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_rice_sheaves_planted_in_a_paddy_field_with_long_shadows_at_golden_hour_in_Don_Det_Laos.jpg",
+                  "description": "稻田种植场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/rice-paddy.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_rice_sheaves_planted_in_a_paddy_field_with_long_shadows_at_golden_hour_in_Don_Det_Laos.jpg",
+              "description": "稻田种植场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/rice-irrigation.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_4663_Irrigation_channel_and_flooded_rice_bays_near_Griffith_NSW_1995.jpg",
+              "description": "稻田灌溉渠道与田块",
+              "source": "Wikimedia Commons",
+              "license": "CC BY 3.0"
             }
           ]
         }
       ]
     },
-
     {
       "id": "module-03",
       "title": "碳汇篇",
@@ -686,7 +947,11 @@
           "subtitle": "绿色工厂的固碳能力",
           "contentType": "category",
           "summary": "不同作物的光合固碳能力对比",
-          "tags": ["作物", "光合作用", "固碳"],
+          "tags": [
+            "作物",
+            "光合作用",
+            "固碳"
+          ],
           "children": [
             {
               "id": "topic-03-01-01",
@@ -694,7 +959,12 @@
               "subtitle": "水稻、小麦、玉米的固碳对比",
               "contentType": "comparison",
               "summary": "三大主粮作物的碳汇能力对比分析",
-              "tags": ["水稻", "小麦", "玉米", "对比"],
+              "tags": [
+                "水稻",
+                "小麦",
+                "玉米",
+                "对比"
+              ],
               "content": {
                 "rice": {
                   "name": "水稻",
@@ -724,10 +994,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://unsplash.com/photos/6eWCffx1fUs",
-                  "description": "金色麦田",
-                  "source": "Unsplash",
-                  "license": "Unsplash License (免费商用)"
+                  "url": "/carbon-knowledge-images/wheat-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunset-over-the-wheat-field-featured.jpg",
+                  "description": "麦田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 4.0"
                 }
               ]
             },
@@ -737,7 +1008,11 @@
               "subtitle": "大豆的根瘤菌固氮优势",
               "contentType": "detail",
               "summary": "豆科作物的共生固氮减少氮肥需求，间接减排",
-              "tags": ["大豆", "根瘤菌", "固氮"],
+              "tags": [
+                "大豆",
+                "根瘤菌",
+                "固氮"
+              ],
               "content": {
                 "biologicalFixation": "根瘤菌共生固氮：约50-150 kg N/ha·年",
                 "fertilizerSaving": "可减少氮肥施用量30-50%",
@@ -752,10 +1027,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/09/24/14/54/soy-3699146_1280.jpg",
-                  "description": "大豆田",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/soybean-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soybean_field_in_Boone_County,_Indiana_-_Norm.jpg",
+                  "description": "大豆田种植场景",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -765,7 +1041,11 @@
               "subtitle": "油菜、花生的生物量分布",
               "contentType": "detail",
               "summary": "油料作物的固碳特点与利用方式",
-              "tags": ["油菜", "花生", "油料"],
+              "tags": [
+                "油菜",
+                "花生",
+                "油料"
+              ],
               "content": {
                 "rapeseed": {
                   "name": "油菜",
@@ -782,10 +1062,18 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://pixy.org/144237/",
-                  "description": "麦田与玉米田",
-                  "source": "Pixy.org",
-                  "license": "CC0 Public Domain (免费商用)"
+                  "url": "/carbon-knowledge-images/rapeseed-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rapeseed_Field_by_Wigmore_Cemetery_-_geograph.org.uk_-_6493540.jpg",
+                  "description": "油菜田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
+                },
+                {
+                  "url": "/carbon-knowledge-images/peanut-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Peanut_field,_Arlington.jpg",
+                  "description": "花生田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
             },
@@ -795,7 +1083,11 @@
               "subtitle": "棉花、亚麻的碳固定特点",
               "contentType": "detail",
               "summary": "纤维作物的碳汇特点与工业利用",
-              "tags": ["棉花", "纤维", "碳固定"],
+              "tags": [
+                "棉花",
+                "纤维",
+                "碳固定"
+              ],
               "content": {
                 "cotton": {
                   "name": "棉花",
@@ -812,10 +1104,11 @@
               "readingTime": 3,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2016/11/29/03/53/agriculture-1866526_1280.jpg",
-                  "description": "农业丰收",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/cotton-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cotton_Field_-_Spartanburg_01.jpg",
+                  "description": "棉田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -825,7 +1118,11 @@
               "subtitle": "短周期作物的碳汇效率",
               "contentType": "detail",
               "summary": "设施蔬菜和果树的碳汇特点",
-              "tags": ["蔬菜", "果树", "设施农业"],
+              "tags": [
+                "蔬菜",
+                "果树",
+                "设施农业"
+              ],
               "content": {
                 "leafyVegetables": {
                   "name": "叶菜类（白菜、生菜）",
@@ -840,10 +1137,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://unsplash.com/photos/an-aerial-view-of-a-farm-field-with-a-tractor-1RLY-gArInE",
-                  "description": "农田航拍与绿色作物",
-                  "source": "Unsplash",
-                  "license": "Unsplash License (免费商用)"
+                  "url": "/carbon-knowledge-images/vegetable-fields.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2137Grasslands,_trees,_paddy_vegetable_fields.jpg",
+                  "description": "农田与果蔬种植景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC0"
                 }
               ]
             },
@@ -853,7 +1151,11 @@
               "subtitle": "茶叶、橡胶树的长期碳汇",
               "contentType": "detail",
               "summary": "多年生木本经济作物的长期固碳优势",
-              "tags": ["茶叶", "橡胶", "经济林木"],
+              "tags": [
+                "茶叶",
+                "橡胶",
+                "经济林木"
+              ],
               "content": {
                 "tea": {
                   "name": "茶树",
@@ -871,12 +1173,43 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cc0.cn/image/1571726920498379.html",
-                  "description": "春天农场农作物",
-                  "source": "CC0素材网",
-                  "license": "CC0 (公共领域)"
+                  "url": "/carbon-knowledge-images/tea-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boseong_tea_field_1.jpg",
+                  "description": "茶园景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 2.0"
+                },
+                {
+                  "url": "/carbon-knowledge-images/orchard.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bad_Wimpfen_-_LSG_Altenberg-Mittelberg_-_Streuobstwiese_mit_Raureif.jpg",
+                  "description": "果园与经济林景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/wheat-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunset-over-the-wheat-field-featured.jpg",
+              "description": "麦田景观",
+              "source": "Wikimedia Commons",
+              "license": "CC BY 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/soybean-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soybean_field_in_Boone_County,_Indiana_-_Norm.jpg",
+              "description": "大豆田种植场景",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "url": "/carbon-knowledge-images/rapeseed-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rapeseed_Field_by_Wigmore_Cemetery_-_geograph.org.uk_-_6493540.jpg",
+              "description": "油菜田景观",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 2.0"
             }
           ]
         },
@@ -886,7 +1219,11 @@
           "subtitle": "地下碳库的潜力",
           "contentType": "category",
           "summary": "土壤有机碳的形成与累积机制",
-          "tags": ["土壤", "有机碳", "SOC"],
+          "tags": [
+            "土壤",
+            "有机碳",
+            "SOC"
+          ],
           "children": [
             {
               "id": "topic-03-02-01",
@@ -894,7 +1231,11 @@
               "subtitle": "SOC 的形成与累积",
               "contentType": "detail",
               "summary": "土壤有机碳是陆地最大的碳库",
-              "tags": ["有机碳", "碳库", "形成机制"],
+              "tags": [
+                "有机碳",
+                "碳库",
+                "形成机制"
+              ],
               "content": {
                 "carbonPoolSize": "全球土壤碳库约2.5万亿吨C（中国约2,010 Pg C）",
                 "chinaSOC": "近20年农田表土有机碳增量311.3-401.4 Tg",
@@ -907,10 +1248,11 @@
               "readingTime": 5,
               "images": [
                 {
-                  "url": "https://unsplash.com/photos/a-tractor-in-a-field-g-7qiTHzx6A",
-                  "description": "拖拉机在农田作业",
-                  "source": "Unsplash",
-                  "license": "Unsplash License (免费商用)"
+                  "url": "/carbon-knowledge-images/soil-profile.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Crider_soil_USDA_NRCS_profile.jpg",
+                  "description": "土壤剖面与土层结构",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -920,7 +1262,11 @@
               "subtitle": "增加土壤碳汇的有效措施",
               "contentType": "detail",
               "summary": "秸秆还田是提升土壤碳汇的重要途径",
-              "tags": ["秸秆还田", "土壤碳汇", "固碳"],
+              "tags": [
+                "秸秆还田",
+                "土壤碳汇",
+                "固碳"
+              ],
               "content": {
                 "carbonConversionRate": "约10-15%秸秆碳可转化为土壤有机碳",
                 "annualSOCIncrease": "0.1-0.3 t C/ha·年",
@@ -938,10 +1284,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://pixabay.com/photos/wheat-field-harvest-agriculture-cereal-4314364/",
-                  "description": "小麦秸秆收获后场景",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (可商用)"
+                  "url": "/carbon-knowledge-images/wheat-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunset-over-the-wheat-field-featured.jpg",
+                  "description": "麦田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 4.0"
                 }
               ]
             },
@@ -951,7 +1298,11 @@
               "subtitle": "有机肥的碳汇效益",
               "contentType": "detail",
               "summary": "有机肥施用可显著提升土壤碳汇",
-              "tags": ["有机肥", "粪肥", "堆肥"],
+              "tags": [
+                "有机肥",
+                "粪肥",
+                "堆肥"
+              ],
               "content": {
                 "carbonConversionRate": "约15-25%有机肥碳可转化为SOC",
                 "annualSOCIncrease": "0.2-0.5 t C/ha·年（施用10-20 t/ha时）",
@@ -964,10 +1315,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/04/04/15/32/biogas-3288976_1280.jpg",
-                  "description": "沼气工程",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/organic-compost.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Organic_Compost.jpg",
+                  "description": "有机肥与堆肥材料",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
             },
@@ -977,7 +1329,11 @@
               "subtitle": "保护性耕作的固碳效果",
               "contentType": "detail",
               "summary": "减少土壤扰动可增加土壤碳汇",
-              "tags": ["免耕", "保护性耕作", "固碳"],
+              "tags": [
+                "免耕",
+                "保护性耕作",
+                "固碳"
+              ],
               "content": {
                 "duration12years": {
                   "totalSOCIncrease": "0-30cm土层SOC储量比2002年初期提高38%",
@@ -996,12 +1352,29 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://pixabay.com/photos/agriculture-field-food-farm-yard-1646560/",
-                  "description": "农田农场航拍图",
-                  "source": "Pixabay",
-                  "license": "Pixabay License (免费商用)"
+                  "url": "/carbon-knowledge-images/no-till.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:No-till_Planting_(8120028117).jpg",
+                  "description": "保护性耕作与免耕播种",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/soil-profile.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Crider_soil_USDA_NRCS_profile.jpg",
+              "description": "土壤剖面与土层结构",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "url": "/carbon-knowledge-images/no-till.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:No-till_Planting_(8120028117).jpg",
+              "description": "保护性耕作与免耕播种",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
             }
           ]
         },
@@ -1011,7 +1384,11 @@
           "subtitle": "循环经济的碳平衡",
           "contentType": "category",
           "summary": "种养结合生态系统的碳汇效益",
-          "tags": ["种养结合", "循环经济", "沼气"],
+          "tags": [
+            "种养结合",
+            "循环经济",
+            "沼气"
+          ],
           "children": [
             {
               "id": "topic-03-03-01",
@@ -1019,7 +1396,11 @@
               "subtitle": "种养结合的碳平衡",
               "contentType": "detail",
               "summary": "农田与养殖结合实现物质循环和碳减排",
-              "tags": ["循环农业", "种养结合", "碳平衡"],
+              "tags": [
+                "循环农业",
+                "种养结合",
+                "碳平衡"
+              ],
               "content": {
                 "systemDescription": "畜禽粪便→有机肥→农田；秸秆→饲料→养殖",
                 "carbonBalance": "有机肥替代化肥减排 + 秸秆利用减排 + 粪便处理减排",
@@ -1032,7 +1413,16 @@
                 ]
               },
               "difficulty": "intermediate",
-              "readingTime": 4
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/cow-farm.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cow_on_a_farm_in_Namibia.jpg",
+                  "description": "牛场与肉牛养殖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
+                }
+              ]
             },
             {
               "id": "topic-03-03-02",
@@ -1040,7 +1430,11 @@
               "subtitle": "甲烷回收与能源替代",
               "contentType": "detail",
               "summary": "沼气工程将粪便甲烷回收利用，实现碳减排",
-              "tags": ["沼气", "甲烷回收", "可再生能源"],
+              "tags": [
+                "沼气",
+                "甲烷回收",
+                "可再生能源"
+              ],
               "content": {
                 "methaneCapture": "沼气工程回收粪便厌氧发酵产生的CH₄",
                 "emissionReduction": "避免CH₄直接排放，减排因子约25倍CO₂",
@@ -1057,18 +1451,34 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/04/04/15/32/biogas-3288976_1280.jpg",
-                  "description": "沼气工程",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/biogas-plant.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Biogas_Photovoltaik_Wind.jpg",
+                  "description": "沼气与农业能源设施",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 3.0"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/cow-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cow_on_a_farm_in_Namibia.jpg",
+              "description": "牛场与肉牛养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/biogas-plant.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Biogas_Photovoltaik_Wind.jpg",
+              "description": "沼气与农业能源设施",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 3.0"
             }
           ]
         }
       ]
     },
-
     {
       "id": "module-04",
       "title": "碳效篇",
@@ -1082,7 +1492,11 @@
           "subtitle": "碳效率的评估指标体系",
           "contentType": "category",
           "summary": "碳效率评估的核心指标与计算方法",
-          "tags": ["指标", "碳足迹", "效率"],
+          "tags": [
+            "指标",
+            "碳足迹",
+            "效率"
+          ],
           "children": [
             {
               "id": "topic-04-01-01",
@@ -1090,12 +1504,21 @@
               "subtitle": "kg CO₂-eq / kg 产品",
               "contentType": "detail",
               "summary": "每生产1单位农产品产生的碳排放量",
-              "tags": ["碳足迹", "产量", "效率"],
+              "tags": [
+                "碳足迹",
+                "产量",
+                "效率"
+              ],
               "content": {
                 "definition": "单位产量碳足迹 = 总碳排放量 / 农产品产量",
                 "unit": "kg CO₂-eq / kg",
                 "interpretation": "数值越低，表示生产效率越高、越低碳",
-                "factors": ["农资投入", "能源消耗", "土地利用", "废弃物处理"],
+                "factors": [
+                  "农资投入",
+                  "能源消耗",
+                  "土地利用",
+                  "废弃物处理"
+                ],
                 "benchmark": {
                   "soybean": "0.3-0.5（★★★★★）",
                   "wheat": "0.5-0.8（★★★★☆）",
@@ -1109,7 +1532,16 @@
                 "sourceUrl": "https://www.fao.org/partnerships/leap/database/ghg-crops/en"
               },
               "difficulty": "intermediate",
-              "readingTime": 4
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/food-emissions-chart.png",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Food-emissions-life-cycle_(OWID_0425).png",
+                  "description": "食品生命周期排放图示",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 4.0"
+                }
+              ]
             },
             {
               "id": "topic-04-01-02",
@@ -1117,7 +1549,11 @@
               "subtitle": "kg C / ha",
               "contentType": "detail",
               "summary": "每公顷耕地面积的碳汇量",
-              "tags": ["面积", "碳汇", "土地利用"],
+              "tags": [
+                "面积",
+                "碳汇",
+                "土地利用"
+              ],
               "content": {
                 "definition": "单位面积碳效率 = 净碳汇量 / 耕地面积",
                 "unit": "kg C / ha 或 t CO₂ / ha",
@@ -1131,7 +1567,16 @@
                 "sourceUrl": "https://xbna.pku.edu.cn/fileup/0479-8023/HTML/2024-3-575.html"
               },
               "difficulty": "intermediate",
-              "readingTime": 3
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/wheat-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunset-over-the-wheat-field-featured.jpg",
+                  "description": "麦田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 4.0"
+                }
+              ]
             },
             {
               "id": "topic-04-01-03",
@@ -1139,7 +1584,11 @@
               "subtitle": "碳成本 / 产值",
               "contentType": "detail",
               "summary": "每元产值对应的碳成本",
-              "tags": ["经济效益", "成本", "投入产出"],
+              "tags": [
+                "经济效益",
+                "成本",
+                "投入产出"
+              ],
               "content": {
                 "definition": "碳经济效率 = 碳排放成本 / 农业产值",
                 "unit": "kg CO₂-eq / 元",
@@ -1148,7 +1597,32 @@
                 "target": "追求高产出的同时最小化碳排放"
               },
               "difficulty": "intermediate",
-              "readingTime": 3
+              "readingTime": 3,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/market-chart.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congressional_Research_Service_Report_R45453_-_U.S._Carbon_Dioxide_Emissions_in_the_Electricity_Sector_-_Factors,_Trends,_and_Projections.pdf",
+                  "description": "碳排放与市场图表示意",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
+                }
+              ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/carbon-cycle-diagram.png",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carbon_cycle-cute_diagram-no.svg",
+              "description": "碳循环关系示意图",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "url": "/carbon-knowledge-images/food-emissions-chart.png",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Food-emissions-life-cycle_(OWID_0425).png",
+              "description": "食品生命周期排放图示",
+              "source": "Wikimedia Commons",
+              "license": "CC BY 4.0"
             }
           ]
         },
@@ -1158,7 +1632,11 @@
           "subtitle": "主要农作物的碳效分析",
           "contentType": "category",
           "summary": "不同作物的碳效率对比与优化建议",
-          "tags": ["作物", "碳效率", "对比"],
+          "tags": [
+            "作物",
+            "碳效率",
+            "对比"
+          ],
           "children": [
             {
               "id": "topic-04-02-01",
@@ -1166,7 +1644,11 @@
               "subtitle": "为何甲烷让水稻\"碳成本\"高？",
               "contentType": "detail",
               "summary": "水稻种植的碳效率特点与影响因素",
-              "tags": ["水稻", "甲烷", "碳效率"],
+              "tags": [
+                "水稻",
+                "甲烷",
+                "碳效率"
+              ],
               "content": {
                 "carbonFootprint": "1.5-2.5 kg CO₂-eq / kg",
                 "efficiencyRating": "较低",
@@ -1187,10 +1669,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/06/22/06/11/rice-field-3490060_1280.jpg",
-                  "description": "稻田景观 - 梯田",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/rice-paddy.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_rice_sheaves_planted_in_a_paddy_field_with_long_shadows_at_golden_hour_in_Don_Det_Laos.jpg",
+                  "description": "稻田种植场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
             },
@@ -1200,7 +1683,11 @@
               "subtitle": "旱地作物的碳优势",
               "contentType": "detail",
               "summary": "小麦种植的碳效率优势",
-              "tags": ["小麦", "旱地", "碳效率"],
+              "tags": [
+                "小麦",
+                "旱地",
+                "碳效率"
+              ],
               "content": {
                 "carbonFootprint": "0.5-0.8 kg CO₂-eq / kg",
                 "efficiencyRating": "较高",
@@ -1220,10 +1707,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2017/04/23/08/36/wheat-field-2251169_1280.jpg",
-                  "description": "小麦田 - 成熟期",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/wheat-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunset-over-the-wheat-field-featured.jpg",
+                  "description": "麦田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY 4.0"
                 }
               ]
             },
@@ -1233,7 +1721,11 @@
               "subtitle": "高产背后的碳投入",
               "contentType": "detail",
               "summary": "玉米种植的碳效率特点",
-              "tags": ["玉米", "高产", "碳投入"],
+              "tags": [
+                "玉米",
+                "高产",
+                "碳投入"
+              ],
               "content": {
                 "carbonFootprint": "0.9-1.3 kg CO₂-eq / kg",
                 "efficiencyRating": "中等",
@@ -1249,10 +1741,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2016/10/13/09/58/corn-1737259_1280.jpg",
-                  "description": "玉米田",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/corn-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+                  "description": "玉米田景观",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
             },
@@ -1262,7 +1755,11 @@
               "subtitle": "固氮带来的碳优势",
               "contentType": "detail",
               "summary": "大豆种植的碳效率优势与原因",
-              "tags": ["大豆", "固氮", "碳效率"],
+              "tags": [
+                "大豆",
+                "固氮",
+                "碳效率"
+              ],
               "content": {
                 "carbonFootprint": "0.3-0.5 kg CO₂-eq / kg",
                 "efficiencyRating": "高",
@@ -1275,12 +1772,43 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/09/24/14/54/soy-3699146_1280.jpg",
-                  "description": "大豆田",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/soybean-field.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soybean_field_in_Boone_County,_Indiana_-_Norm.jpg",
+                  "description": "大豆田种植场景",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/rice-paddy.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_rice_sheaves_planted_in_a_paddy_field_with_long_shadows_at_golden_hour_in_Don_Det_Laos.jpg",
+              "description": "稻田种植场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/wheat-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunset-over-the-wheat-field-featured.jpg",
+              "description": "麦田景观",
+              "source": "Wikimedia Commons",
+              "license": "CC BY 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/corn-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+              "description": "玉米田景观",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "url": "/carbon-knowledge-images/soybean-field.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soybean_field_in_Boone_County,_Indiana_-_Norm.jpg",
+              "description": "大豆田种植场景",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
             }
           ]
         },
@@ -1290,7 +1818,11 @@
           "subtitle": "畜禽产品的碳成本",
           "contentType": "category",
           "summary": "主要畜产品的碳效率对比",
-          "tags": ["畜牧", "肉类", "碳效率"],
+          "tags": [
+            "畜牧",
+            "肉类",
+            "碳效率"
+          ],
           "children": [
             {
               "id": "topic-04-03-01",
@@ -1298,25 +1830,40 @@
               "subtitle": "谁的碳成本低？",
               "contentType": "comparison",
               "summary": "三种主要肉类的碳效率对比",
-              "tags": ["牛肉", "猪肉", "鸡肉", "对比"],
+              "tags": [
+                "牛肉",
+                "猪肉",
+                "鸡肉",
+                "对比"
+              ],
               "content": {
                 "beef": {
                   "name": "牛肉",
                   "carbonFootprint": "15-36.8 kg CO₂-eq / kg",
                   "efficiencyRating": "低",
-                  "mainSources": ["肠道发酵40%", "粪便管理25%", "饲料生产25%"]
+                  "mainSources": [
+                    "肠道发酵40%",
+                    "粪便管理25%",
+                    "饲料生产25%"
+                  ]
                 },
                 "pork": {
                   "name": "猪肉",
                   "carbonFootprint": "3.2-7.5 kg CO₂-eq / kg",
                   "efficiencyRating": "中等",
-                  "mainSources": ["饲料生产50%", "粪便管理25%"]
+                  "mainSources": [
+                    "饲料生产50%",
+                    "粪便管理25%"
+                  ]
                 },
                 "chicken": {
                   "name": "鸡肉",
                   "carbonFootprint": "2.0-4.0 kg CO₂-eq / kg",
                   "efficiencyRating": "较高",
-                  "mainSources": ["饲料生产55%", "粪便管理20%"]
+                  "mainSources": [
+                    "饲料生产55%",
+                    "粪便管理20%"
+                  ]
                 },
                 "comparisonNotes": {
                   "beefVsChicken": "牛肉碳足迹是鸡肉的4-5倍",
@@ -1329,10 +1876,25 @@
               "readingTime": 5,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2018/03/22/02/35/cow-3249249_1280.jpg",
-                  "description": "肉牛养殖",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/cow-farm.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cow_on_a_farm_in_Namibia.jpg",
+                  "description": "牛场与肉牛养殖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
+                },
+                {
+                  "url": "/carbon-knowledge-images/pig-farm.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pig_Pen_-_Finkley_Down_Farm_-_geograph.org.uk_-_1528618.jpg",
+                  "description": "生猪养殖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
+                },
+                {
+                  "url": "/carbon-knowledge-images/chicken-farm.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chickens_at_Parafield_Poultry_Farm(GN12787).jpg",
+                  "description": "家禽养殖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC0"
                 }
               ]
             },
@@ -1342,7 +1904,11 @@
               "subtitle": "奶产量与碳排放的平衡",
               "contentType": "detail",
               "summary": "奶牛养殖的碳效率特点",
-              "tags": ["奶牛", "牛奶", "碳效率"],
+              "tags": [
+                "奶牛",
+                "牛奶",
+                "碳效率"
+              ],
               "content": {
                 "carbonFootprint": "1.5-3.0 kg CO₂-eq / kg FPCM",
                 "globalAverage": "2.8 kg CO₂-eq / kg FPCM（2020年）",
@@ -1358,10 +1924,11 @@
               "readingTime": 4,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2017/06/13/22/21/cow-2399629_1280.jpg",
-                  "description": "奶牛养殖",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/dairy-cows.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Desa_Cattle_Dairy_Farm_cows_roaming.jpg",
+                  "description": "奶牛养殖场景",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 4.0"
                 }
               ]
             },
@@ -1371,14 +1938,33 @@
               "subtitle": "如何提升畜牧碳效率",
               "contentType": "detail",
               "summary": "降低畜牧业碳排放的技术措施",
-              "tags": ["减排技术", "畜牧", "甲烷抑制剂"],
+              "tags": [
+                "减排技术",
+                "畜牧",
+                "甲烷抑制剂"
+              ],
               "content": {
                 "technologies": [
-                  {"technique": "饲料配方优化", "potential": "减排10-20%"},
-                  {"technique": "甲烷抑制剂（如3-NOP）", "potential": "减排20-30%"},
-                  {"technique": "粪便管理改进", "potential": "减排15-25%"},
-                  {"technique": "沼气工程", "potential": "减排60-80%"},
-                  {"technique": "品种改良", "potential": "减排10-15%"}
+                  {
+                    "technique": "饲料配方优化",
+                    "potential": "减排10-20%"
+                  },
+                  {
+                    "technique": "甲烷抑制剂（如3-NOP）",
+                    "potential": "减排20-30%"
+                  },
+                  {
+                    "technique": "粪便管理改进",
+                    "potential": "减排15-25%"
+                  },
+                  {
+                    "technique": "沼气工程",
+                    "potential": "减排60-80%"
+                  },
+                  {
+                    "technique": "品种改良",
+                    "potential": "减排10-15%"
+                  }
                 ],
                 "source": "FAO LEAP; Frontiers in Animal Science 2025",
                 "sourceUrl": "https://www.frontiersin.org/journals/animal-science/articles/10.3389/fanim.2025.1610376/full"
@@ -1387,12 +1973,36 @@
               "readingTime": 5,
               "images": [
                 {
-                  "url": "https://cdn.pixabay.com/photo/2017/09/23/16/33/pig-2578023_1280.jpg",
-                  "description": "生猪养殖",
-                  "source": "Pixabay",
-                  "license": "Pixabay Content License"
+                  "url": "/carbon-knowledge-images/biogas-plant.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Biogas_Photovoltaik_Wind.jpg",
+                  "description": "沼气与农业能源设施",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 3.0"
                 }
               ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/cow-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cow_on_a_farm_in_Namibia.jpg",
+              "description": "牛场与肉牛养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 4.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/pig-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pig_Pen_-_Finkley_Down_Farm_-_geograph.org.uk_-_1528618.jpg",
+              "description": "生猪养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 2.0"
+            },
+            {
+              "url": "/carbon-knowledge-images/chicken-farm.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chickens_at_Parafield_Poultry_Farm(GN12787).jpg",
+              "description": "家禽养殖场景",
+              "source": "Wikimedia Commons",
+              "license": "CC0"
             }
           ]
         },
@@ -1402,7 +2012,11 @@
           "subtitle": "西南四省市的农业碳效分析",
           "contentType": "category",
           "summary": "四川、重庆、云南、贵州的农业碳效对比",
-          "tags": ["区域", "西南", "对比"],
+          "tags": [
+            "区域",
+            "西南",
+            "对比"
+          ],
           "children": [
             {
               "id": "topic-04-04-01",
@@ -1410,31 +2024,61 @@
               "subtitle": "区域差异分析",
               "contentType": "comparison",
               "summary": "西南地区农业碳效率的区域差异",
-              "tags": ["四川", "重庆", "云南", "贵州"],
+              "tags": [
+                "四川",
+                "重庆",
+                "云南",
+                "贵州"
+              ],
               "content": {
                 "sichuan": {
                   "name": "四川",
-                  "features": ["水稻主产区", "养殖大省", "碳排放基数大"],
+                  "features": [
+                    "水稻主产区",
+                    "养殖大省",
+                    "碳排放基数大"
+                  ],
                   "efficiencyTrend": "中等，有提升空间"
                 },
                 "chongqing": {
                   "name": "重庆",
-                  "features": ["丘陵山区为主", "小农户比例高", "特色农业"],
+                  "features": [
+                    "丘陵山区为主",
+                    "小农户比例高",
+                    "特色农业"
+                  ],
                   "efficiencyTrend": "中等，机械化率偏低"
                 },
                 "yunnan": {
                   "name": "云南",
-                  "features": ["立体气候", "烟叶、花卉主产区", "橡胶、咖啡"],
+                  "features": [
+                    "立体气候",
+                    "烟叶、花卉主产区",
+                    "橡胶、咖啡"
+                  ],
                   "efficiencyTrend": "较低，特色作物碳汇潜力大"
                 },
                 "guizhou": {
                   "name": "贵州",
-                  "features": ["山地农业", "茶叶主产区", "生态优先"],
+                  "features": [
+                    "山地农业",
+                    "茶叶主产区",
+                    "生态优先"
+                  ],
                   "efficiencyTrend": "较低，生态碳汇优势明显"
                 }
               },
               "difficulty": "intermediate",
-              "readingTime": 4
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/market-chart.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congressional_Research_Service_Report_R45453_-_U.S._Carbon_Dioxide_Emissions_in_the_Electricity_Sector_-_Factors,_Trends,_and_Projections.pdf",
+                  "description": "碳排放与市场图表示意",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
+                }
+              ]
             },
             {
               "id": "topic-04-04-02",
@@ -1442,27 +2086,56 @@
               "subtitle": "区域碳效差异的原因",
               "contentType": "detail",
               "summary": "影响区域农业碳效率的主要因素",
-              "tags": ["影响因素", "区域", "原因"],
+              "tags": [
+                "影响因素",
+                "区域",
+                "原因"
+              ],
               "content": {
                 "naturalFactors": {
                   "title": "自然条件",
-                  "items": ["气候类型（光温水资源）", "地形地貌", "土壤类型"]
+                  "items": [
+                    "气候类型（光温水资源）",
+                    "地形地貌",
+                    "土壤类型"
+                  ]
                 },
                 "structureFactors": {
                   "title": "产业结构",
-                  "items": ["种植结构（粮/经/饲）", "养殖结构", "规模化程度"]
+                  "items": [
+                    "种植结构（粮/经/饲）",
+                    "养殖结构",
+                    "规模化程度"
+                  ]
                 },
                 "inputFactors": {
                   "title": "投入强度",
-                  "items": ["化肥农药使用量", "机械化水平", "灌溉条件"]
+                  "items": [
+                    "化肥农药使用量",
+                    "机械化水平",
+                    "灌溉条件"
+                  ]
                 },
                 "policyFactors": {
                   "title": "政策与技术",
-                  "items": ["秸秆禁烧政策", "沼气工程建设", "绿色技术推广"]
+                  "items": [
+                    "秸秆禁烧政策",
+                    "沼气工程建设",
+                    "绿色技术推广"
+                  ]
                 }
               },
               "difficulty": "intermediate",
-              "readingTime": 4
+              "readingTime": 4,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/carbon-cycle-diagram.png",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carbon_cycle-cute_diagram-no.svg",
+                  "description": "碳循环关系示意图",
+                  "source": "Wikimedia Commons",
+                  "license": "Public domain"
+                }
+              ]
             },
             {
               "id": "topic-04-04-03",
@@ -1470,26 +2143,70 @@
               "subtitle": "区域减排空间分析",
               "contentType": "detail",
               "summary": "西南地区农业减排的潜力和路径",
-              "tags": ["减排潜力", "评估", "路径"],
+              "tags": [
+                "减排潜力",
+                "评估",
+                "路径"
+              ],
               "content": {
                 "overallPotential": "西南地区农业减排潜力约15-25%",
                 "priorityAreas": [
-                  {"area": "稻田甲烷减排", "potential": "30-50%", "measures": "推广节水灌溉"},
-                  {"area": "化肥减量增效", "potential": "20-30%", "measures": "测土配方施肥、有机肥替代"},
-                  {"area": "秸秆综合利用", "potential": "40-60%", "measures": "还田、能源化、基料化"},
-                  {"area": "畜禽粪便资源化", "potential": "50-70%", "measures": "沼气工程、有机肥加工"}
+                  {
+                    "area": "稻田甲烷减排",
+                    "potential": "30-50%",
+                    "measures": "推广节水灌溉"
+                  },
+                  {
+                    "area": "化肥减量增效",
+                    "potential": "20-30%",
+                    "measures": "测土配方施肥、有机肥替代"
+                  },
+                  {
+                    "area": "秸秆综合利用",
+                    "potential": "40-60%",
+                    "measures": "还田、能源化、基料化"
+                  },
+                  {
+                    "area": "畜禽粪便资源化",
+                    "potential": "50-70%",
+                    "measures": "沼气工程、有机肥加工"
+                  }
                 ],
                 "source": "2025中国农业农村低碳发展报告",
                 "sourceUrl": "http://www.agri.cn/zx/nyyw/202505/t20250522_8735248.htm"
               },
               "difficulty": "advanced",
-              "readingTime": 5
+              "readingTime": 5,
+              "images": [
+                {
+                  "url": "/carbon-knowledge-images/wind-turbine.jpg",
+                  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wind_turbine,_Knockbain_-_geograph.org.uk_-_4316243.jpg",
+                  "description": "农业相关可再生能源设施",
+                  "source": "Wikimedia Commons",
+                  "license": "CC BY-SA 2.0"
+                }
+              ]
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/market-chart.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congressional_Research_Service_Report_R45453_-_U.S._Carbon_Dioxide_Emissions_in_the_Electricity_Sector_-_Factors,_Trends,_and_Projections.pdf",
+              "description": "碳排放与市场图表示意",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "url": "/carbon-knowledge-images/vegetable-fields.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:2137Grasslands,_trees,_paddy_vegetable_fields.jpg",
+              "description": "农田与果蔬种植景观",
+              "source": "Wikimedia Commons",
+              "license": "CC0"
             }
           ]
         }
       ]
     },
-
     {
       "id": "module-05",
       "title": "实用工具",
@@ -1503,31 +2220,71 @@
           "subtitle": "快速评估碳足迹",
           "contentType": "tool",
           "summary": "输入生产数据，获取碳排放评估报告",
-          "tags": ["计算器", "碳足迹", "工具"],
+          "tags": [
+            "计算器",
+            "碳足迹",
+            "工具"
+          ],
           "tools": [
             {
               "id": "calc-rice",
               "name": "水稻碳足迹计算",
               "description": "输入种植面积、化肥用量、灌溉方式，计算水稻生产碳足迹",
-              "inputs": ["种植面积（亩）", "化肥用量（kg）", "灌溉方式", "秸秆处理方式"],
-              "outputs": ["总碳排放量", "单位产量碳足迹", "减排建议"],
+              "inputs": [
+                "种植面积（亩）",
+                "化肥用量（kg）",
+                "灌溉方式",
+                "秸秆处理方式"
+              ],
+              "outputs": [
+                "总碳排放量",
+                "单位产量碳足迹",
+                "减排建议"
+              ],
               "link": "/tools/rice-calculator"
             },
             {
               "id": "calc-grain",
               "name": "小麦/玉米碳足迹计算",
               "description": "基于单位面积法计算旱地作物碳排放",
-              "inputs": ["种植面积（亩）", "作物种类", "化肥农药用量", "农机作业量"],
-              "outputs": ["总碳排放量", "分环节排放占比", "优化建议"],
+              "inputs": [
+                "种植面积（亩）",
+                "作物种类",
+                "化肥农药用量",
+                "农机作业量"
+              ],
+              "outputs": [
+                "总碳排放量",
+                "分环节排放占比",
+                "优化建议"
+              ],
               "link": "/tools/grain-calculator"
             },
             {
               "id": "calc-livestock",
               "name": "畜牧碳排放计算",
               "description": "计算畜禽养殖的肠道发酵和粪便管理碳排放量",
-              "inputs": ["畜禽种类", "存栏量/出栏量", "粪便管理方式", "饲料类型"],
-              "outputs": ["总碳排放量", "CH₄/N₂O 排放量", "减排潜力"],
+              "inputs": [
+                "畜禽种类",
+                "存栏量/出栏量",
+                "粪便管理方式",
+                "饲料类型"
+              ],
+              "outputs": [
+                "总碳排放量",
+                "CH₄/N₂O 排放量",
+                "减排潜力"
+              ],
               "link": "/tools/livestock-calculator"
+            }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/food-emissions-chart.png",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Food-emissions-life-cycle_(OWID_0425).png",
+              "description": "食品生命周期排放图示",
+              "source": "Wikimedia Commons",
+              "license": "CC BY 4.0"
             }
           ]
         },
@@ -1537,7 +2294,11 @@
           "subtitle": "农业生产低碳化指南",
           "contentType": "tips",
           "summary": "简单易行的减排措施汇总",
-          "tags": ["减排", "技巧", "指南"],
+          "tags": [
+            "减排",
+            "技巧",
+            "指南"
+          ],
           "tips": [
             {
               "id": "tip-01",
@@ -1572,11 +2333,26 @@
                 "种养结合：种养循环低碳高效"
               ]
             }
+          ],
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/no-till.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:No-till_Planting_(8120028117).jpg",
+              "description": "保护性耕作与免耕播种",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "url": "/carbon-knowledge-images/organic-compost.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Organic_Compost.jpg",
+              "description": "有机肥与堆肥材料",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 4.0"
+            }
           ]
         }
       ]
     },
-
     {
       "id": "module-06",
       "title": "政策与标准",
@@ -1590,7 +2366,11 @@
           "subtitle": "国家层面的政策支持",
           "contentType": "policy",
           "summary": "中国农业碳减排相关政策梳理",
-          "tags": ["政策", "国家", "碳减排"],
+          "tags": [
+            "政策",
+            "国家",
+            "碳减排"
+          ],
           "content": {
             "nationalStrategies": [
               {
@@ -1625,10 +2405,11 @@
           "readingTime": 5,
           "images": [
             {
-              "url": "https://pixy.org/216078/",
-              "description": "农田风力发电机与耕地",
-              "source": "Pixy.org",
-              "license": "CC0 Public Domain (免费商用)"
+              "url": "/carbon-knowledge-images/policy-building.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Praha,_Florenc,_Ministerstvo_zem%C4%9Bd%C4%9Blstv%C3%AD.jpg",
+              "description": "政策机构与公共治理场景",
+              "source": "Wikimedia Commons",
+              "license": "CC BY-SA 3.0"
             }
           ]
         },
@@ -1638,7 +2419,11 @@
           "subtitle": "ISO 14067 与碳足迹核算",
           "contentType": "standard",
           "summary": "国际碳足迹核算标准介绍",
-          "tags": ["标准", "ISO", "碳足迹"],
+          "tags": [
+            "标准",
+            "ISO",
+            "碳足迹"
+          ],
           "content": {
             "mainStandards": [
               {
@@ -1670,10 +2455,11 @@
           "readingTime": 5,
           "images": [
             {
-              "url": "https://pixy.org/239418/",
-              "description": "农田可再生能源利用",
-              "source": "Pixy.org",
-              "license": "CC0 Public Domain (免费商用)"
+              "url": "/carbon-knowledge-images/standard-document.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Document_USSR._img_07.jpg",
+              "description": "标准与文档资料示意",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
             }
           ]
         },
@@ -1683,17 +2469,37 @@
           "subtitle": "农业进入碳市场的机遇",
           "contentType": "prospect",
           "summary": "农业碳汇进入碳交易市场的路径分析",
-          "tags": ["碳交易", "市场", "机遇"],
+          "tags": [
+            "碳交易",
+            "市场",
+            "机遇"
+          ],
           "content": {
             "currentStatus": {
               "chinaETS": "全国碳市场于2021年7月启动，首批覆盖电力行业。2024年成交量4.22亿吨，成交额143.76亿元",
               "agricultureStatus": "2025年12月，生态环境部与农业农村部联合发布首批农业CCER方法学：规模化猪场粪污沼气回收利用工程"
             },
             "potential": [
-              {"type": "沼气回收利用", "examples": "规模化猪场粪污沼气回收", "pathway": "CCER方法学已发布"},
-              {"type": "农业废弃物处理", "examples": "秸秆、粪污产气发电", "pathway": "CCER方法学已发布"},
-              {"type": "秸秆还田固碳", "examples": "保护性耕作", "pathway": "待开发方法学"},
-              {"type": "竹林碳汇", "examples": "南方竹林经营", "pathway": "已有试点项目"}
+              {
+                "type": "沼气回收利用",
+                "examples": "规模化猪场粪污沼气回收",
+                "pathway": "CCER方法学已发布"
+              },
+              {
+                "type": "农业废弃物处理",
+                "examples": "秸秆、粪污产气发电",
+                "pathway": "CCER方法学已发布"
+              },
+              {
+                "type": "秸秆还田固碳",
+                "examples": "保护性耕作",
+                "pathway": "待开发方法学"
+              },
+              {
+                "type": "竹林碳汇",
+                "examples": "南方竹林经营",
+                "pathway": "已有试点项目"
+              }
             ],
             "challenges": [
               "核算方法学不完善",
@@ -1710,12 +2516,20 @@
             "sourceUrl": "https://www.ccn.ac.cn/carbon-market/ccer/"
           },
           "difficulty": "advanced",
-          "readingTime": 6
+          "readingTime": 6,
+          "images": [
+            {
+              "url": "/carbon-knowledge-images/market-chart.jpg",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congressional_Research_Service_Report_R45453_-_U.S._Carbon_Dioxide_Emissions_in_the_Electricity_Sector_-_Factors,_Trends,_and_Projections.pdf",
+              "description": "碳排放与市场图表示意",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
         }
       ]
     }
   ],
-
   "dataSources": [
     {
       "title": "IPCC 2006年温室气体清单指南 第4卷",
@@ -1758,7 +2572,6 @@
       "reliability": "高"
     }
   ],
-
   "imageSources": [
     {
       "platform": "Pixabay",
@@ -1789,7 +2602,6 @@
       "url": "https://pixnio.com/"
     }
   ],
-
   "metadata": {
     "collectionDate": "2026-04-24",
     "dataRange": "主要覆盖2015-2024年数据",
