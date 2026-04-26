@@ -9,13 +9,48 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Optional
 
 from agents.ontology_payload_builder import merge_operator_parameters, normalize_operator_parameters
 
+_MEMORY_CONTEXT_CACHE: Dict[str, Dict[str, Any]] = {}
+
 
 def _text(value: Any) -> str:
     return str(value or "").strip()
+
+
+def _memory_context_limit() -> int:
+    raw = os.getenv("SESSION_MEMORY_CONTEXT_LIMIT", "240")
+    try:
+        return max(80, int(raw))
+    except ValueError:
+        return 240
+
+
+def _trim_text(text: str, limit: int) -> str:
+    cleaned = _text(text)
+    if len(cleaned) <= limit:
+        return cleaned
+    return cleaned[: limit - 1].rstrip() + "…"
+
+
+def _memory_cache_key(memory: Optional[Dict[str, Any]], user_message: str) -> str:
+    current_focus = (memory or {}).get("current_focus") or {}
+    recent_parameters = normalize_operator_parameters((memory or {}).get("recent_parameters") or {})
+    last_calculation = (memory or {}).get("last_calculation") or {}
+    parts = [
+        _text(user_message),
+        _text(current_focus.get("entity")),
+        _text(current_focus.get("region")),
+        _text(current_focus.get("gas")),
+        _text((memory or {}).get("last_query_text")),
+        "|".join(f"{key}={recent_parameters[key]}" for key in sorted(recent_parameters)),
+        _text(last_calculation.get("operator")),
+        _text(last_calculation.get("value")),
+    ]
+    return "||".join(parts)
 
 
 def empty_session_memory() -> Dict[str, Any]:
@@ -117,6 +152,11 @@ def build_memory_context(memory: Optional[Dict[str, Any]], user_message: str) ->
             "memory": memory,
         }
 
+    cache_key = _memory_cache_key(memory, user_message)
+    cached = _MEMORY_CONTEXT_CACHE.get(cache_key)
+    if cached:
+        return dict(cached)
+
     current_focus = memory.get("current_focus") or {}
     recent_parameters = normalize_operator_parameters(memory.get("recent_parameters") or {})
     last_calculation = memory.get("last_calculation") or {}
@@ -127,7 +167,7 @@ def build_memory_context(memory: Optional[Dict[str, Any]], user_message: str) ->
     if current_focus.get("region"):
         parts.append(f"地区是{current_focus.get('region')}")
     if recent_parameters:
-        param_parts = [f"{key}={value}" for key, value in recent_parameters.items() if value not in (None, "", [])]
+        param_parts = [f"{key}={value}" for key, value in recent_parameters.items() if value not in (None, "", [])][:6]
         if param_parts:
             parts.append("最近参数为 " + "，".join(param_parts))
     if last_calculation.get("value") is not None:
@@ -135,13 +175,96 @@ def build_memory_context(memory: Optional[Dict[str, Any]], user_message: str) ->
             f"上一轮计算结果为 {last_calculation.get('value')} {last_calculation.get('unit') or ''}".strip()
         )
 
-    context_text = "；".join(parts)
-    return {
+    context_text = _trim_text("；".join(parts), _memory_context_limit())
+    result = {
         "enabled": bool(context_text),
         "context_text": context_text,
         "operator_parameters": recent_parameters,
         "focus_entity": current_focus.get("entity"),
         "memory": memory,
+    }
+    _MEMORY_CONTEXT_CACHE[cache_key] = dict(result)
+    if len(_MEMORY_CONTEXT_CACHE) > 128:
+        oldest_key = next(iter(_MEMORY_CONTEXT_CACHE))
+        _MEMORY_CONTEXT_CACHE.pop(oldest_key, None)
+    return result
+
+
+def build_intent_aware_memory_context(
+    memory: Optional[Dict[str, Any]],
+    user_message: str,
+    intent: Optional[str],
+) -> Dict[str, Any]:
+    """
+    按当前轮意图裁剪短时记忆。
+
+    规则：
+    1. 当前轮先独立做意图判断，再决定怎么使用记忆
+    2. 知识问答只继承中性上下文，不继承面积/产量/算子路径/上一轮结果
+    3. 图上计算可继承最近参数，便于补全缺失输入
+    """
+    base = build_memory_context(memory, user_message)
+    if not base.get("enabled"):
+        return base
+
+    current_intent = _text(intent)
+    current_focus = ((memory or {}).get("current_focus") or {}).copy()
+    recent_parameters = normalize_operator_parameters((memory or {}).get("recent_parameters") or {})
+    last_calculation = ((memory or {}).get("last_calculation") or {}).copy()
+
+    if current_intent != "知识问答":
+        enriched = dict(base)
+        enriched["memory_mode"] = "full"
+        enriched["current_focus"] = current_focus
+        enriched["last_calculation"] = last_calculation
+        return enriched
+
+    allowed_keys = {
+        "entity",
+        "region",
+        "gas",
+        "crop_type",
+        "rice_type",
+        "soil_type",
+        "fertilizer_type",
+        "livestock_type",
+    }
+    trimmed_parameters = {
+        key: value
+        for key, value in recent_parameters.items()
+        if key in allowed_keys and value not in (None, "", [])
+    }
+
+    parts: List[str] = []
+    focus_entity = _text(current_focus.get("entity"))
+    focus_region = _text(current_focus.get("region")) or _text(trimmed_parameters.get("region"))
+    focus_gas = _text(current_focus.get("gas")) or _text(trimmed_parameters.get("gas"))
+
+    if focus_entity:
+        parts.append(f"上一轮焦点对象是{focus_entity}")
+    if focus_region:
+        parts.append(f"地区是{focus_region}")
+    if focus_gas:
+        parts.append(f"气体类型是{focus_gas}")
+    if trimmed_parameters:
+        param_parts = [f"{key}={value}" for key, value in trimmed_parameters.items() if key not in {"region", "gas"}]
+        if param_parts:
+            parts.append("可复用参数为 " + "，".join(param_parts[:4]))
+
+    trimmed_context = _trim_text("；".join(parts), _memory_context_limit())
+    return {
+        "enabled": bool(trimmed_context),
+        "context_text": trimmed_context,
+        "operator_parameters": trimmed_parameters,
+        "focus_entity": focus_entity or None,
+        "memory": memory or {},
+        "memory_mode": "knowledge_only",
+        "current_focus": {
+            key: value
+            for key, value in current_focus.items()
+            if key in {"entity", "entity_type", "region", "gas"} and value not in ("", None, [])
+        },
+        "last_calculation": {},
     }
 
 
@@ -149,4 +272,5 @@ def inject_memory_into_message(user_message: str, memory_context: Optional[Dict[
     context = (memory_context or {}).get("context_text") or ""
     if not context:
         return user_message
-    return f"{user_message}\n\n[当前会话记忆]\n{context}"
+    limit = _memory_context_limit()
+    return f"{user_message}\n\n[当前会话记忆]\n{_trim_text(context, limit)}"

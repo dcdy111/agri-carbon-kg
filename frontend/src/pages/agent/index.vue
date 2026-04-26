@@ -90,7 +90,7 @@
         <div v-for="(msg, idx) in currentMessages" :key="idx" class="message" :class="msg.role">
           <div class="message-avatar">{{ msg.role === 'user' ? meInitial : 'AI' }}</div>
           <div class="message-content">
-            <div class="message-text">{{ msg.content }}</div>
+            <div class="message-text" :class="{ streaming: !!msg.isStreaming }">{{ msg.content }}</div>
             <div v-if="msg.role === 'assistant' && msg.meta && msg.meta.answerBlocks && msg.meta.answerBlocks.length" class="message-blocks">
               <div
                 v-for="(block, blockIdx) in msg.meta.answerBlocks"
@@ -131,15 +131,16 @@
 
         <div class="input-wrapper">
           <div class="input-container">
-            <textarea
-              v-model="userInput"
-              @keydown.enter.prevent="sendMessage"
-              placeholder="输入您的问题... (按 Enter 发送)"
-              rows="2"
-              ref="inputTextarea"
-            ></textarea>
-            <div class="input-actions">
-              <button class="send-btn" @click="sendMessage" :disabled="loading || !userInput.trim()">
+              <textarea
+                v-model="userInput"
+                @keydown.enter.prevent="sendMessage"
+                placeholder="输入您的问题... (按 Enter 发送)"
+                rows="2"
+                ref="inputTextarea"
+                :disabled="loading || isStreaming"
+              ></textarea>
+              <div class="input-actions">
+                <button class="send-btn" @click="sendMessage" :disabled="loading || isStreaming || !userInput.trim()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
                 </svg>
@@ -266,6 +267,10 @@ import { sendToAgent } from '@/utils/agentApi'
 
 const STORAGE_KEY = 'agent_conversations'
 
+function createChatSessionId() {
+  return `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+}
+
 export default {
   name: 'AgentPage',
   data() {
@@ -274,11 +279,13 @@ export default {
       currentChatId: null,
       userInput: '',
       loading: false,
+      isStreaming: false,
       currentGraphData: null,
       currentReasoningChain: null,
       currentEvidence: [],
       currentCalculation: null,
       graphChart: null,
+      streamTimer: null,
       quickQuestions: [
         '西南地区单季稻甲烷排放因子是多少？',
         '重庆100亩水稻产量5000kg的碳汇量是多少？',
@@ -302,7 +309,80 @@ export default {
     }
     this.fetchMe()
   },
+  beforeUnmount() {
+    this.clearStreamTimer()
+  },
   methods: {
+    clearStreamTimer() {
+      if (this.streamTimer) {
+        clearInterval(this.streamTimer)
+        this.streamTimer = null
+      }
+      this.isStreaming = false
+    },
+    streamAssistantReply(message, finalPayload, currentChat) {
+      this.clearStreamTimer()
+      const fullText = finalPayload.response || ''
+      const chars = Array.from(fullText)
+      const total = chars.length
+      const step = total > 360 ? 6 : total > 180 ? 4 : total > 90 ? 2 : 1
+      const interval = total > 240 ? 12 : 18
+      let cursor = 0
+
+      this.isStreaming = true
+      message.isStreaming = true
+      message.content = ''
+
+      const finalize = () => {
+        message.content = fullText
+        message.isStreaming = false
+        message.meta = {
+          graph: finalPayload.graph || null,
+          reasoningChain: finalPayload.reasoningChain || [],
+          evidence: finalPayload.evidence || [],
+          calculation: finalPayload.calculation || null,
+          answerBlocks: finalPayload.answerBlocks || [],
+          memory: finalPayload.memory || null,
+          ontologyPayload: finalPayload.ontologyPayload || null,
+          timings: finalPayload.timings || null
+        }
+
+        currentChat.panelState = {
+          graph: finalPayload.graph || null,
+          reasoningChain: finalPayload.reasoningChain || [],
+          evidence: finalPayload.evidence || [],
+          calculation: finalPayload.calculation || null
+        }
+
+        if (currentChat.id === this.currentChatId) {
+          this.currentGraphData = finalPayload.graph || null
+          this.currentReasoningChain = finalPayload.reasoningChain || []
+          this.currentEvidence = finalPayload.evidence || []
+          this.currentCalculation = finalPayload.calculation || null
+          if (this.currentGraphData) {
+            this.$nextTick(() => this.renderGraph())
+          }
+        }
+
+        this.clearStreamTimer()
+        this.saveConversations()
+        this.$nextTick(() => this.scrollToBottom())
+      }
+
+      if (!total) {
+        finalize()
+        return
+      }
+
+      this.streamTimer = setInterval(() => {
+        cursor = Math.min(total, cursor + step)
+        message.content = chars.slice(0, cursor).join('')
+        this.$nextTick(() => this.scrollToBottom())
+        if (cursor >= total) {
+          finalize()
+        }
+      }, interval)
+    },
     async fetchMe() {
       try {
         const token = sessionStorage.getItem('access_token')
@@ -331,7 +411,7 @@ export default {
         this.conversations = JSON.parse(saved)
       } else {
         this.conversations = [{
-          id: Date.now(),
+          id: createChatSessionId(),
         title: '新对话',
         messages: [],
         createdAt: new Date().toISOString(),
@@ -345,8 +425,9 @@ export default {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.conversations))
     },
     createNewChat() {
+      this.clearStreamTimer()
       const newChat = {
-        id: Date.now(),
+        id: createChatSessionId(),
         title: '新对话',
         messages: [],
         createdAt: new Date().toISOString(),
@@ -361,6 +442,7 @@ export default {
       this.saveConversations()
     },
     switchChat(chatId) {
+      this.clearStreamTimer()
       this.currentChatId = chatId
       const chat = this.conversations.find(c => c.id === chatId)
       this.applyLatestPanelData(chat)
@@ -393,7 +475,7 @@ export default {
       this.sendMessage()
     },
     async sendMessage() {
-      if (!this.userInput.trim()) return
+      if (!this.userInput.trim() || this.isStreaming) return
 
       const currentChat = this.conversations.find(c => c.id === this.currentChatId)
       if (!currentChat) return
@@ -418,40 +500,18 @@ export default {
 
       try {
         const response = await sendToAgent(question, { sessionId: currentChat.id })
-        
+
         const assistantMsg = {
           role: 'assistant',
-          content: response.response,
-          meta: {
-            graph: response.graph || null,
-            reasoningChain: response.reasoningChain || [],
-            evidence: response.evidence || [],
-            calculation: response.calculation || null,
-            answerBlocks: response.answerBlocks || [],
-            memory: response.memory || null,
-            ontologyPayload: response.ontologyPayload || null
-          },
+          content: '',
+          meta: null,
+          isStreaming: true,
           timestamp: new Date().toISOString()
         }
         currentChat.messages.push(assistantMsg)
-
-        currentChat.panelState = {
-          graph: response.graph || null,
-          reasoningChain: response.reasoningChain || [],
-          evidence: response.evidence || [],
-          calculation: response.calculation || null
-        }
-
-        this.currentGraphData = response.graph || null
-        this.currentReasoningChain = response.reasoningChain || []
-        this.currentEvidence = response.evidence || []
-        this.currentCalculation = response.calculation || null
-        if (this.currentGraphData) {
-          this.$nextTick(() => this.renderGraph())
-        }
-        
         this.saveConversations()
         this.$nextTick(() => this.scrollToBottom())
+        this.streamAssistantReply(assistantMsg, response, currentChat)
       } catch (error) {
         console.error('Agent 请求失败:', error)
         currentChat.messages.push({
@@ -472,7 +532,9 @@ export default {
       const nodes = (graph.nodes || []).map(node => ({
         ...node,
         value: node.type || node.entity_type || '',
-        symbolSize: node.symbolSize || (node.is_focus ? 56 : 38),
+        symbolSize: node.symbolSize || (node.is_focus ? 58 : 34),
+        x: undefined,
+        y: undefined,
         itemStyle: {
           color: this.getNodeColor(node),
           borderColor: '#ffffff',
@@ -483,8 +545,14 @@ export default {
         label: {
           show: true,
           color: '#24422e',
-          fontSize: node.is_focus ? 13 : 11,
-          fontWeight: node.is_focus ? 700 : 500
+          fontSize: node.is_focus ? 15 : 12,
+          fontWeight: node.is_focus ? 700 : 500,
+          width: node.is_focus ? 84 : 72,
+          overflow: 'truncate',
+          lineHeight: 16,
+          backgroundColor: 'rgba(255,255,255,0.86)',
+          padding: [3, 6],
+          borderRadius: 8
         }
       }))
       const links = graph.links || graph.edges || []
@@ -512,12 +580,31 @@ export default {
           links,
           roam: true,
           draggable: true,
-          label: { position: 'right' },
+          labelLayout: {
+            hideOverlap: true,
+            moveOverlap: 'shiftY'
+          },
+          label: {
+            position: 'right',
+            distance: 8
+          },
           edgeSymbol: ['none', 'arrow'],
-          edgeSymbolSize: 6,
-          lineStyle: { color: '#a6bca8', curveness: 0.18, width: 1.5, opacity: 0.9 },
-          emphasis: { focus: 'adjacency', lineStyle: { width: 2.4 } },
-          force: { repulsion: 760, edgeLength: [90, 150], gravity: 0.06 },
+          edgeSymbolSize: 7,
+          lineStyle: { color: '#a6bca8', curveness: 0.26, width: 1.3, opacity: 0.78 },
+          edgeLabel: {
+            show: false
+          },
+          emphasis: {
+            focus: 'adjacency',
+            lineStyle: { width: 2.4, opacity: 0.95 },
+            label: { show: true }
+          },
+          force: {
+            repulsion: 1080,
+            edgeLength: [130, 210],
+            gravity: 0.04,
+            friction: 0.18
+          },
           scaleLimit: { min: 0.6, max: 2.2 }
         }]
       }
@@ -955,6 +1042,17 @@ export default {
   white-space: pre-wrap;
 }
 
+.message-text.streaming::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: #2d5a3b;
+  animation: typing-caret 0.9s steps(1) infinite;
+}
+
 .thinking-indicator {
   display: flex;
   align-items: center;
@@ -982,6 +1080,11 @@ export default {
 @keyframes thinking {
   0%, 60%, 100% { transform: scale(0.8); opacity: 0.5; }
   30% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes typing-caret {
+  0%, 48% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 .message-blocks {
@@ -1073,6 +1176,12 @@ export default {
   max-height: 120px;
 }
 
+.input-container textarea:disabled {
+  background: transparent;
+  color: #8ba08d;
+  cursor: not-allowed;
+}
+
 .input-actions {
   display: flex;
   margin-left: 8px;
@@ -1113,6 +1222,10 @@ export default {
   gap: 16px;
   padding: 16px 16px 16px 0;
   flex-shrink: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-bottom: 16px;
 }
 
 .panel-section {
@@ -1120,6 +1233,7 @@ export default {
   border-radius: 20px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.06);
   overflow: hidden;
+  flex: 0 0 auto;
 }
 
 .section-header {
@@ -1159,7 +1273,7 @@ export default {
 }
 
 .graph-section {
-  min-height: 320px;
+  min-height: 340px;
   display: flex;
   flex-direction: column;
 }
@@ -1167,7 +1281,8 @@ export default {
 .graph-container {
   flex: 1;
   padding: 12px;
-  height: 260px;
+  height: 280px;
+  min-height: 280px;
 }
 
 .graph-chart {
@@ -1209,7 +1324,7 @@ export default {
 .reasoning-section {
   display: flex;
   flex-direction: column;
-  max-height: 400px;
+  min-height: 320px;
 }
 
 .evidence-container,
@@ -1304,6 +1419,7 @@ export default {
 .reasoning-container {
   padding: 16px;
   overflow-y: auto;
+  max-height: 360px;
 }
 
 .reasoning-step {
@@ -1390,6 +1506,7 @@ export default {
 /* 滚动条 */
 .chat-messages::-webkit-scrollbar,
 .conversation-list::-webkit-scrollbar,
+.agent-sidepanel::-webkit-scrollbar,
 .reasoning-container::-webkit-scrollbar,
 .evidence-container::-webkit-scrollbar {
   width: 4px;
@@ -1397,6 +1514,7 @@ export default {
 
 .chat-messages::-webkit-scrollbar-track,
 .conversation-list::-webkit-scrollbar-track,
+.agent-sidepanel::-webkit-scrollbar-track,
 .reasoning-container::-webkit-scrollbar-track,
 .evidence-container::-webkit-scrollbar-track {
   background: #e8ece8;
@@ -1404,8 +1522,28 @@ export default {
 
 .chat-messages::-webkit-scrollbar-thumb,
 .conversation-list::-webkit-scrollbar-thumb,
+.agent-sidepanel::-webkit-scrollbar-thumb,
 .reasoning-container::-webkit-scrollbar-thumb {
   background: #b0c4b0;
   border-radius: 4px;
+}
+
+@media (max-width: 1440px) {
+  .agent-container {
+    min-width: 1380px;
+  }
+
+  .agent-sidepanel {
+    width: 360px;
+  }
+
+  .graph-container {
+    height: 260px;
+    min-height: 260px;
+  }
+
+  .reasoning-container {
+    max-height: 320px;
+  }
 }
 </style>
