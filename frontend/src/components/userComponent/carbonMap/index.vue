@@ -1,15 +1,7 @@
 <template>
   <div class="carbon-map-container">
-    <!-- 悬浮返回首页按钮
-    <div class="back-btn" @click="backToHome">
-      <svg class="icon" viewBox="0 0 32 32">
-        <path d="M20 8L12 16 20 24" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" />
-      </svg>
-      返回首页
-    </div> -->
-
     <div class="head">
-      <h1><a style="color: white ;font-size: medium;">中国各省农作物碳排放可视化</a></h1>
+      <h1><a style="color: white">{{ pageTitle }}</a></h1>
       <div class="time" id="showTime">{{ currentTime }}</div>
     </div>
 
@@ -17,16 +9,17 @@
       <ul class="clearfix">
         <li>
           <div class="boxall" style="height: 3.2rem">
-            <div class="alltitle">西南地区农田生态系统的碳排放(万吨)</div>
+            <div class="alltitle">全国粮食生产碳排放长期趋势（1997-2020）</div>
             <div class="allnav" id="echart1"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
-            <div class="alltitle">西南地区化肥使用的碳排放(万吨)</div>
+            <div class="alltitle">全国农业投入与产出变化指数（2016=100）</div>
             <div class="allnav" id="echart2"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
+            <div class="alltitle">FAOSTAT Farm gate 温室气体构成（{{ farmGateYear }}）</div>
             <div style="height: 100%; width: 100%">
               <div class="sy" id="fb1"></div>
               <div class="sy" id="fb2"></div>
@@ -39,43 +32,48 @@
           <div class="bar">
             <div class="barbox">
               <ul class="clearfix">
-                <li class="pulll_left counter">{{ summary.totalEmission2019WanTon }}</li>
-                <li class="pulll_left counter">{{ summary.intensityKgPerHa }}</li>
+                <li class="pulll_left counter">{{ latestEmission }}</li>
+                <li class="pulll_left counter">{{ growthSince1997 }}</li>
               </ul>
             </div>
             <div class="barbox2">
               <ul class="clearfix">
-                <li class="pulll_left">2019年农作物碳排放总量(万吨)</li>
-                <li class="pulll_left">2019年农作物碳排放强度(千克/公顷)</li>
+                <li class="pulll_left">{{ latestYear }}年全国粮食生产碳排放总量(万吨)</li>
+                <li class="pulll_left">较1997年累计增长(%)</li>
               </ul>
             </div>
           </div>
           <div class="map">
-            <div class="map1">
-              <img src="@/assets/chinaMap/picture/lbx.png" />
+            <div class="map-toolbar">
+              <span class="toolbar-title">省级碳排放地图</span>
+              <div class="year-switch">
+                <button
+                  v-for="year in mapYears"
+                  :key="year"
+                  :class="['year-pill', { active: selectedMapYear === year }]"
+                  @click="selectMapYear(year)"
+                >
+                  {{ year }}
+                </button>
+              </div>
             </div>
-            <div class="map2">
-              <img src="@/assets/chinaMap/picture/jt.png" />
-            </div>
-            <div class="map3">
-              <img src="@/assets/chinaMap/picture/map.png" />
-            </div>
+            <div class="map-caption">全国粮食生产碳排放省级对比（万吨），悬停查看省份数据</div>
             <div class="map4" id="map_1"></div>
           </div>
         </li>
         <li>
-          <div class="boxall" style="height: 3.4rem">
-            <div class="alltitle">西南地区碳排放强度(吨/公顷)</div>
+          <div class="boxall" style="height: 3.2rem">
+            <div class="alltitle">全国农业碳效代理指标</div>
             <div class="allnav" id="echart4"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
-            <div class="alltitle">西南地区农药使用的碳排放(万吨)</div>
+            <div class="alltitle">2020年高排放省份碳源结构拆解</div>
             <div class="allnav" id="echart5"></div>
             <div class="boxfoot"></div>
           </div>
-          <div class="boxall" style="height: 3rem">
-            <div class="alltitle">西南地区农业灌溉产生的碳排放(万吨)</div>
+          <div class="boxall" style="height: 3.2rem">
+            <div class="alltitle">2020年全国高排放省份 TOP10</div>
             <div class="allnav" id="echart6"></div>
             <div class="boxfoot"></div>
           </div>
@@ -98,16 +96,34 @@ export default {
   data() {
     return {
       currentTime: "",
-      summary: {
-        totalEmission2019WanTon: "—",
-        intensityKgPerHa: "—",
-      },
+      timer: null,
+      payload: null,
+      selectedMapYear: 2020,
     };
   },
-
+  computed: {
+    pageTitle() {
+      return this.payload?.pageTitle || "全国粮食生产碳排放可视化";
+    },
+    mapYears() {
+      return this.payload?.mapYears || [1997, 2020];
+    },
+    latestYear() {
+      return this.payload?.summary?.latestYear || "—";
+    },
+    latestEmission() {
+      return this.payload?.summary?.latestEmissionWanTon ?? "—";
+    },
+    growthSince1997() {
+      return this.payload?.summary?.growthSince1997Pct ?? "—";
+    },
+    farmGateYear() {
+      return this.payload?.summary?.latestFarmGateYear || "—";
+    },
+  },
   methods: {
-    getCurrentTime() {
-      setInterval(() => {
+    startClock() {
+      this.timer = setInterval(() => {
         const dt = new Date();
         const y = dt.getFullYear();
         const mt = dt.getMonth() + 1;
@@ -115,38 +131,49 @@ export default {
         const h = dt.getHours();
         const m = dt.getMinutes();
         const s = dt.getSeconds();
-        this.currentTime = `${y}/${this.AppendZero(mt)}/${this.AppendZero(
-          day
-        )} ${this.AppendZero(h)}:${this.AppendZero(m)}:${this.AppendZero(s)}`;
+        this.currentTime = `${y}/${this.pad(mt)}/${this.pad(day)} ${this.pad(h)}:${this.pad(m)}:${this.pad(s)}`;
       }, 1000);
     },
-    AppendZero(obj) {
-      if (obj < 10) return "0" + obj;
-      else return obj;
+    stopClock() {
+      clearInterval(this.timer);
     },
-    backToHome() {
-      this.$router.push('/userhome/welcome');
-    }
-  },
-  async mounted() {
-    this.getCurrentTime();
-    try {
-      const { data } = await axios.get(`${API_BASE}${API_PATHS.PORTAL_CARBON_MAP}`);
-      window.__PORTAL_CARBON_MAP__ = data;
-      if (data.summary) {
-        this.summary = {
-          totalEmission2019WanTon: data.summary.totalEmission2019WanTon,
-          intensityKgPerHa: data.summary.intensityKgPerHa,
-        };
-      }
+    pad(value) {
+      return value < 10 ? `0${value}` : value;
+    },
+    async renderCharts() {
+      if (!this.payload) return;
+      window.__PORTAL_CARBON_MAP__ = {
+        ...this.payload,
+        state: {
+          selectedMapYear: this.selectedMapYear,
+        },
+      };
       const { initCarbonMapCharts } = await import("@/assets/js/js.js");
       await this.$nextTick();
-      if (typeof initCarbonMapCharts === "function") initCarbonMapCharts();
+      initCarbonMapCharts();
+    },
+    selectMapYear(year) {
+      this.selectedMapYear = year;
+      this.renderCharts();
+    },
+    async loadPayload() {
+      const { data } = await axios.get(`${API_BASE}${API_PATHS.PORTAL_CARBON_MAP}`);
+      this.payload = data;
+      this.selectedMapYear = data?.mapYears?.[data.mapYears.length - 1] || 2020;
+      await this.renderCharts();
+    },
+  },
+  async mounted() {
+    this.startClock();
+    try {
+      await this.loadPayload();
     } catch (e) {
       console.error(e);
       this.$message.error("碳排放可视化数据加载失败");
-      window.__PORTAL_CARBON_MAP__ = {};
     }
+  },
+  beforeDestroy() {
+    this.stopClock();
   },
 };
 </script>
@@ -156,44 +183,90 @@ html {
   font-size: 16px;
 }
 
-/* ===== 悬浮返回按钮 ===== */
-.back-btn {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  background: linear-gradient(135deg, #3a80d6ff, #4982a2ff);
-  padding: 10px 16px;
-  border-radius: 14px;
-
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: 0.2s ease;
-  z-index: 9999;
-}
-
-.back-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
-  background: linear-gradient(135deg, #3a80d6ff, #4982a2ff);
-}
-
-/* Carbon Icon 样式 */
-.back-btn .icon {
-  width: 18px;
-  height: 18px;
-}
-
-/* 墨绿色背景 */
 .carbon-map-container {
   background: #1a3a25;
+  min-height: 100vh;
+}
+
+.map {
+  position: relative;
+  height: 7.2rem;
+  z-index: 9;
+  border: 1px solid rgba(84, 196, 255, 0.12);
+  background:
+    radial-gradient(circle at 50% 46%, rgba(56, 145, 255, 0.12), transparent 42%),
+    linear-gradient(180deg, rgba(7, 31, 53, 0.58), rgba(7, 31, 53, 0.18));
+  overflow: hidden;
+}
+
+.map::before {
+  content: "";
+  position: absolute;
+  inset: 0.2rem;
+  border: 1px dashed rgba(112, 199, 255, 0.12);
+  pointer-events: none;
+}
+
+.map-toolbar {
+  position: absolute;
+  top: 0.12rem;
+  left: 0.2rem;
+  right: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 8;
+}
+
+.toolbar-title {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.17rem;
+  letter-spacing: 0.02rem;
+}
+
+.year-switch {
+  display: flex;
+  gap: 0.08rem;
+}
+
+.year-pill {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 39, 67, 0.6);
+  color: rgba(255, 255, 255, 0.72);
+  padding: 0.04rem 0.14rem;
+  border-radius: 999px;
+  font-size: 0.15rem;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.year-pill.active {
+  color: #06223f;
+  background: #7be6ff;
+  border-color: transparent;
+  box-shadow: 0 0 18px rgba(123, 230, 255, 0.3);
+}
+
+.map-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 0.18rem;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 0.06rem 0.16rem;
+  border-radius: 999px;
+  background: rgba(9, 28, 51, 0.7);
+  border: 1px solid rgba(112, 199, 255, 0.22);
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.14rem;
+  letter-spacing: 0.01rem;
+}
+
+:deep(.map4) {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  margin-top: 0;
 }
 </style>

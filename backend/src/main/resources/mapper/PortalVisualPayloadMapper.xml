@@ -10,4 +10,10 @@
     <insert id="insertPayload">
         INSERT INTO portal_visual_payload (payload_key, payload_json) VALUES (#{payloadKey}, #{payloadJson})
     </insert>
+
+    <update id="updatePayload">
+        UPDATE portal_visual_payload
+        SET payload_json = #{payloadJson}
+        WHERE payload_key = #{payloadKey}
+    </update>
 </mapper>

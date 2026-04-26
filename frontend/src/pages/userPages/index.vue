@@ -63,8 +63,8 @@
             <svg v-if="!sidebarCollapsed" class="group-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" :style="{ transform: expandedGroups.visual ? 'rotate(180deg)' : 'rotate(0deg)' }"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.5"/></svg>
           </div>
           <div class="nav-group-items" v-show="expandedGroups.visual">
-            <div class="nav-subitem" @click="navigateTo('/userhome/carbonMap')"><span class="sub-dot"></span><span>全国碳排放可视化</span></div>
-            <div class="nav-subitem" @click="navigateTo('/userhome/carbonSink')"><span class="sub-dot"></span><span>西南地区碳汇可视化</span></div>
+            <div :class="['nav-subitem', 'nav-subitem-simple', { active: isRouteActive('/userhome/carbonMap') }]" @click="navigateTo('/userhome/carbonMap')"><span class="sub-dot"></span><span>全国碳排放可视化</span></div>
+            <div :class="['nav-subitem', 'nav-subitem-simple', { active: isRouteActive('/userhome/carbonSink') }]" @click="navigateTo('/userhome/carbonSink')"><span class="sub-dot"></span><span>西南地区碳汇可视化</span></div>
           </div>
         </div>
 
@@ -75,8 +75,8 @@
             <svg v-if="!sidebarCollapsed" class="group-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" :style="{ transform: expandedGroups.compute ? 'rotate(180deg)' : 'rotate(0deg)' }"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.5"/></svg>
           </div>
           <div class="nav-group-items" v-show="expandedGroups.compute">
-            <div class="nav-subitem" @click="navigateTo('/userhome/calculate')"><span class="sub-dot"></span><span>农田碳效算子</span></div>
-            <div class="nav-subitem" @click="navigateTo('/userhome/carbonTrade')"><span class="sub-dot"></span><span>碳交易</span></div>
+            <div :class="['nav-subitem', 'nav-subitem-simple', { active: isRouteActive('/userhome/calculate') }]" @click="navigateTo('/userhome/calculate')"><span class="sub-dot"></span><span>农田碳效算子</span></div>
+            <div :class="['nav-subitem', 'nav-subitem-simple', { active: isRouteActive('/userhome/carbonTrade') }]" @click="navigateTo('/userhome/carbonTrade')"><span class="sub-dot"></span><span>碳交易</span></div>
           </div>
         </div>
 
@@ -87,10 +87,36 @@
             <svg v-if="!sidebarCollapsed" class="group-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" :style="{ transform: expandedGroups.knowledge ? 'rotate(180deg)' : 'rotate(0deg)' }"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.5"/></svg>
           </div>
           <div class="nav-group-items" v-show="expandedGroups.knowledge">
-            <div class="nav-subitem" @click="navigateTo('/userhome/knowledge/entity')"><span class="sub-dot"></span><span>实体查询</span></div>
-            <div class="nav-subitem" @click="navigateTo('/userhome/knowledge/relation')"><span class="sub-dot"></span><span>关系查询</span></div>
-            <div class="nav-subitem" @click="navigateTo('/userhome/knowledge/path')"><span class="sub-dot"></span><span>最短路径查询</span></div>
-            <div class="nav-subitem" @click="navigateTo('/userhome/carbonKnowledge')"><span class="sub-dot"></span><span>碳知百科</span></div>
+            <div class="group-section-label">图谱检索</div>
+            <div :class="['nav-subitem', { active: isRouteActive('/userhome/knowledge/entity') }]" @click="navigateTo('/userhome/knowledge/entity')">
+              <span class="sub-badge">E</span>
+              <div class="sub-copy">
+                <span>实体查询</span>
+                <small>分类、知识、碳汇</small>
+              </div>
+            </div>
+            <div :class="['nav-subitem', { active: isRouteActive('/userhome/knowledge/relation') }]" @click="navigateTo('/userhome/knowledge/relation')">
+              <span class="sub-badge">R</span>
+              <div class="sub-copy">
+                <span>关系查询</span>
+                <small>三元组检索</small>
+              </div>
+            </div>
+            <div :class="['nav-subitem', { active: isRouteActive('/userhome/knowledge/path') }]" @click="navigateTo('/userhome/knowledge/path')">
+              <span class="sub-badge">P</span>
+              <div class="sub-copy">
+                <span>最短路径查询</span>
+                <small>链路发现</small>
+              </div>
+            </div>
+            <div class="group-section-label">延展内容</div>
+            <div :class="['nav-subitem', { active: isRouteActive('/userhome/carbonKnowledge') }]" @click="navigateTo('/userhome/carbonKnowledge')">
+              <span class="sub-badge">K</span>
+              <div class="sub-copy">
+                <span>碳知百科</span>
+                <small>专题内容浏览</small>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -219,7 +245,23 @@ export default {
         };
       }
     },
-    checkActiveRoute() { const path = this.$route.path; if (path.includes('/agent')) this.activeMenu = 'agent'; else if (path.includes('/welcome')) this.activeMenu = 'welcome'; else this.activeMenu = null; },
+    checkActiveRoute() {
+      const path = this.$route.path;
+      if (path.includes('/agent')) this.activeMenu = 'agent';
+      else if (path.includes('/welcome')) this.activeMenu = 'welcome';
+      else this.activeMenu = null;
+
+      if (path.includes('/userhome/knowledge/') || path.includes('/userhome/carbonKnowledge')) {
+        this.expandedGroups.knowledge = true;
+      }
+      if (path.includes('/userhome/carbonMap') || path.includes('/userhome/carbonSink')) {
+        this.expandedGroups.visual = true;
+      }
+      if (path.includes('/userhome/calculate') || path.includes('/userhome/carbonTrade')) {
+        this.expandedGroups.compute = true;
+      }
+    },
+    isRouteActive(path) { return this.$route.path === path; },
     toggleSidebar() { this.sidebarCollapsed = !this.sidebarCollapsed; },
     toggleGroup(group) { this.expandedGroups[group] = !this.expandedGroups[group]; this.activeGroup = this.expandedGroups[group] ? group : null; },
     navigateTo(path) { this.$router.push(path); },
@@ -255,6 +297,7 @@ export default {
   z-index: 100;
   overflow-y: auto;
   box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 .sidebar.collapsed {
@@ -271,6 +314,7 @@ export default {
 
 .logo-text {
   font-size: 18px;
+  line-height: 1;
   font-weight: 600;
   color: #ffffff;
   letter-spacing: 1px;
@@ -309,6 +353,7 @@ export default {
 .user-name {
   color: #ffffff;
   font-size: 14px;
+  line-height: 1.3;
   font-weight: 600;
   margin-bottom: 4px;
 }
@@ -316,6 +361,7 @@ export default {
 .user-plan {
   color: #ffd93d;
   font-size: 11px;
+  line-height: 1.2;
   margin-bottom: 8px;
 }
 
@@ -372,6 +418,13 @@ export default {
   transition: all 0.2s;
   color: rgba(255, 255, 255, 0.85);
   margin-bottom: 4px;
+  min-height: 48px;
+}
+
+.nav-item .nav-text {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
 }
 
 .nav-item:hover {
@@ -413,6 +466,13 @@ export default {
   cursor: pointer;
   transition: all 0.2s;
   color: rgba(255, 255, 255, 0.85);
+  min-height: 48px;
+}
+
+.nav-group-header .nav-text {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
 }
 
 .nav-group-header:hover {
@@ -427,35 +487,108 @@ export default {
 }
 
 .nav-group-items {
-  padding-left: 46px;
+  padding: 8px 0 4px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-section-label {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+  padding: 4px 12px 0;
 }
 
 .nav-subitem {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 12px;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.78);
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.nav-subitem-simple {
+  gap: 8px;
+}
+
+.nav-subitem-simple span:last-child {
   font-size: 13px;
-  transition: all 0.2s;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sub-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.52);
+  flex-shrink: 0;
+}
+
+.nav-subitem.active .sub-dot {
+  background: #ffd93d;
 }
 
 .nav-subitem:hover {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
-.sub-dot {
-  width: 4px;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
+.nav-subitem.active {
+  background: linear-gradient(135deg, rgba(255, 217, 61, 0.18), rgba(255, 255, 255, 0.1));
+  border-color: rgba(255, 217, 61, 0.38);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(7, 18, 11, 0.18);
 }
 
-.nav-subitem:hover .sub-dot {
+.sub-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a3a25;
+  background: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.nav-subitem.active .sub-badge {
   background: #ffd93d;
+}
+
+.sub-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sub-copy span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sub-copy small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.56);
+  line-height: 1.25;
+}
+
+.nav-subitem.active .sub-copy small {
+  color: rgba(255, 255, 255, 0.76);
 }
 
 .footer-nav {

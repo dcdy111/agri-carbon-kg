@@ -1,804 +1,488 @@
-import echarts from "@/assets/chinaMap/js/echarts.min.js";
+import * as echarts from "echarts";
+import "@/assets/chinaMap/js/china.js";
 
-/** SPA 路由二次进入时需显式调用；模块仅加载一次，顶层 jQuery ready 不会重复执行 */
-export function initCarbonMapCharts() {
-  var P = typeof window !== "undefined" && window.__PORTAL_CARBON_MAP__ ? window.__PORTAL_CARBON_MAP__ : {};
-  var R = P.regions || ["重庆", "四川", "贵州", "云南", "西藏"];
-  var C = P.charts || {};
-  // 检查是否在碳排放地图页面，避免在其他页面执行导致错误
-  if (document.getElementById("echart1")) {
-    echarts_1();
-    echarts_2();
-    echarts_4();
-    echarts_31();
-    echarts_32();
-    echarts_33();
-    echarts_5();
-    echarts_6();
+const PROVINCE_CENTER = {
+  北京: [116.46, 39.92],
+  天津: [117.2, 39.13],
+  河北: [114.48, 38.03],
+  山西: [112.53, 37.87],
+  内蒙古: [111.65, 40.82],
+  辽宁: [123.38, 41.8],
+  吉林: [125.35, 43.88],
+  黑龙江: [126.63, 45.75],
+  上海: [121.48, 31.22],
+  江苏: [118.78, 32.04],
+  浙江: [120.19, 30.26],
+  安徽: [117.27, 31.86],
+  福建: [119.3, 26.08],
+  江西: [115.89, 28.68],
+  山东: [117.0, 36.65],
+  河南: [113.65, 34.76],
+  湖北: [114.31, 30.52],
+  湖南: [113.0, 28.21],
+  广东: [113.23, 23.16],
+  广西: [108.33, 22.84],
+  海南: [110.35, 20.02],
+  重庆: [106.54, 29.59],
+  四川: [104.06, 30.67],
+  贵州: [106.71, 26.57],
+  云南: [102.73, 25.04],
+  西藏: [91.11, 29.97],
+  陕西: [108.95, 34.27],
+  甘肃: [103.73, 36.03],
+  青海: [101.74, 36.56],
+  宁夏: [106.27, 38.47],
+  新疆: [87.68, 43.77],
+};
+
+function getPayload() {
+  if (typeof window === "undefined") return {};
+  return window.__PORTAL_CARBON_MAP__ || {};
+}
+
+function getState() {
+  return (getPayload().state || {});
+}
+
+function useChart(id) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  return echarts.getInstanceByDom(el) || echarts.init(el);
+}
+
+function bindResize(chart) {
+  if (!chart || chart.__carbonResizeBound) return;
+  const handler = () => chart.resize();
+  window.addEventListener("resize", handler);
+  chart.__carbonResizeBound = handler;
+}
+
+function tooltipPosition(point, params, dom, rect, size) {
+  const [x, y] = point;
+  const [boxWidth, boxHeight] = size.contentSize || [0, 0];
+  const [viewWidth, viewHeight] = size.viewSize || [0, 0];
+  const gap = 14;
+
+  let left = x + gap;
+  let top = y + gap;
+
+  if (left + boxWidth > viewWidth - gap) {
+    left = x - boxWidth - gap;
   }
-  
-  function echarts_1() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("echart1"));
+  if (left < gap) {
+    left = gap;
+  }
 
-    const option = {
-      //  backgroundColor: '#00265f',
-      tooltip: {
-        trigger: "axis",
-        axisPointer: {
-          type: "shadow",
+  if (top + boxHeight > viewHeight - gap) {
+    top = y - boxHeight - gap;
+  }
+  if (top < gap) {
+    top = gap;
+  }
+
+  return [left, top];
+}
+
+function shortName(name) {
+  return name
+    .replace(" (千公顷)", "")
+    .replace(" (万吨)", "")
+    .replace(" (吨)", "")
+    .replace("每万吨粮食对应", "")
+    .replace("农用", "")
+    .replace("使用量", "")
+    .replace("有效灌溉面积", "灌溉面积")
+    .replace("化肥施用折纯量", "化肥折纯")
+    .replace("塑料薄膜", "农膜");
+}
+
+function initTrendChart(payload) {
+  const chart = useChart("echart1");
+  if (!chart) return;
+  const trend = payload.charts?.nationalTrend || {};
+  chart.setOption({
+    tooltip: { trigger: "axis" },
+    legend: {
+      top: 0,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 12 },
+      data: ["碳排放总量", "同比增速"],
+    },
+    grid: { left: "6%", right: "8%", top: 42, bottom: 26, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: trend.years || [],
+      axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
+      axisLabel: { color: "rgba(255,255,255,.68)", fontSize: 11 },
+      axisTick: { show: false },
+    },
+    yAxis: [
+      {
+        type: "value",
+        name: "万吨",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: "rgba(255,255,255,.08)" } },
+        axisLabel: { color: "rgba(255,255,255,.62)" },
+      },
+      {
+        type: "value",
+        name: "%",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { color: "rgba(255,255,255,.55)" },
+      },
+    ],
+    series: [
+      {
+        name: "碳排放总量",
+        type: "bar",
+        barWidth: "50%",
+        data: trend.emissionWanTon || [],
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "#39d7ff" },
+            { offset: 1, color: "#0f7bff" },
+          ]),
         },
       },
-      grid: {
-        left: "0%",
-        top: "10px",
-        right: "0%",
-        bottom: "4%",
-        containLabel: true,
+      {
+        name: "同比增速",
+        type: "line",
+        yAxisIndex: 1,
+        smooth: true,
+        showSymbol: false,
+        data: trend.growthPct || [],
+        lineStyle: { color: "#ffde72", width: 2 },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "rgba(255,222,114,.25)" },
+            { offset: 1, color: "rgba(255,222,114,0)" },
+          ]),
+        },
       },
-      xAxis: [
-        {
-          type: "category",
-          data: R,
-          axisLine: {
-            show: true,
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-              width: 1,
-              type: "solid",
-            },
-          },
+    ],
+  });
+  bindResize(chart);
+}
 
-          axisTick: {
-            show: false,
-          },
-          axisLabel: {
-            interval: 0,
-            // rotate:50,
-            show: true,
-            splitNumber: 15,
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: "12",
-            },
-          },
-        },
-      ],
-      yAxis: [
-        {
-          type: "value",
-          axisLabel: {
-            //formatter: '{value} %'
-            show: true,
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: "12",
-            },
-          },
-          axisTick: {
-            show: false,
-          },
-          axisLine: {
-            show: true,
-            lineStyle: {
-              color: "rgba(255,255,255,.1	)",
-              width: 1,
-              type: "solid",
-            },
-          },
-          splitLine: {
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-            },
-          },
-        },
-      ],
+function initInputOutputChart(payload) {
+  const chart = useChart("echart2");
+  if (!chart) return;
+  const io = payload.charts?.inputOutputIndex || {};
+  const colors = ["#2fd3c4", "#58b3ff", "#ffb347", "#9b7dff"];
+  const legendData = (io.series || []).map((item) => item.shortName || shortName(item.name));
+  chart.setOption({
+    tooltip: { trigger: "axis" },
+    legend: {
+      top: 2,
+      left: "center",
+      icon: "roundRect",
+      itemWidth: 16,
+      itemHeight: 10,
+      itemGap: 12,
+      width: "88%",
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
+      data: legendData,
+    },
+    grid: { left: "8%", right: "5%", top: 62, bottom: 20, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: io.years || [],
+      axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
+      axisLabel: { color: "rgba(255,255,255,.68)" },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: "value",
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: "rgba(255,255,255,.08)" } },
+      axisLabel: { color: "rgba(255,255,255,.62)" },
+    },
+    series: (io.series || []).map((item, index) => ({
+      name: legendData[index],
+      type: "line",
+      smooth: true,
+      showSymbol: false,
+      data: item.indexValues || [],
+      lineStyle: { width: 2, color: colors[index % colors.length] },
+      itemStyle: { color: colors[index % colors.length] },
+    })),
+  });
+  bindResize(chart);
+}
+
+function initFarmGateDonuts(payload) {
+  const farmGate = payload.charts?.farmGateShares || {};
+  const latest = farmGate.latestShares || [];
+  const colorMap = {
+    CO2: "#41d0ff",
+    CH4: "#6dff9b",
+    N2O: "#ffcc66",
+  };
+  ["fb1", "fb2", "fb3"].forEach((id, idx) => {
+    const chart = useChart(id);
+    if (!chart) return;
+    const item = latest[idx] || { name: "—", value: 0 };
+    chart.setOption({
+      title: {
+        text: `${item.value || 0}%`,
+        subtext: `${item.name} 占比`,
+        left: "center",
+        top: "34%",
+        textStyle: { color: "#fff", fontSize: 18, fontWeight: 600 },
+        subtextStyle: { color: "rgba(255,255,255,.62)", fontSize: 12 },
+      },
+      tooltip: { trigger: "item", formatter: "{b}: {c}%" },
       series: [
         {
-          type: "bar",
-          data: C.ecosystemEmission || [148.69, 409.5, 148.81, 348.06, 15.33],
-          barWidth: "35%", //柱子宽度
-          // barGap: 1, //柱子之间间距
-          itemStyle: {
-            normal: {
-              color: "#2f89cf",
-              opacity: 1,
-              barBorderRadius: 5,
+          type: "pie",
+          radius: ["55%", "72%"],
+          center: ["50%", "46%"],
+          silent: true,
+          label: { show: false },
+          data: [
+            {
+              value: item.value || 0,
+              name: item.name,
+              itemStyle: { color: colorMap[item.name] || "#41d0ff" },
             },
-          },
+            {
+              value: Math.max(0, 100 - (item.value || 0)),
+              name: "其他",
+              itemStyle: { color: "rgba(255,255,255,.08)" },
+            },
+          ],
         },
       ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
     });
-  }
-  function echarts_2() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("echart2"));
+    bindResize(chart);
+  });
+}
 
-    const option = {
-      //  backgroundColor: '#00265f',
-      tooltip: {
-        trigger: "axis",
-        axisPointer: { type: "shadow" },
-      },
-      grid: {
-        left: "0%",
-        top: "10px",
-        right: "0%",
-        bottom: "4%",
-        containLabel: true,
-      },
-      xAxis: [
-        {
-          type: "category",
-          data: R,
-          axisLine: {
-            show: true,
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-              width: 1,
-              type: "solid",
-            },
-          },
+function initEfficiencyChart(payload) {
+  const chart = useChart("echart4");
+  if (!chart) return;
+  const efficiency = payload.charts?.efficiencyProxy || {};
+  const colors = ["#3ed1ff", "#7bffb2", "#ffd56a"];
+  const aliasMap = {
+    "每万吨粮食对应化肥投入": "化肥投入强度",
+    "每万吨粮食对应有效灌溉面积": "灌溉面积强度",
+    "每万吨粮食对应农膜使用量": "农膜使用强度",
+  };
+  const legendData = (efficiency.series || []).map((item) => aliasMap[item.name] || item.name);
+  chart.setOption({
+    tooltip: { trigger: "axis" },
+    legend: {
+      top: 2,
+      left: "center",
+      icon: "circle",
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 12,
+      width: "92%",
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
+      data: legendData,
+    },
+    grid: { left: "8%", right: "5%", top: 62, bottom: 20, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: efficiency.years || [],
+      axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
+      axisTick: { show: false },
+      axisLabel: { color: "rgba(255,255,255,.68)" },
+    },
+    yAxis: {
+      type: "value",
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: "rgba(255,255,255,.08)" } },
+      axisLabel: { color: "rgba(255,255,255,.62)" },
+    },
+    series: (efficiency.series || []).map((item, index) => ({
+      name: legendData[index],
+      type: "line",
+      smooth: true,
+      showSymbol: false,
+      data: item.values || [],
+      lineStyle: { color: colors[index % colors.length], width: 2 },
+      itemStyle: { color: colors[index % colors.length] },
+    })),
+  });
+  bindResize(chart);
+}
 
-          axisTick: {
-            show: false,
-          },
-          axisLabel: {
-            interval: 0,
-            // rotate:50,
-            show: true,
-            splitNumber: 15,
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: "12",
-            },
-          },
+function initSourceChart(payload) {
+  const chart = useChart("echart5");
+  if (!chart) return;
+  const source = payload.charts?.topSource2020 || {};
+  const colors = ["#36c7ff", "#59e0a6", "#ffc96b", "#9e85ff"];
+  chart.setOption({
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    legend: {
+      top: 0,
+      icon: "roundRect",
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      data: (source.series || []).map((item) => item.name),
+    },
+    grid: { left: "20%", right: "4%", top: 42, bottom: 16, containLabel: true },
+    xAxis: {
+      type: "value",
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: "rgba(255,255,255,.08)" } },
+      axisLabel: { color: "rgba(255,255,255,.62)" },
+    },
+    yAxis: {
+      type: "category",
+      data: source.provinces || [],
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+    },
+    series: (source.series || []).map((item, index) => ({
+      name: item.name,
+      type: "bar",
+      stack: "total",
+      barMaxWidth: 14,
+      itemStyle: { color: colors[index % colors.length] },
+      data: item.values || [],
+    })),
+  });
+  bindResize(chart);
+}
+
+function initRankingChart(payload) {
+  const chart = useChart("echart6");
+  if (!chart) return;
+  const ranking = payload.charts?.provinceRanking2020 || [];
+  const sorted = [...ranking].sort((a, b) => a.value - b.value);
+  chart.setOption({
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    grid: { left: "18%", right: "10%", top: 20, bottom: 14, containLabel: true },
+    xAxis: {
+      type: "value",
+      axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: "rgba(255,255,255,.08)" } },
+      axisLabel: { color: "rgba(255,255,255,.62)", fontSize: 11 },
+    },
+    yAxis: {
+      type: "category",
+      data: sorted.map((item) => item.name),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+    },
+    series: [
+      {
+        type: "bar",
+        data: sorted.map((item) => item.value),
+        barMaxWidth: 14,
+        itemStyle: {
+          borderRadius: [0, 6, 6, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+            { offset: 0, color: "#7dffb6" },
+            { offset: 1, color: "#0ac29a" },
+          ]),
         },
-      ],
-      yAxis: [
-        {
-          type: "value",
-          axisLabel: {
-            //formatter: '{value} %'
-            show: true,
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: "12",
-            },
-          },
-          axisTick: {
-            show: false,
-          },
-          axisLine: {
-            show: true,
-            lineStyle: {
-              color: "rgba(255,255,255,.1	)",
-              width: 1,
-              type: "solid",
-            },
-          },
-          splitLine: {
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-            },
-          },
-        },
-      ],
-      series: [
-        {
-          type: "bar",
-          data: C.fertilizerEmission || [81.57, 199.51, 74.6, 182.73, 4.32],
-          barWidth: "35%", //柱子宽度
-          // barGap: 1, //柱子之间间距
-          itemStyle: {
-            normal: {
-              color: "#27d08a",
-              opacity: 1,
-              barBorderRadius: 5,
-            },
-          },
-        },
-      ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
-  function echarts_5() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("echart5"));
-
-    const option = {
-      //  backgroundColor: '#00265f',
-      tooltip: {
-        trigger: "axis",
-        axisPointer: {
-          type: "shadow",
-        },
-      },
-
-      grid: {
-        left: "0%",
-        top: "10px",
-        right: "0%",
-        bottom: "2%",
-        containLabel: true,
-      },
-      xAxis: [
-        {
-          type: "category",
-          data: R,
-          axisLine: {
-            show: true,
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-              width: 1,
-              type: "solid",
-            },
-          },
-
-          axisTick: {
-            show: false,
-          },
-          axisLabel: {
-            interval: 0,
-            // rotate:50,
-            show: true,
-            splitNumber: 15,
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: "12",
-            },
-          },
-        },
-      ],
-      yAxis: [
-        {
-          type: "value",
-          axisLabel: {
-            //formatter: '{value} %'
-            show: true,
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: "12",
-            },
-          },
-          axisTick: {
-            show: false,
-          },
-          axisLine: {
-            show: true,
-            lineStyle: {
-              color: "rgba(255,255,255,.1	)",
-              width: 1,
-              type: "solid",
-            },
-          },
-          splitLine: {
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-            },
-          },
-        },
-      ],
-      series: [
-        {
-          type: "bar",
-          data: C.pesticideEmission || [8.14, 22.84, 4.54, 23.39, 0.39],
-          barWidth: "35%", //柱子宽度
-          // barGap: 1, //柱子之间间距
-          itemStyle: {
-            normal: {
-              color: "#2f89cf",
-              opacity: 1,
-              barBorderRadius: 5,
-            },
-          },
-        },
-      ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
-
-  function echarts_4() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("echart4"));
-
-    const option = {
-      tooltip: {
-        trigger: "axis",
-        axisPointer: {
-          lineStyle: {
-            color: "#dddc6b",
-          },
-        },
-      },
-      legend: {
-        top: "0%",
-        // data: ['碳排放强度', '耕地面积'],
-        data: ["碳排放强度"],
-        textStyle: {
-          color: "rgba(255,255,255,.5)",
-          fontSize: "12",
-        },
-      },
-      grid: {
-        left: "10",
-        top: "30",
-        right: "10",
-        bottom: "10",
-        containLabel: true,
-      },
-
-      xAxis: [
-        {
-          type: "category",
-          boundaryGap: false,
-          axisLabel: {
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: 12,
-            },
-          },
-          axisLine: {
-            lineStyle: {
-              color: "rgba(255,255,255,.2)",
-            },
-          },
-
-          data: R,
-        },
-        {
-          axisPointer: { show: false },
-          axisLine: { show: false },
-          position: "bottom",
-          offset: 20,
-        },
-      ],
-
-      yAxis: [
-        {
-          type: "value",
-          axisTick: { show: false },
-          axisLine: {
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-            },
-          },
-          axisLabel: {
-            textStyle: {
-              color: "rgba(255,255,255,.6)",
-              fontSize: 12,
-            },
-          },
-
-          splitLine: {
-            lineStyle: {
-              color: "rgba(255,255,255,.1)",
-            },
-          },
-        },
-      ],
-      series: [
-        {
-          name: "碳排放强度",
-          type: "line",
-          smooth: true,
-          symbol: "circle",
-          symbolSize: 5,
-          showSymbol: false,
-          lineStyle: {
-            normal: {
-              color: "#0184d5",
-              width: 2,
-            },
-          },
-          areaStyle: {
-            normal: {
-              color: new echarts.graphic.LinearGradient(
-                0,
-                0,
-                0,
-                1,
-                [
-                  {
-                    offset: 0,
-                    color: "rgba(1, 132, 213, 0.4)",
-                  },
-                  {
-                    offset: 0.8,
-                    color: "rgba(1, 132, 213, 0.1)",
-                  },
-                ],
-                false
-              ),
-              shadowColor: "rgba(0, 0, 0, 0.1)",
-            },
-          },
-          itemStyle: {
-            normal: {
-              color: "#0184d5",
-              borderColor: "rgba(221, 220, 107, .1)",
-              borderWidth: 12,
-            },
-          },
-          data: C.emissionIntensityLine || [444.41, 422.47, 271.48, 501.61, 564.62],
-        },
-        // {
-        //         name: '耕地面积',
-        //         type: 'line',
-        //         smooth: true,
-        //         symbol: 'circle',
-        //         symbolSize: 5,
-        //         showSymbol: false,
-        //         lineStyle: {
-        //
-        //             normal: {
-        // 				color: '#00d887',
-        //                 width: 2
-        //             }
-        //         },
-        //         areaStyle: {
-        //             normal: {
-        //                 color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-        //                     offset: 0,
-        //                     color: 'rgba(0, 216, 135, 0.4)'
-        //                 }, {
-        //                     offset: 0.8,
-        //                     color: 'rgba(0, 216, 135, 0.1)'
-        //                 }], false),
-        //                 shadowColor: 'rgba(0, 0, 0, 0.1)',
-        //             }
-        //         },
-        // 			itemStyle: {
-        // 			normal: {
-        // 				color: '#00d887',
-        // 				borderColor: 'rgba(221, 220, 107, .1)',
-        // 				borderWidth: 12
-        // 			}
-        // 		},
-        //         data: [5, 3, 5, 6, 1, 5, 3, 5, 6, 4, 6, 4, 8, 3, 5, 6, 1, 5, 3, 7, 2, 5, 1, 4]
-        //
-        //       }
-      ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
-  /** 农业灌溉碳排放多层环图：数据来自 portal/carbon-map charts.nestedPieProvincialShare */
-  function buildIrrigationNestedPieSeries(placeHolderStyle, dataStyle) {
-    var radii = [
-      ["59%", "70%"],
-      ["49%", "60%"],
-      ["39%", "50%"],
-      ["29%", "40%"],
-      ["20%", "30%"],
-    ];
-    var defaults = [
-      { value: 18.59, placeholder: 20 },
-      { value: 78.72, placeholder: 30 },
-      { value: 30.75, placeholder: 35 },
-      { value: 51.23, placeholder: 40 },
-      { value: 7.35, placeholder: 50 },
-    ];
-    var regions = R && R.length === 5 ? R : ["重庆", "四川", "贵州", "云南", "西藏"];
-    var src = C.nestedPieProvincialShare;
-    var rows;
-    if (src && src.length === 5) {
-      var byName = {};
-      for (var k = 0; k < src.length; k++) {
-        var it = src[k];
-        if (it && it.name) byName[it.name] = it;
-      }
-      rows = [];
-      for (var r = 0; r < 5; r++) {
-        var row = byName[regions[r]] || src[r];
-        rows.push({
-          value: Number(row.value),
-          placeholder: Number(row.placeholder != null ? row.placeholder : defaults[r].placeholder),
-        });
-      }
-    } else {
-      rows = defaults;
-    }
-    var series = [];
-    for (var j = 0; j < 5; j++) {
-      var row = rows[j];
-      var labelName = j + 1 < 10 ? "0" + (j + 1) : String(j + 1);
-      series.push({
-        name: regions[j],
-        type: "pie",
-        clockWise: false,
-        center: ["50%", "42%"],
-        radius: radii[j],
-        itemStyle: dataStyle,
-        hoverAnimation: false,
-        data: [
-          { value: row.value, name: labelName },
-          {
-            value: row.placeholder,
-            name: "invisible",
-            tooltip: { show: false },
-            itemStyle: placeHolderStyle,
-          },
-        ],
-      });
-    }
-    return series;
-  }
-
-  function echarts_6() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("echart6"));
-
-    var dataStyle = {
-      normal: {
         label: {
-          show: false,
+          show: true,
+          position: "right",
+          color: "rgba(255,255,255,.8)",
+          fontSize: 10,
         },
-        labelLine: {
-          show: false,
-        },
-        //shadowBlur: 40,
-        //shadowColor: 'rgba(40, 40, 40, 1)',
       },
-    };
-    var placeHolderStyle = {
-      normal: {
-        color: "rgba(255,255,255,.05)",
-        label: { show: false },
-        labelLine: { show: false },
+    ],
+  });
+  bindResize(chart);
+}
+
+function initMapChart(payload) {
+  const chart = useChart("map_1");
+  if (!chart) return;
+  const selectedYear = String(getState().selectedMapYear || payload.mapYears?.[payload.mapYears.length - 1] || 2020);
+  const mapInfo = payload.charts?.provinceMap || {};
+  const mapData = mapInfo.valuesByYear?.[selectedYear] || [];
+  const topSpots = mapData.slice(0, 6).map((item) => ({
+    name: item.name,
+    value: (PROVINCE_CENTER[item.name] || []).concat(item.value),
+  })).filter((item) => item.value.length === 3);
+  chart.setOption({
+    tooltip: {
+      trigger: "item",
+      confine: true,
+      position: tooltipPosition,
+      extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
+      formatter(params) {
+        const value = Array.isArray(params.value) ? params.value[2] : params.value;
+        return `${params.name}<br/>${selectedYear}：${value || 0} 万吨`;
+      },
+    },
+    visualMap: {
+      min: 0,
+      max: Math.max(...mapData.map((item) => item.value), 1),
+      calculable: false,
+      show: false,
+      inRange: { color: ["#123f7a", "#1da2ff", "#9ce5ff"] },
+    },
+    geo: {
+      map: "china",
+      roam: false,
+      zoom: 1.12,
+      label: { show: false },
+      itemStyle: {
+        areaColor: "#173866",
+        borderColor: "#6ad8ff",
+        borderWidth: 1,
+        shadowColor: "rgba(36,126,255,.18)",
+        shadowBlur: 8,
       },
       emphasis: {
-        color: "rgba(0,0,0,0)",
+        label: { show: false },
+        itemStyle: { areaColor: "#38a9ff" },
       },
-    };
-    const option = {
-      color: ["#0f63d6", "#0f78d6", "#0f8cd6", "#0fa0d6", "#0fb4d6"],
-      tooltip: {
-        show: true,
-        formatter: "{a} : {c} ",
+    },
+    series: [
+      {
+        name: "全国粮食生产碳排放",
+        type: "map",
+        geoIndex: 0,
+        data: mapData,
       },
-      legend: {
-        itemWidth: 10,
-        itemHeight: 10,
-        itemGap: 12,
-        bottom: "3%",
-        data: R,
-        textStyle: {
-          color: "rgba(255,255,255,.6)",
+      {
+        name: "高排放省份",
+        type: "effectScatter",
+        coordinateSystem: "geo",
+        data: topSpots,
+        symbolSize(val) {
+          return Math.max(8, Math.min(18, val[2] / 320));
+        },
+        rippleEffect: { scale: 4, brushType: "stroke" },
+        itemStyle: { color: "#ffe36c", shadowBlur: 12, shadowColor: "rgba(255,227,108,.5)" },
+        label: {
+          show: false,
+          position: "right",
+          formatter: "{b}",
+          color: "#fff",
+          fontSize: 11,
         },
       },
+    ],
+  });
+  bindResize(chart);
+}
 
-      series: buildIrrigationNestedPieSeries(placeHolderStyle, dataStyle),
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
-  function echarts_31() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("fb1"));
-    const option = {
-      title: [
-        {
-          text: "柴油的碳排放(万吨)",
-          left: "center",
-          textStyle: {
-            color: "#fff",
-            fontSize: "14",
-          },
-        },
-      ],
-      tooltip: {
-        trigger: "item",
-        formatter: "{a} <br/>{b}: {c} ({d}%)",
-        position: function (p) {
-          //其中p为当前鼠标的位置
-          return [p[0] + 10, p[1] - 10];
-        },
-      },
-      legend: {
-        top: "70%",
-        itemWidth: 10,
-        itemHeight: 10,
-        data: R,
-        textStyle: {
-          color: "rgba(255,255,255,.5)",
-          fontSize: "12",
-        },
-      },
-      series: [
-        {
-          name: "柴油的碳排放",
-          type: "pie",
-          center: ["50%", "42%"],
-          radius: ["40%", "60%"],
-          color: [
-            "#065aab",
-            "#066eab",
-            "#0682ab",
-            "#0696ab",
-            "#06a0ab",
-            "#06b4ab",
-            "#06c8ab",
-            "#06dcab",
-            "#06f0ab",
-          ],
-          label: { show: false },
-          labelLine: { show: false },
-          data: C.dieselPie || [
-            { value: 12.57, name: "重庆" },
-            { value: 27.86, name: "四川" },
-            { value: 6.7, name: "贵州" },
-            { value: 15.53, name: "云南" },
-            { value: 1.96, name: "西藏" },
-          ],
-        },
-      ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
-  function echarts_32() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("fb2"));
-    const option = {
-      title: [
-        {
-          text: "农膜的碳排放(万吨)",
-          left: "center",
-          textStyle: {
-            color: "#fff",
-            fontSize: "14",
-          },
-        },
-      ],
-      tooltip: {
-        trigger: "item",
-        formatter: "{a} <br/>{b}: {c} ({d}%)",
-        position: function (p) {
-          //其中p为当前鼠标的位置
-          return [p[0] + 10, p[1] - 10];
-        },
-      },
-      legend: {
-        top: "70%",
-        itemWidth: 10,
-        itemHeight: 10,
-        data: R,
-        textStyle: {
-          color: "rgba(255,255,255,.5)",
-          fontSize: "12",
-        },
-      },
-      series: [
-        {
-          name: "农膜的碳排放",
-          type: "pie",
-          center: ["50%", "42%"],
-          radius: ["40%", "60%"],
-          color: [
-            "#065aab",
-            "#066eab",
-            "#0682ab",
-            "#0696ab",
-            "#06a0ab",
-            "#06b4ab",
-            "#06c8ab",
-            "#06dcab",
-            "#06f0ab",
-          ],
-          label: { show: false },
-          labelLine: { show: false },
-          data: C.filmPie || [
-            { value: 22.05, name: "重庆" },
-            { value: 63.84, name: "四川" },
-            { value: 22.85, name: "贵州" },
-            { value: 63.27, name: "云南" },
-            { value: 0.76, name: "西藏" },
-          ],
-        },
-      ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
-  function echarts_33() {
-    // 基于准备好的dom，初始化echarts实例
-    var myChart = echarts.init(document.getElementById("fb3"));
-    const option = {
-      title: [
-        {
-          text: "机械的碳排放(万吨)",
-          left: "center",
-          textStyle: {
-            color: "#fff",
-            fontSize: "14",
-          },
-        },
-      ],
-      tooltip: {
-        trigger: "item",
-        formatter: "{a} <br/>{b}: {c} ({d}%)",
-        position: function (p) {
-          //其中p为当前鼠标的位置
-          return [p[0] + 10, p[1] - 10];
-        },
-      },
-      legend: {
-        top: "70%",
-        itemWidth: 10,
-        itemHeight: 10,
-        data: R,
-        textStyle: {
-          color: "rgba(255,255,255,.5)",
-          fontSize: "12",
-        },
-      },
-      series: [
-        {
-          name: "机械用电的碳排放",
-          type: "pie",
-          center: ["50%", "42%"],
-          radius: ["40%", "60%"],
-          color: [
-            "#065aab",
-            "#066eab",
-            "#0682ab",
-            "#0696ab",
-            "#06a0ab",
-            "#06b4ab",
-            "#06c8ab",
-            "#06dcab",
-            "#06f0ab",
-          ],
-          label: { show: false },
-          labelLine: { show: false },
-          data: C.machinePie || [
-            { value: 5.77, name: "重庆" },
-            { value: 16.73, name: "四川" },
-            { value: 9.48, name: "贵州" },
-            { value: 11.92, name: "云南" },
-            { value: 0.55, name: "西藏" },
-          ],
-        },
-      ],
-    };
-
-    // 使用刚指定的配置项和数据显示图表。
-    myChart.setOption(option);
-    window.addEventListener("resize", function () {
-      myChart.resize();
-    });
-  }
+export function initCarbonMapCharts() {
+  const payload = getPayload();
+  if (!document.getElementById("echart1")) return;
+  initTrendChart(payload);
+  initInputOutputChart(payload);
+  initFarmGateDonuts(payload);
+  initEfficiencyChart(payload);
+  initSourceChart(payload);
+  initRankingChart(payload);
+  initMapChart(payload);
 }
