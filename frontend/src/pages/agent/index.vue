@@ -122,14 +122,16 @@
       </div>
 
       <div class="chat-input-area">
-        <div class="quick-questions" v-if="quickQuestions.length">
+        <div class="quick-questions" v-if="displayQuickQuestions.length">
+          <div class="quick-questions-label">推荐提问</div>
           <button 
-            v-for="q in quickQuestions" 
-            :key="q"
+            v-for="q in displayQuickQuestions" 
+            :key="q.text"
             class="quick-btn"
-            @click="sendQuickQuestion(q)"
+            @click="sendQuickQuestion(q.text)"
           >
-            {{ q }}
+            <span class="quick-btn-tag">{{ q.tag }}</span>
+            <span class="quick-btn-text">{{ q.text }}</span>
           </button>
         </div>
 
@@ -371,11 +373,32 @@ export default {
       graphPreviewChart: null,
       graphPreviewVisible: false,
       streamTimer: null,
-      quickQuestions: [
-        '西南地区单季稻甲烷排放因子是多少？',
-        '重庆100亩水稻产量5000kg的碳汇量是多少？',
-        '秸秆还田为什么能提升农业碳汇？'
-      ],
+      quickQuestions: {
+        initial: [
+          { tag: '计算', text: '重庆 100 亩水稻产量 5000kg，碳汇量是多少？' },
+          { tag: '因子', text: '西南地区单季稻甲烷排放因子是多少？' },
+          { tag: '措施', text: '秸秆还田为什么能提升农业碳汇？' },
+          { tag: '解释', text: '氮肥施用为什么会带来 N2O 排放？' },
+          { tag: '对比', text: '水稻和玉米的碳汇能力有什么差异？' },
+          { tag: '应用', text: '做农田碳汇核算时至少需要哪些基础参数？' }
+        ],
+        calculation: [
+          { tag: '追问', text: '把计算过程一步一步展开给我看' },
+          { tag: '参数', text: '如果产量变成 6500kg，结果会变成多少？' },
+          { tag: '地区', text: '同样条件下，换成四川地区结果会有差异吗？' },
+          { tag: '依据', text: '这次计算使用的是哪一个因子和公式？' },
+          { tag: '扩展', text: '如果再考虑氮肥施用带来的排放，净碳效应怎么分析？' },
+          { tag: '对比', text: '同面积下，水稻和小麦的碳汇量哪个更高？' }
+        ],
+        knowledge: [
+          { tag: '因子', text: '这个结论对应的因子数值和单位分别是什么？' },
+          { tag: '证据', text: '这个说法的来源依据是什么？' },
+          { tag: '条件', text: '这个因子适用于哪些地区或种植条件？' },
+          { tag: '对比', text: '不同作物在碳汇或排放上有什么关键差异？' },
+          { tag: '图谱', text: '围绕这个实体再展示一层相关关系给我看' },
+          { tag: '应用', text: '如果把这个知识用于实际核算，需要补哪些参数？' }
+        ]
+      },
       meUserKey: '',
       meName: '',
       meTier: '',
@@ -386,6 +409,15 @@ export default {
     currentMessages() {
       const chat = this.conversations.find(c => c.id === this.currentChatId)
       return chat ? chat.messages : []
+    },
+    displayQuickQuestions() {
+      if (this.currentCalculation && (this.currentCalculation.result || this.currentCalculation.error)) {
+        return this.quickQuestions.calculation
+      }
+      if (this.currentEvidence.length || this.currentGraphData || (this.currentReasoningChain && this.currentReasoningChain.length)) {
+        return this.quickQuestions.knowledge
+      }
+      return this.quickQuestions.initial
     }
   },
   async mounted() {
@@ -1527,23 +1559,61 @@ export default {
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 16px;
+  align-items: center;
+}
+
+.quick-questions-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7f70;
+  margin-right: 2px;
 }
 
 .quick-btn {
-  padding: 6px 14px;
-  background: #e8f0e8;
-  border: 1px solid #c8dcc8;
-  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f3f8f3;
+  border: 1px solid #d5e6d5;
+  border-radius: 999px;
   font-size: 12px;
   color: #2d5a3b;
   cursor: pointer;
   transition: all 0.2s;
+  max-width: min(100%, 320px);
+  text-align: left;
 }
 
 .quick-btn:hover {
   background: #2d5a3b;
   color: white;
   border-color: #2d5a3b;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(45, 90, 59, 0.12);
+}
+
+.quick-btn-tag {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(45, 90, 59, 0.08);
+  color: #2d5a3b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.quick-btn:hover .quick-btn-tag {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.quick-btn-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.45;
 }
 
 .input-wrapper {
