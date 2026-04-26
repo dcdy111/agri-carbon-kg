@@ -29,6 +29,9 @@ function bindResize(chart) {
   const handler = () => chart.resize();
   window.addEventListener("resize", handler);
   chart.__sinkResizeBound = handler;
+  chart.resize();
+  setTimeout(() => chart.resize(), 120);
+  setTimeout(() => chart.resize(), 420);
 }
 
 function tooltipPosition(point, params, dom, rect, size) {
@@ -113,12 +116,12 @@ function initEmissionChart(payload) {
       },
     },
     legend: {
-      top: 0,
+      top: 8,
       right: 0,
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
       data: [baseYear, latestYear],
     },
-    grid: { left: "8%", right: "6%", top: 44, bottom: 18, containLabel: true },
+    grid: { left: "9%", right: "8%", top: 54, bottom: 18, containLabel: true },
     xAxis: {
       type: "category",
       data: regions,
@@ -194,11 +197,11 @@ function initCropYieldChart(payload) {
       },
     },
     legend: {
-      top: 0,
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      top: 8,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
       data: regions,
     },
-    grid: { left: "18%", right: "4%", top: 40, bottom: 18, containLabel: true },
+    grid: { left: "20%", right: "6%", top: 52, bottom: 18, containLabel: true },
     xAxis: {
       type: "value",
       axisLine: { show: false },
@@ -246,17 +249,17 @@ function initAreaChart(payload) {
       },
     },
     legend: {
-      top: 0,
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      top: 8,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
       data: regions,
     },
-    grid: { left: "7%", right: "5%", top: 42, bottom: 30, containLabel: true },
+    grid: { left: "8%", right: "7%", top: 54, bottom: 32, containLabel: true },
     xAxis: {
       type: "category",
       data: indicators.map(cropShort),
       axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
       axisTick: { show: false },
-      axisLabel: { color: "rgba(255,255,255,.68)", interval: 0, rotate: 24, fontSize: 11 },
+      axisLabel: { color: "rgba(255,255,255,.68)", interval: 0, rotate: 20, fontSize: 10 },
     },
     yAxis: {
       type: "value",
@@ -299,11 +302,11 @@ function initStructureChart(payload) {
       },
     },
     legend: {
-      top: 0,
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      top: 8,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
       data: sources,
     },
-    grid: { left: "12%", right: "5%", top: 42, bottom: 18, containLabel: true },
+    grid: { left: "14%", right: "7%", top: 54, bottom: 18, containLabel: true },
     xAxis: {
       type: "category",
       data: categories,
@@ -430,17 +433,17 @@ function initLivestockChart(payload) {
       },
     },
     legend: {
-      top: 0,
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      top: 8,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
       data: regions,
     },
-    grid: { left: "7%", right: "5%", top: 42, bottom: 24, containLabel: true },
+    grid: { left: "8%", right: "7%", top: 54, bottom: 24, containLabel: true },
     xAxis: {
       type: "category",
       data: indicators.map(cropShort),
       axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
       axisTick: { show: false },
-      axisLabel: { color: "rgba(255,255,255,.68)", interval: 0, fontSize: 11 },
+      axisLabel: { color: "rgba(255,255,255,.68)", interval: 0, fontSize: 10 },
     },
     yAxis: {
       type: "value",

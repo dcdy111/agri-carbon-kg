@@ -2,7 +2,7 @@
   "meta": {
     "name": "portal_entity_dataset",
     "version": "1.0.0",
-    "generated_at": "2026-04-26T14:20:09",
+    "generated_at": "2026-04-26T17:02:02",
     "description": "前端实体查询专用数据集，按 crops / knowledge / carbon 三域输出。"
   },
   "entities": [
@@ -24,11 +24,18 @@
         "carbon",
         "knowledge"
       ],
-      "summary": "IPCC 水稻种植场景的核心温室气体为甲烷。；METHANE；Representative Methane Emissions from Rice Paddy Fields in Various Locations of the World；典型数值 10 g/m2；适用条件 Country: Australia (Griffith)；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "summary": "农业碳源基础组成中包括甲烷，尤其体现在水稻种植和畜禽养殖等场景；该关系与 IPCC/农业农村部减排场景一致；来源：IPCC https://www.ipcc-nggip.iges.or.jp/efdb/find_ef.php?ipcc_code=3.C.7&ipcc_level=2；农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
       "sources": [
+        "FAO Alternate Wetting and Drying",
+        "FAO Climate-Smart Agriculture Sourcebook",
+        "FAO Livestock and Enteric Methane",
+        "IPCC 2019 Refinement",
+        "IPCC EFDB",
         "IPCC_EFDB农业农田碳源碳汇数据.json",
         "carbon-knowledge-base-v2.json",
-        "fusion-curated"
+        "fusion-curated",
+        "农业农村减排固碳实施方案（农业农村部）",
+        "国家温室气体排放因子数据库"
       ]
     },
     {
@@ -38,8 +45,9 @@
         "carbon",
         "knowledge"
       ],
-      "summary": "秸秆露天焚烧是农田碳排放的重要来源。；CARBON DIOXIDE；Emission factor for various types of burning；典型数值 1515 +/- 177 g/kg dry matter combusted；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "summary": "FAO《土壤与碳循环》指出，植物利用大气中的二氧化碳、水和阳光进行光合作用，吸收的碳成为植物体的一部分；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
       "sources": [
+        "FAO Soils and the Carbon Cycle",
         "IPCC_EFDB农业农田碳源碳汇数据.json",
         "fusion-curated"
       ]
@@ -73,10 +81,25 @@
         "carbon",
         "knowledge"
       ],
-      "summary": "管理土壤直接排放是农业氧化亚氮排放核心来源。；NITROUS OXIDE；Default Emission Factor for Direct Emissions from N inputs (EF1)；典型数值 0.0125 (0.0025 - 0.0225) kg N2O-N/kg N input；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "summary": "农业碳源基础组成中包括氧化亚氮，尤其体现在土壤养分管理场景；该关系与 IPCC 管理土壤排放场景一致；来源：IPCC https://www.ipcc-nggip.iges.or.jp/efdb/find_ef.php?ipcc_code=3.C.4&ipcc_level=2",
       "sources": [
+        "FAO Nitrous Oxide Report",
+        "IPCC 2019 Refinement",
+        "IPCC EFDB",
         "IPCC_EFDB农业农田碳源碳汇数据.json",
-        "fusion-curated"
+        "fusion-curated",
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "N2O排放水平",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 2025 年可持续氮管理报告指出，提高氮肥利用效率、减少氮损失，是降低农业食物系统氧化亚氮排放的重要方向；来源：FAO https://www.fao.org/newsroom/detail/FAO-nitrogen-use-efficiency-report/",
+      "sources": [
+        "FAO Sustainable Nitrogen Management"
       ]
     },
     {
@@ -124,6 +147,17 @@
       ]
     },
     {
+      "name": "中期排水",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 气候智慧农业资料将 mid-season drainage 列为减少稻田甲烷排放的典型水分管理措施之一；来源：FAO https://www.fao.org/climate-smart-agriculture-sourcebook/production-resources/module-b1-crops/chapter-b1-3/en/",
+      "sources": [
+        "FAO Climate-Smart Agriculture Sourcebook"
+      ]
+    },
+    {
       "name": "二氧化碳",
       "type": "概念",
       "domains": [
@@ -133,6 +167,39 @@
       "sources": [
         "fusion-curated",
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "优化施氮",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 关于氧化亚氮上升的联合国报告新闻稿指出，可通过提高农业氮利用效率和减少过量施氮来降低氧化亚氮排放；来源：FAO https://www.fao.org/newsroom/detail/new-un-report-rise-nitrous/en",
+      "sources": [
+        "FAO Nitrous Oxide Report"
+      ]
+    },
+    {
+      "name": "低固体含量粪污",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "EPA Dairy Farms 页面指出，covered lagoon systems 更适合低总固体含量的奶牛粪污管理；来源：EPA https://www.epa.gov/agstar/anaerobic-digestion-dairy-farms",
+      "sources": [
+        "EPA AgSTAR"
+      ]
+    },
+    {
+      "name": "低蛋白日粮",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》在畜禽低碳减排行动中提出推广低蛋白日粮等技术，降低肠道甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -161,6 +228,30 @@
       ]
     },
     {
+      "name": "作物残体与畜禽粪便",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 堆肥技术资料指出，堆肥可由农场有机物制成，例如作物残体和畜禽粪便；来源：FAO https://www.fao.org/teca/en/technologies/8206；https://www.fao.org/4/y5104e/y5104e05.htm",
+      "sources": [
+        "FAO Composting"
+      ]
+    },
+    {
+      "name": "保护性耕作",
+      "type": "概念",
+      "domains": [
+        "carbon",
+        "knowledge"
+      ],
+      "summary": "FAO 保护性农业技术手册将永久土壤有机覆盖列为保护性耕作三项核心原则之一，覆盖物包括作物残体和覆盖作物；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+      "sources": [
+        "FAO Conservation Agriculture",
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
       "name": "光合作用",
       "type": "概念",
       "domains": [
@@ -168,7 +259,20 @@
       ],
       "summary": "光合作用，(Photosynthesis)，可分为产氧光合作用（oxygenic photosynthesis）和不产氧光合作用（anoxygenic photosynthesis）。；来源：ownthink_v2",
       "sources": [
+        "FAO Soils and the Carbon Cycle",
+        "NASA Carbon Cycle",
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "光合作用吸收CO2",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO《土壤与碳循环》说明植物和作物通过光合作用利用大气中的二氧化碳、水和阳光生长；据此按主要农作物语义整理水稻的基础碳汇机制；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
+      "sources": [
+        "FAO Soils and the Carbon Cycle"
       ]
     },
     {
@@ -194,6 +298,39 @@
       "sources": [
         "carbon-knowledge-base-v2.json",
         "fusion-curated"
+      ]
+    },
+    {
+      "name": "全株青贮",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》在畜禽低碳减排行动中提出推广全株青贮等技术，降低单位畜禽产品肠道甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "养分循环",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 堆肥与土壤肥力资料指出，将作物残体和畜禽粪便转化并回施土壤，有助于恢复养分并支持土壤肥力；来源：FAO https://www.fao.org/teca/en/technologies/8206",
+      "sources": [
+        "FAO Composting"
+      ]
+    },
+    {
+      "name": "农业土壤",
+      "type": "土壤",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO GSOCseq 指出，农业管理土壤具有未充分释放的土壤有机碳固存潜力，是具有成本效益的自然气候解决方案之一；来源：FAO https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/global-soil-organic-carbon-sequestration-potential-gsocseq-map/en/",
+      "sources": [
+        "FAO GSOCseq"
       ]
     },
     {
@@ -230,6 +367,85 @@
       ]
     },
     {
+      "name": "化石能源",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "EPA AgSTAR 指出，厌氧消化回收的沼气可用于能源利用，从而带来间接减排效益；来源：EPA https://www.epa.gov/agstar",
+      "sources": [
+        "EPA AgSTAR"
+      ]
+    },
+    {
+      "name": "化肥减量化",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "农业农村部《到2025年化肥减量化行动方案》明确提出推进化肥减量增效，以提升肥料利用效率和农业绿色发展水平；来源：农业农村部 https://www.moa.gov.cn/govpublic/ZZYGLS/202212/t20221201_6416398.htm",
+      "sources": [
+        "到2025年化肥减量化行动方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "化肥投入",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出推进有机肥与化肥结合使用，增加有机肥投入，替代部分化肥；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "厌氧消化",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "EPA 畜禽粪污甲烷减排资料指出，厌氧消化配合沼气利用或燃烧可降低总体甲烷排放；该路径也符合粪污气体收集利用方向；来源：EPA https://www.epa.gov/agstar/practices-reduce-methane-emissions-livestock-manure-management",
+      "sources": [
+        "EPA AgSTAR"
+      ]
+    },
+    {
+      "name": "可持续土壤管理",
+      "type": "土壤",
+      "domains": [
+        "carbon",
+        "knowledge"
+      ],
+      "summary": "FAO 土壤有机碳技术手册汇集了多类可持续土壤管理实践，并指出这些实践对土壤有机碳储量具有正向作用；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+      "sources": [
+        "FAO Global Soil Partnership",
+        "FAO Soil Carbon Sequestration"
+      ]
+    },
+    {
+      "name": "可持续管理",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 发布的 GSOCseq 与土壤有机碳手册均强调，可持续管理有助于维持并提升土壤有机碳固存；来源：FAO https://www.fao.org/newsroom/detail/practical-tools-to-encourage-soil-organic-carbon-sequestration/en",
+      "sources": [
+        "FAO GSOCseq"
+      ]
+    },
+    {
+      "name": "商业氮肥需求",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 生物固氮技术资料指出，豆科系统长期用于农业生物固氮，可减少对商业氮肥的需求；来源：FAO https://www.fao.org/4/x5546e/x5546e05.htm",
+      "sources": [
+        "FAO Biological Nitrogen Fixation"
+      ]
+    },
+    {
       "name": "土壤",
       "type": "土壤",
       "domains": [
@@ -237,7 +453,41 @@
       ],
       "summary": "土壤有机碳是通过微生物作用所形成的腐殖质、动植物残体和微生物体的合称。；来源：ownthink_v2",
       "sources": [
+        "FAO Global Soil Partnership",
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "土壤扰动",
+      "type": "土壤",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 保护性农业技术手册将最小机械扰动作为保护性耕作核心原则，有助于减少土壤结构破坏和有机碳损失；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+      "sources": [
+        "FAO Conservation Agriculture"
+      ]
+    },
+    {
+      "name": "土壤改良材料",
+      "type": "土壤",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 生物炭可持续土壤管理资料指出，生物炭可作为土壤改良材料用于提升土壤质量，但需注意原料与环境风险控制；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/",
+      "sources": [
+        "FAO Biochar in Sustainable Soil Management"
+      ]
+    },
+    {
+      "name": "土壤有机物输入",
+      "type": "土壤",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 土壤覆盖专题指出，覆盖作物可提供额外有机质来源并改善土壤结构；绿肥种植作为覆盖作物类措施，可增加土壤有机物输入；来源：FAO https://www.fao.org/conservation-agriculture/in-practice/soil-organic-cover/en/",
+      "sources": [
+        "FAO Soil Organic Cover"
       ]
     },
     {
@@ -249,9 +499,82 @@
       ],
       "summary": "土壤有机碳是通过微生物作用所形成的腐殖质、动植物残体和微生物体的合称。；来源：ownthink_v2",
       "sources": [
+        "FAO Global Soil Partnership",
         "carbon-knowledge-base-v2.json",
         "fusion-curated",
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "土壤有机碳储存",
+      "type": "土壤",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 全球土壤伙伴关系指出，土壤有机碳储量提升是农业土壤固碳和碳汇扩容的重要基础；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+      "sources": [
+        "FAO Global Soil Partnership"
+      ]
+    },
+    {
+      "name": "土壤有机碳储量",
+      "type": "土壤",
+      "domains": [
+        "carbon",
+        "knowledge"
+      ],
+      "summary": "FAO 土壤有机碳技术手册汇集了多类可持续土壤管理实践，并指出这些实践对土壤有机碳储量具有正向作用；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+      "sources": [
+        "FAO Biochar in Sustainable Soil Management",
+        "FAO Conservation Agriculture",
+        "FAO Global Soil Partnership"
+      ]
+    },
+    {
+      "name": "土壤有机碳固存",
+      "type": "土壤",
+      "domains": [
+        "carbon",
+        "knowledge"
+      ],
+      "summary": "FAO 全球草地土壤碳评估指出，改进草地管理可增强草地土壤作为碳汇的能力；来源：FAO https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+      "sources": [
+        "FAO GSOCseq",
+        "FAO Soil Carbon in Grasslands"
+      ]
+    },
+    {
+      "name": "土壤有机碳积累",
+      "type": "土壤",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 土壤有机碳手册指出，农业土壤的固碳能力直接体现为土壤有机碳的维持和增加；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+      "sources": [
+        "FAO Global Soil Partnership"
+      ]
+    },
+    {
+      "name": "土壤有机质",
+      "type": "土壤",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 堆肥技术资料指出，堆肥是有机质的重要来源，施用后可改善土壤理化与生物学性质；来源：FAO https://www.fao.org/4/y5104e/y5104e05.htm；https://www.fao.org/land-water/overview/onehealth/composting/en/",
+      "sources": [
+        "FAO Composting",
+        "FAO Importance of Soil Organic Matter"
+      ]
+    },
+    {
+      "name": "土壤有机质含量",
+      "type": "土壤",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》将保护性耕作列为农田固碳扩容的重要措施，用于提升农田土壤有机质含量；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -261,10 +584,34 @@
         "carbon",
         "knowledge"
       ],
-      "summary": "减少土壤扰动可增加土壤碳汇。；来源：carbon-knowledge-base-v2.json",
+      "summary": "FAO 土壤有机碳手册与土壤固碳专题均将土壤有机碳储存和提升视为重要的碳汇方向；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/；https://www.fao.org/soils-portal/soil-management/soil-carbon-sequestration/en/",
       "sources": [
+        "FAO Global Soil Partnership",
+        "FAO Soil Carbon Sequestration",
         "carbon-knowledge-base-v2.json",
         "fusion-curated"
+      ]
+    },
+    {
+      "name": "堆肥",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO Land and Water 页面指出，堆肥是由有机材料制成的富碳有机肥，可用于向土壤提供养分并改善土壤结构；来源：FAO https://www.fao.org/land-water/overview/onehealth/composting/en/",
+      "sources": [
+        "FAO Composting"
+      ]
+    },
+    {
+      "name": "堆肥施用",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 堆肥技术资料指出，堆肥是有机质的重要来源，施用后可改善土壤理化与生物学性质；来源：FAO https://www.fao.org/4/y5104e/y5104e05.htm；https://www.fao.org/land-water/overview/onehealth/composting/en/",
+      "sources": [
+        "FAO Composting"
       ]
     },
     {
@@ -278,6 +625,8 @@
       "summary": "豆科作物的共生固氮减少氮肥需求，间接减排；来源：carbon-knowledge-base-v2.json",
       "sources": [
         "Agriculture_KnowledgeGraph-master",
+        "FAO Biological Nitrogen Fixation",
+        "FAO Soils and the Carbon Cycle",
         "carbon-knowledge-base-v2.json",
         "fusion-curated",
         "ownthink_v2"
@@ -321,11 +670,13 @@
       "name": "小麦",
       "type": "作物",
       "domains": [
+        "carbon",
         "crops",
         "knowledge"
       ],
       "summary": "三大主粮作物的碳汇能力对比分析；来源：carbon-knowledge-base-v2.json",
       "sources": [
+        "FAO Soils and the Carbon Cycle",
         "carbon-knowledge-base-v2.json",
         "ownthink_v2"
       ]
@@ -379,6 +730,94 @@
       ]
     },
     {
+      "name": "干湿交替灌溉",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO TECA 与气候智慧农业资料均指出，稻田干湿交替灌溉（AWD）可减少持续淹水条件下的甲烷排放，并节约灌溉用水；来源：FAO https://www.fao.org/teca/en/technologies/7939；https://www.fao.org/climate-smart-agriculture-sourcebook/production-resources/module-b1-crops/chapter-b1-3/e",
+      "sources": [
+        "FAO Alternate Wetting and Drying"
+      ]
+    },
+    {
+      "name": "持续淹水条件",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 关于稻田甲烷减排的综述指出，稻田主要温室气体为甲烷，而持续淹水会维持更强的甲烷生成环境；来源：FAO https://www.fao.org/newsroom/detail/mapping-ways-to-reduce-methane-emissions-from-livestock-and-rice/en",
+      "sources": [
+        "FAO Methane in Livestock and Rice Systems"
+      ]
+    },
+    {
+      "name": "新型肥料",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出研发推广作物吸收利用率更高的新型肥料产品，以推进氮肥减量增效；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "最大陆地碳库组成部分",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 全球土壤伙伴关系指出，土壤是主要陆地碳库，土壤有机碳是其中关键组成部分；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+      "sources": [
+        "FAO Global Soil Partnership"
+      ]
+    },
+    {
+      "name": "最小土壤扰动",
+      "type": "土壤",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 保护性农业技术手册将最小机械扰动列为保护性耕作三项核心原则之一；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+      "sources": [
+        "FAO Conservation Agriculture"
+      ]
+    },
+    {
+      "name": "有机生物质热解",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 生物炭案例与综述资料表明，生物炭通常来自作物残体等有机生物质的热化学转化；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/；https://www.fao.org/family-farming/detail/en/c/1612676/",
+      "sources": [
+        "FAO Biochar in Sustainable Soil Management"
+      ]
+    },
+    {
+      "name": "有机肥",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO Land and Water 页面指出，堆肥是由有机材料制成的富碳有机肥，可用于向土壤提供养分并改善土壤结构；来源：FAO https://www.fao.org/land-water/overview/onehealth/composting/en/",
+      "sources": [
+        "FAO Composting"
+      ]
+    },
+    {
+      "name": "有机肥与化肥结合使用",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出推进有机肥与化肥结合使用，增加有机肥投入，替代部分化肥；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
       "name": "有机肥施用",
       "type": "措施",
       "domains": [
@@ -391,6 +830,17 @@
       ]
     },
     {
+      "name": "有机肥腐熟还田",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》在稻田甲烷减排行动中提出推广有机肥腐熟还田等技术，以降低水稻单产甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
       "name": "未脱皮的--稻",
       "type": "概念",
       "domains": [
@@ -399,6 +849,28 @@
       "summary": "水稻的别称/外文名补充；来源：ownthink_v2",
       "sources": [
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "果园茶园",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》明确提出发挥果园茶园碳汇功能；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "根瘤菌共生固氮",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 生物固氮技术资料指出，豆科植物通过与根瘤菌共生固定大气氮；来源：FAO https://www.fao.org/4/x5546e/x5546e05.htm",
+      "sources": [
+        "FAO Biological Nitrogen Fixation"
       ]
     },
     {
@@ -438,6 +910,20 @@
       ]
     },
     {
+      "name": "氮肥利用效率",
+      "type": "概念",
+      "domains": [
+        "carbon",
+        "knowledge"
+      ],
+      "summary": "FAO 2025 年可持续氮管理报告指出，提高氮肥利用效率、减少氮损失，是降低农业食物系统氧化亚氮排放的重要方向；来源：FAO https://www.fao.org/newsroom/detail/FAO-nitrogen-use-efficiency-report/",
+      "sources": [
+        "FAO Sustainable Nitrogen Management",
+        "农业农村减排固碳实施方案（农业农村部）",
+        "到2025年化肥减量化行动方案（农业农村部）"
+      ]
+    },
+    {
       "name": "氮肥需求",
       "type": "概念",
       "domains": [
@@ -450,6 +936,28 @@
       ]
     },
     {
+      "name": "水分管理",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "IPCC 稻田甲烷良好实践指南指出，水分管理会影响稻田土壤甲烷的产生、氧化和释放，是决定排放水平的关键因子；来源：IPCC https://www.ipcc-nggip.iges.or.jp/public/gp/bgp/4_7_CH4_Rice_Agriculture.pdf",
+      "sources": [
+        "IPCC Good Practice Guidance"
+      ]
+    },
+    {
+      "name": "水牛",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "畜禽养殖-动物肠道发酵-甲烷排放因子-水牛；适用对象 当年生；典型数值 22.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+      "sources": [
+        "国家温室气体排放因子数据库"
+      ]
+    },
+    {
       "name": "水稻",
       "type": "作物",
       "domains": [
@@ -459,6 +967,7 @@
       ],
       "summary": "三大主粮作物的碳汇能力对比分析；来源：carbon-knowledge-base-v2.json",
       "sources": [
+        "FAO Soils and the Carbon Cycle",
         "carbon-knowledge-base-v2.json",
         "fusion-curated",
         "ownthink_v2"
@@ -488,6 +997,28 @@
       ]
     },
     {
+      "name": "水肥一体化",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出推广水肥一体化等高效施肥技术，提高肥料利用率；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "永久土壤覆盖",
+      "type": "土壤",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 保护性农业技术手册将永久土壤有机覆盖列为保护性耕作三项核心原则之一，覆盖物包括作物残体和覆盖作物；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+      "sources": [
+        "FAO Conservation Agriculture"
+      ]
+    },
+    {
       "name": "油料作物",
       "type": "作物分类",
       "domains": [
@@ -511,6 +1042,17 @@
       ]
     },
     {
+      "name": "沼气利用",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "EPA AgSTAR 指出，厌氧消化回收的沼气可用于能源利用，从而带来间接减排效益；来源：EPA https://www.epa.gov/agstar",
+      "sources": [
+        "EPA AgSTAR"
+      ]
+    },
+    {
       "name": "温室气体",
       "type": "概念",
       "domains": [
@@ -519,6 +1061,17 @@
       "summary": "温室气体指的是大气中能吸收地面反射的太阳辐射，并重新发射辐射的一些气体，如水蒸气、二氧化碳、大部分制冷剂等。；来源：ownthink_v2",
       "sources": [
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "灌溉用水",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO TECA 将 AWD 描述为低地水稻可采用的节水技术，可在灌区稻田减少用水；来源：FAO https://www.fao.org/teca/en/technologies/7939",
+      "sources": [
+        "FAO Alternate Wetting and Drying"
       ]
     },
     {
@@ -537,12 +1090,14 @@
       "name": "玉米",
       "type": "作物",
       "domains": [
+        "carbon",
         "crops",
         "knowledge"
       ],
       "summary": "三大主粮作物的碳汇能力对比分析；来源：carbon-knowledge-base-v2.json",
       "sources": [
         "Agriculture_KnowledgeGraph-master",
+        "FAO Soils and the Carbon Cycle",
         "carbon-knowledge-base-v2.json"
       ]
     },
@@ -569,6 +1124,28 @@
       ]
     },
     {
+      "name": "生物炭",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 生物炭可持续土壤管理资料指出，生物炭可作为土壤改良材料用于提升土壤质量，但需注意原料与环境风险控制；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/",
+      "sources": [
+        "FAO Biochar in Sustainable Soil Management"
+      ]
+    },
+    {
+      "name": "生物炭施用",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 生物炭可持续土壤管理资料将生物炭视为潜在的固碳策略之一，可用于支持土壤碳储存；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/",
+      "sources": [
+        "FAO Biochar in Sustainable Soil Management"
+      ]
+    },
+    {
       "name": "甲烷",
       "type": "概念",
       "domains": [
@@ -592,6 +1169,28 @@
       ]
     },
     {
+      "name": "畜禽甲烷",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 畜牧甲烷专题指出，畜牧业甲烷主要产生于反刍动物的肠道发酵过程，同时也与粪污管理有关；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+      "sources": [
+        "FAO Livestock and Enteric Methane"
+      ]
+    },
+    {
+      "name": "畜禽肠道发酵",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 畜牧甲烷专题指出，反刍动物瘤胃微生物分解植物材料会产生并排出甲烷；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+      "sources": [
+        "FAO Livestock and Enteric Methane"
+      ]
+    },
+    {
       "name": "碳效",
       "type": "概念",
       "domains": [
@@ -600,7 +1199,8 @@
       "summary": "碳效是评估农业生产效率的指标，表示单位投入（资源、土地、劳动力）所产生的净碳汇或碳减排效果。；来源：carbon-knowledge-base-v2.json",
       "sources": [
         "carbon-knowledge-base-v2.json",
-        "fusion-curated"
+        "fusion-curated",
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -612,9 +1212,34 @@
       ],
       "summary": "碳汇是指农业生产过程中吸收并固定大气中二氧化碳的机制，主要通过作物光合作用和土壤碳储存实现。；来源：carbon-knowledge-base-v2.json",
       "sources": [
+        "FAO Global Soil Partnership",
+        "NASA Carbon Cycle",
         "carbon-knowledge-base-v2.json",
         "fusion-curated",
-        "ownthink_v2"
+        "ownthink_v2",
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "碳汇功能",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》明确提出发挥果园茶园碳汇功能；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "碳汇类型",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 土壤有机碳手册与土壤固碳专题均将土壤有机碳储存和提升视为重要的碳汇方向；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/；https://www.fao.org/soils-portal/soil-management/soil-carbon-sequestration/en/",
+      "sources": [
+        "FAO Global Soil Partnership"
       ]
     },
     {
@@ -625,9 +1250,12 @@
       ],
       "summary": "碳源是指在农业生产过程中向大气释放二氧化碳（CO₂）、甲烷（CH₄）、氧化亚氮（N₂O）等温室气体的来源。；来源：carbon-knowledge-base-v2.json",
       "sources": [
+        "FAO Soils and the Carbon Cycle",
+        "IPCC EFDB",
         "carbon-knowledge-base-v2.json",
         "fusion-curated",
-        "ownthink_v2"
+        "ownthink_v2",
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -671,8 +1299,21 @@
       ],
       "summary": "秸秆还田是提升土壤碳汇的重要途径。；来源：carbon-knowledge-base-v2.json",
       "sources": [
+        "FAO Conservation Agriculture",
         "carbon-knowledge-base-v2.json",
-        "fusion-curated"
+        "fusion-curated",
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "秸秆露天焚烧",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》将秸秆综合利用列入重点行动，秸秆还田可直接替代露天焚烧处置路径；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -684,6 +1325,29 @@
       "summary": "",
       "sources": [
         "fusion-curated"
+      ]
+    },
+    {
+      "name": "稻田CH4排放",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "IPCC 稻田甲烷良好实践指南指出，水分管理会影响稻田土壤甲烷的产生、氧化和释放，是决定排放水平的关键因子；来源：IPCC https://www.ipcc-nggip.iges.or.jp/public/gp/bgp/4_7_CH4_Rice_Agriculture.pdf",
+      "sources": [
+        "FAO Methane in Livestock and Rice Systems",
+        "IPCC Good Practice Guidance"
+      ]
+    },
+    {
+      "name": "稻田节水灌溉",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出以水稻主产区为重点，因地制宜推广稻田节水灌溉技术，以减少甲烷生成；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -707,6 +1371,74 @@
       "summary": "管理土壤间接排放同样会形成 N2O 排放。；NITROUS OXIDE；Default emission factor for indirect N2O emissions from N volatilisation and re-deposition (EF4)；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
       "sources": [
         "IPCC_EFDB农业农田碳源碳汇数据.json"
+      ]
+    },
+    {
+      "name": "粪污密闭处理",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出推广粪污密闭处理、气体收集利用或处理等技术，降低畜禽粪污管理的甲烷排放；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "粪污气体收集利用",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出推广粪污气体收集利用或处理等技术，降低畜禽粪污管理甲烷排放；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "粪污甲烷减排",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "EPA 畜禽粪污甲烷减排资料指出，厌氧消化配合沼气利用或燃烧可降低总体甲烷排放；该路径也符合粪污气体收集利用方向；来源：EPA https://www.epa.gov/agstar/practices-reduce-methane-emissions-livestock-manure-management",
+      "sources": [
+        "EPA AgSTAR"
+      ]
+    },
+    {
+      "name": "粪污管理",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 畜牧甲烷专题指出，畜牧业甲烷除肠道发酵外，也与粪污管理过程有关；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+      "sources": [
+        "FAO Livestock and Enteric Methane",
+        "IPCC 2019 Refinement"
+      ]
+    },
+    {
+      "name": "粪肥还田",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO《土壤有机质的重要性》指出，施用动物粪肥等富碳有机物可提高土壤有机质含量；来源：FAO https://www.fao.org/4/a0100e/a0100e07.htm",
+      "sources": [
+        "FAO Composting",
+        "FAO Importance of Soil Organic Matter"
+      ]
+    },
+    {
+      "name": "精准饲喂",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》提出实施精准饲喂，降低单位畜禽产品肠道甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "农业农村减排固碳实施方案（农业农村部）"
       ]
     },
     {
@@ -746,6 +1478,62 @@
       ]
     },
     {
+      "name": "绿肥",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 土壤覆盖专题指出，覆盖作物主要用于提升土壤肥力、补充有机质和保护土壤；绿肥在农业语境下可归入覆盖作物/还田生物量措施；来源：FAO https://www.fao.org/conservation-agriculture/in-practice/soil-organic-cover/en/",
+      "sources": [
+        "FAO Soil Organic Cover"
+      ]
+    },
+    {
+      "name": "绿肥种植",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "《农业农村减排固碳实施方案》将绿肥种植列为农田固碳扩容的重要措施，用于提升农田土壤有机质含量；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "FAO Soil Organic Cover",
+        "农业农村减排固碳实施方案（农业农村部）"
+      ]
+    },
+    {
+      "name": "绿肥还田",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 土壤有机碳手册和农业农村部减排固碳方案均支持通过绿肥等生物量还田措施提升土壤有机碳；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/；农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+      "sources": [
+        "FAO Global Soil Partnership"
+      ]
+    },
+    {
+      "name": "肉牛",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "畜禽养殖-动物肠道发酵-甲烷排放因子-肉牛；适用对象 当年生；典型数值 32.3 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+      "sources": [
+        "国家温室气体排放因子数据库"
+      ]
+    },
+    {
+      "name": "肠道发酵",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 畜牧甲烷专题指出，畜牧业甲烷主要产生于反刍动物的肠道发酵过程，同时也与粪污管理有关；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+      "sources": [
+        "FAO Livestock and Enteric Methane"
+      ]
+    },
+    {
       "name": "肥料",
       "type": "概念",
       "domains": [
@@ -779,6 +1567,28 @@
       ]
     },
     {
+      "name": "草地土壤",
+      "type": "土壤",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 全球草地土壤碳评估指出，改进草地管理可增强草地土壤作为碳汇的能力；来源：FAO https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+      "sources": [
+        "FAO Soil Carbon in Grasslands"
+      ]
+    },
+    {
+      "name": "草地土壤碳汇能力",
+      "type": "土壤",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 全球草地土壤碳评估新闻稿指出，轮牧、计划放牧和适应性放牧等管理措施有利于土壤健康并可增强草地土壤碳汇能力；来源：FAO https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+      "sources": [
+        "FAO Soil Carbon in Grasslands"
+      ]
+    },
+    {
       "name": "菽",
       "type": "概念",
       "domains": [
@@ -787,6 +1597,28 @@
       "summary": "大豆的别称/外文名补充；来源：ownthink_v2",
       "sources": [
         "ownthink_v2"
+      ]
+    },
+    {
+      "name": "覆盖作物",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 土壤覆盖专题指出，覆盖作物主要用于提升土壤肥力、补充有机质和保护土壤；绿肥在农业语境下可归入覆盖作物/还田生物量措施；来源：FAO https://www.fao.org/conservation-agriculture/in-practice/soil-organic-cover/en/",
+      "sources": [
+        "FAO Soil Organic Cover"
+      ]
+    },
+    {
+      "name": "覆盖式厌氧塘",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "EPA Dairy Farms 页面指出，covered lagoon systems 更适合低总固体含量的奶牛粪污管理；来源：EPA https://www.epa.gov/agstar/anaerobic-digestion-dairy-farms",
+      "sources": [
+        "EPA AgSTAR"
       ]
     },
     {
@@ -814,6 +1646,17 @@
       ]
     },
     {
+      "name": "轮牧管理",
+      "type": "概念",
+      "domains": [
+        "carbon"
+      ],
+      "summary": "FAO 全球草地土壤碳评估新闻稿指出，轮牧、计划放牧和适应性放牧等管理措施有利于土壤健康并可增强草地土壤碳汇能力；来源：FAO https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+      "sources": [
+        "FAO Soil Carbon in Grasslands"
+      ]
+    },
+    {
       "name": "间歇灌溉",
       "type": "措施",
       "domains": [
@@ -823,6 +1666,17 @@
       "sources": [
         "carbon-knowledge-base-v2.json",
         "fusion-curated"
+      ]
+    },
+    {
+      "name": "陆地碳库",
+      "type": "概念",
+      "domains": [
+        "knowledge"
+      ],
+      "summary": "FAO 全球土壤伙伴关系指出，土壤构成主要的陆地碳库；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+      "sources": [
+        "FAO Global Soil Partnership"
       ]
     },
     {
@@ -1176,6 +2030,238 @@
         "pname": "Common wheat，bread wheat",
         "property": "小麦的别称/外文名补充；来源：ownthink_v2",
         "source": "ownthink_v2"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "光合作用",
+        "rship": "吸收",
+        "pname": "CO2",
+        "property": "FAO《土壤与碳循环》指出，植物利用大气中的二氧化碳、水和阳光进行光合作用，吸收的碳成为植物体的一部分；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
+        "source": "FAO Soils and the Carbon Cycle"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "土壤有机碳",
+        "rship": "属于",
+        "pname": "最大陆地碳库组成部分",
+        "property": "FAO 全球土壤伙伴关系指出，土壤是主要陆地碳库，土壤有机碳是其中关键组成部分；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳源",
+        "rship": "包括",
+        "pname": "CO2",
+        "property": "FAO《土壤与碳循环》和 NASA 碳循环资料都指出，二氧化碳是大气碳循环中的核心温室气体来源之一；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf；NASA https://science.nasa.gov/earth/earth-observatory/the-carbon-cycle",
+        "source": "FAO Soils and the Carbon Cycle"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳源",
+        "rship": "包括",
+        "pname": "CH4",
+        "property": "农业碳源基础组成中包括甲烷，尤其体现在水稻种植和畜禽养殖等场景；该关系与 IPCC/农业农村部减排场景一致；来源：IPCC https://www.ipcc-nggip.iges.or.jp/efdb/find_ef.php?ipcc_code=3.C.7&ipcc_level=2；农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "IPCC EFDB"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳源",
+        "rship": "包括",
+        "pname": "N2O",
+        "property": "农业碳源基础组成中包括氧化亚氮，尤其体现在土壤养分管理场景；该关系与 IPCC 管理土壤排放场景一致；来源：IPCC https://www.ipcc-nggip.iges.or.jp/efdb/find_ef.php?ipcc_code=3.C.4&ipcc_level=2",
+        "source": "IPCC EFDB"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳汇",
+        "rship": "依赖于",
+        "pname": "光合作用",
+        "property": "NASA 碳循环资料指出，植物在光合作用过程中从大气吸收二氧化碳，因此光合作用是生物碳汇形成的基础机制；来源：NASA https://science.nasa.gov/earth/earth-observatory/the-carbon-cycle",
+        "source": "NASA Carbon Cycle"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳汇",
+        "rship": "依赖于",
+        "pname": "土壤有机碳储存",
+        "property": "FAO 全球土壤伙伴关系指出，土壤有机碳储量提升是农业土壤固碳和碳汇扩容的重要基础；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳效",
+        "rship": "同时考虑",
+        "pname": "碳源",
+        "property": "农业碳效评价需要同时识别排放端和减排端，本项目据农业碳循环基础定义将碳源纳入碳效评价要素；来源：农业农村部减排固碳方案与现有碳效定义融合整理 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "碳效",
+        "rship": "同时考虑",
+        "pname": "碳汇",
+        "property": "农业碳效评价需要同时识别固碳端与净减排效果，本项目据农业碳循环基础定义将碳汇纳入碳效评价要素；来源：农业农村部减排固碳方案与现有碳效定义融合整理 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "土壤",
+        "rship": "属于",
+        "pname": "陆地碳库",
+        "property": "FAO 全球土壤伙伴关系指出，土壤构成主要的陆地碳库；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "可持续土壤管理",
+        "rship": "提升",
+        "pname": "土壤有机碳储量",
+        "property": "FAO 土壤有机碳技术手册汇集了多类可持续土壤管理实践，并指出这些实践对土壤有机碳储量具有正向作用；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "土壤碳汇",
+        "rship": "属于",
+        "pname": "碳汇类型",
+        "property": "FAO 土壤有机碳手册与土壤固碳专题均将土壤有机碳储存和提升视为重要的碳汇方向；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/；https://www.fao.org/soils-portal/soil-management/soil-carbon-sequestration/en/",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "土壤碳汇",
+        "rship": "依赖于",
+        "pname": "土壤有机碳积累",
+        "property": "FAO 土壤有机碳手册指出，农业土壤的固碳能力直接体现为土壤有机碳的维持和增加；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "保护性耕作",
+        "rship": "包括",
+        "pname": "永久土壤覆盖",
+        "property": "FAO 保护性农业技术手册将永久土壤有机覆盖列为保护性耕作三项核心原则之一，覆盖物包括作物残体和覆盖作物；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+        "source": "FAO Conservation Agriculture"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "保护性耕作",
+        "rship": "包括",
+        "pname": "最小土壤扰动",
+        "property": "FAO 保护性农业技术手册将最小机械扰动列为保护性耕作三项核心原则之一；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+        "source": "FAO Conservation Agriculture"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "绿肥",
+        "rship": "属于",
+        "pname": "覆盖作物",
+        "property": "FAO 土壤覆盖专题指出，覆盖作物主要用于提升土壤肥力、补充有机质和保护土壤；绿肥在农业语境下可归入覆盖作物/还田生物量措施；来源：FAO https://www.fao.org/conservation-agriculture/in-practice/soil-organic-cover/en/",
+        "source": "FAO Soil Organic Cover"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "畜禽甲烷",
+        "rship": "主要来自",
+        "pname": "肠道发酵",
+        "property": "FAO 畜牧甲烷专题指出，畜牧业甲烷主要产生于反刍动物的肠道发酵过程，同时也与粪污管理有关；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+        "source": "FAO Livestock and Enteric Methane"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "畜禽甲烷",
+        "rship": "也来自",
+        "pname": "粪污管理",
+        "property": "FAO 畜牧甲烷专题指出，畜牧业甲烷除肠道发酵外，也与粪污管理过程有关；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+        "source": "FAO Livestock and Enteric Methane"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "粪污管理",
+        "rship": "排放",
+        "pname": "CH4",
+        "property": "IPCC 2019 Refinement 第10章明确涵盖畜禽粪污管理甲烷排放核算方法；来源：IPCC https://www.ipcc-nggip.iges.or.jp/public/2019rf/pdf/4_Volume4/19R_V4_Ch10_Livestock.pdf",
+        "source": "IPCC 2019 Refinement"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "粪污管理",
+        "rship": "排放",
+        "pname": "N2O",
+        "property": "IPCC 2019 Refinement 第10章明确涵盖畜禽粪污管理氧化亚氮排放核算方法；来源：IPCC https://www.ipcc-nggip.iges.or.jp/public/2019rf/pdf/4_Volume4/19R_V4_Ch10_Livestock.pdf",
+        "source": "IPCC 2019 Refinement"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "生物炭",
+        "rship": "属于",
+        "pname": "土壤改良材料",
+        "property": "FAO 生物炭可持续土壤管理资料指出，生物炭可作为土壤改良材料用于提升土壤质量，但需注意原料与环境风险控制；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/",
+        "source": "FAO Biochar in Sustainable Soil Management"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "生物炭",
+        "rship": "来源于",
+        "pname": "有机生物质热解",
+        "property": "FAO 生物炭案例与综述资料表明，生物炭通常来自作物残体等有机生物质的热化学转化；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/；https://www.fao.org/family-farming/detail/en/c/1612676/",
+        "source": "FAO Biochar in Sustainable Soil Management"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "氮肥利用效率",
+        "rship": "影响",
+        "pname": "N2O排放水平",
+        "property": "FAO 2025 年可持续氮管理报告指出，提高氮肥利用效率、减少氮损失，是降低农业食物系统氧化亚氮排放的重要方向；来源：FAO https://www.fao.org/newsroom/detail/FAO-nitrogen-use-efficiency-report/",
+        "source": "FAO Sustainable Nitrogen Management"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "草地土壤",
+        "rship": "具有潜力",
+        "pname": "土壤有机碳固存",
+        "property": "FAO 全球草地土壤碳评估指出，改进草地管理可增强草地土壤作为碳汇的能力；来源：FAO https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+        "source": "FAO Soil Carbon in Grasslands"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "堆肥",
+        "rship": "属于",
+        "pname": "有机肥",
+        "property": "FAO Land and Water 页面指出，堆肥是由有机材料制成的富碳有机肥，可用于向土壤提供养分并改善土壤结构；来源：FAO https://www.fao.org/land-water/overview/onehealth/composting/en/",
+        "source": "FAO Composting"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "堆肥",
+        "rship": "来源于",
+        "pname": "作物残体与畜禽粪便",
+        "property": "FAO 堆肥技术资料指出，堆肥可由农场有机物制成，例如作物残体和畜禽粪便；来源：FAO https://www.fao.org/teca/en/technologies/8206；https://www.fao.org/4/y5104e/y5104e05.htm",
+        "source": "FAO Composting"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "有机肥",
+        "rship": "包括",
+        "pname": "堆肥",
+        "property": "FAO Land and Water 页面将堆肥归为有机肥的一类；来源：FAO https://www.fao.org/land-water/overview/onehealth/composting/en/",
+        "source": "FAO Composting"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "水分管理",
+        "rship": "影响",
+        "pname": "稻田CH4排放",
+        "property": "IPCC 稻田甲烷良好实践指南指出，水分管理会影响稻田土壤甲烷的产生、氧化和释放，是决定排放水平的关键因子；来源：IPCC https://www.ipcc-nggip.iges.or.jp/public/gp/bgp/4_7_CH4_Rice_Agriculture.pdf",
+        "source": "IPCC Good Practice Guidance"
+      },
+      {
+        "domain": "knowledge",
+        "cname": "稻田CH4排放",
+        "rship": "主要发生于",
+        "pname": "持续淹水条件",
+        "property": "FAO 关于稻田甲烷减排的综述指出，稻田主要温室气体为甲烷，而持续淹水会维持更强的甲烷生成环境；来源：FAO https://www.fao.org/newsroom/detail/mapping-ways-to-reduce-methane-emissions-from-livestock-and-rice/en",
+        "source": "FAO Methane in Livestock and Rice Systems"
       }
     ],
     "carbon": [
@@ -1193,6 +2279,22 @@
         "rship": "产生",
         "pname": "CO2",
         "property": "秸秆露天焚烧是农田碳排放的重要来源。；CARBON DIOXIDE；Emission factor for various types of burning；典型数值 1515 +/- 177 g/kg dry matter combusted；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+        "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+      },
+      {
+        "domain": "carbon",
+        "cname": "农田秸秆露天焚烧",
+        "rship": "产生",
+        "pname": "CH4",
+        "property": "农田秸秆露天焚烧会产生甲烷排放。；METHANE；Emission factor for various types of burning；典型数值 2.7 g/kg dry matter combusted；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+        "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+      },
+      {
+        "domain": "carbon",
+        "cname": "农田秸秆露天焚烧",
+        "rship": "产生",
+        "pname": "N2O",
+        "property": "农田秸秆露天焚烧会产生氧化亚氮排放。；NITROUS OXIDE；Emission factor for various types of burning；典型数值 0.07 g/kg dry matter combusted；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
         "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
       },
       {
@@ -1277,9 +2379,57 @@
       },
       {
         "domain": "carbon",
+        "cname": "奶牛",
+        "rship": "肠道发酵排放",
+        "pname": "CH4",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-奶牛；适用对象 当年生；典型数值 21.9 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "肉牛",
+        "rship": "对应因子",
+        "pname": "甲烷排放因子",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-肉牛；适用对象 当年生；典型数值 32.3 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "肉牛",
+        "rship": "肠道发酵排放",
+        "pname": "CH4",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-肉牛；适用对象 当年生；典型数值 32.3 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "水牛",
+        "rship": "对应因子",
+        "pname": "甲烷排放因子",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-水牛；适用对象 当年生；典型数值 22.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "水牛",
+        "rship": "肠道发酵排放",
+        "pname": "CH4",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-水牛；适用对象 当年生；典型数值 22.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
         "cname": "猪",
         "rship": "对应因子",
         "pname": "甲烷排放因子",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-猪；适用对象 未指定；典型数值 1.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所摘录；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "猪",
+        "rship": "肠道发酵排放",
+        "pname": "CH4",
         "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-猪；适用对象 未指定；典型数值 1.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所摘录；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
         "source": "国家温室气体排放因子数据库"
       },
@@ -1293,11 +2443,379 @@
       },
       {
         "domain": "carbon",
+        "cname": "山羊",
+        "rship": "肠道发酵排放",
+        "pname": "CH4",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-山羊；适用对象 当年生；典型数值 7.1 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
         "cname": "绵羊",
         "rship": "对应因子",
         "pname": "甲烷排放因子",
         "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-绵羊；适用对象 当年生；典型数值 6.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
         "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "绵羊",
+        "rship": "肠道发酵排放",
+        "pname": "CH4",
+        "property": "畜禽养殖-动物肠道发酵-甲烷排放因子-绵羊；适用对象 当年生；典型数值 6.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+        "source": "国家温室气体排放因子数据库"
+      },
+      {
+        "domain": "carbon",
+        "cname": "水稻",
+        "rship": "通过",
+        "pname": "光合作用吸收CO2",
+        "property": "FAO《土壤与碳循环》说明植物和作物通过光合作用利用大气中的二氧化碳、水和阳光生长；据此按主要农作物语义整理水稻的基础碳汇机制；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
+        "source": "FAO Soils and the Carbon Cycle"
+      },
+      {
+        "domain": "carbon",
+        "cname": "小麦",
+        "rship": "通过",
+        "pname": "光合作用吸收CO2",
+        "property": "FAO《土壤与碳循环》说明植物和作物通过光合作用利用大气中的二氧化碳、水和阳光生长；据此按主要农作物语义整理小麦的基础碳汇机制；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
+        "source": "FAO Soils and the Carbon Cycle"
+      },
+      {
+        "domain": "carbon",
+        "cname": "玉米",
+        "rship": "通过",
+        "pname": "光合作用吸收CO2",
+        "property": "FAO《土壤与碳循环》说明植物和作物通过光合作用利用大气中的二氧化碳、水和阳光生长；据此按主要农作物语义整理玉米的基础碳汇机制；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
+        "source": "FAO Soils and the Carbon Cycle"
+      },
+      {
+        "domain": "carbon",
+        "cname": "大豆",
+        "rship": "通过",
+        "pname": "光合作用吸收CO2",
+        "property": "FAO《土壤与碳循环》说明植物和作物通过光合作用利用大气中的二氧化碳、水和阳光生长；据此按主要农作物语义整理大豆的基础碳汇机制；来源：FAO https://www.fao.org/fileadmin/user_upload/soils-2015/docs/Fact_sheets/En_IYS_ClCng_Print.pdf",
+        "source": "FAO Soils and the Carbon Cycle"
+      },
+      {
+        "domain": "carbon",
+        "cname": "大豆",
+        "rship": "通过",
+        "pname": "根瘤菌共生固氮",
+        "property": "FAO 生物固氮技术资料指出，豆科植物通过与根瘤菌共生固定大气氮；来源：FAO https://www.fao.org/4/x5546e/x5546e05.htm",
+        "source": "FAO Biological Nitrogen Fixation"
+      },
+      {
+        "domain": "carbon",
+        "cname": "大豆",
+        "rship": "减少",
+        "pname": "商业氮肥需求",
+        "property": "FAO 生物固氮技术资料指出，豆科系统长期用于农业生物固氮，可减少对商业氮肥的需求；来源：FAO https://www.fao.org/4/x5546e/x5546e05.htm",
+        "source": "FAO Biological Nitrogen Fixation"
+      },
+      {
+        "domain": "carbon",
+        "cname": "稻田节水灌溉",
+        "rship": "减少",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》提出以水稻主产区为重点，因地制宜推广稻田节水灌溉技术，以减少甲烷生成；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "有机肥腐熟还田",
+        "rship": "降低",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》在稻田甲烷减排行动中提出推广有机肥腐熟还田等技术，以降低水稻单产甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "水肥一体化",
+        "rship": "提高",
+        "pname": "氮肥利用效率",
+        "property": "《农业农村减排固碳实施方案》提出推广水肥一体化等高效施肥技术，提高肥料利用率；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "新型肥料",
+        "rship": "提高",
+        "pname": "氮肥利用效率",
+        "property": "《农业农村减排固碳实施方案》提出研发推广作物吸收利用率更高的新型肥料产品，以推进氮肥减量增效；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "有机肥与化肥结合使用",
+        "rship": "减少",
+        "pname": "化肥投入",
+        "property": "《农业农村减排固碳实施方案》提出推进有机肥与化肥结合使用，增加有机肥投入，替代部分化肥；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "精准饲喂",
+        "rship": "降低",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》提出实施精准饲喂，降低单位畜禽产品肠道甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "低蛋白日粮",
+        "rship": "降低",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》在畜禽低碳减排行动中提出推广低蛋白日粮等技术，降低肠道甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "全株青贮",
+        "rship": "降低",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》在畜禽低碳减排行动中提出推广全株青贮等技术，降低单位畜禽产品肠道甲烷排放强度；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "粪污密闭处理",
+        "rship": "减少",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》提出推广粪污密闭处理、气体收集利用或处理等技术，降低畜禽粪污管理的甲烷排放；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "粪污密闭处理",
+        "rship": "减少",
+        "pname": "N2O",
+        "property": "《农业农村减排固碳实施方案》提出推广粪污密闭处理、气体收集利用或处理等技术，降低畜禽粪污管理的氧化亚氮排放；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "保护性耕作",
+        "rship": "提升",
+        "pname": "土壤有机质含量",
+        "property": "《农业农村减排固碳实施方案》将保护性耕作列为农田固碳扩容的重要措施，用于提升农田土壤有机质含量；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "绿肥种植",
+        "rship": "提升",
+        "pname": "土壤有机质含量",
+        "property": "《农业农村减排固碳实施方案》将绿肥种植列为农田固碳扩容的重要措施，用于提升农田土壤有机质含量；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "果园茶园",
+        "rship": "发挥",
+        "pname": "碳汇功能",
+        "property": "《农业农村减排固碳实施方案》明确提出发挥果园茶园碳汇功能；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "农业土壤",
+        "rship": "具有潜力",
+        "pname": "土壤有机碳固存",
+        "property": "FAO GSOCseq 指出，农业管理土壤具有未充分释放的土壤有机碳固存潜力，是具有成本效益的自然气候解决方案之一；来源：FAO https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/global-soil-organic-carbon-sequestration-potential-gsocseq-map/en/",
+        "source": "FAO GSOCseq"
+      },
+      {
+        "domain": "carbon",
+        "cname": "可持续管理",
+        "rship": "促进",
+        "pname": "土壤有机碳固存",
+        "property": "FAO 发布的 GSOCseq 与土壤有机碳手册均强调，可持续管理有助于维持并提升土壤有机碳固存；来源：FAO https://www.fao.org/newsroom/detail/practical-tools-to-encourage-soil-organic-carbon-sequestration/en",
+        "source": "FAO GSOCseq"
+      },
+      {
+        "domain": "carbon",
+        "cname": "秸秆还田",
+        "rship": "提升",
+        "pname": "土壤有机碳储量",
+        "property": "FAO 保护性农业与土壤有机质资料均指出，保留作物残体并覆盖地表有助于增加有机质输入和土壤有机碳积累；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf；https://www.fao.org/4/a0100e/a0100e0a.htm",
+        "source": "FAO Conservation Agriculture"
+      },
+      {
+        "domain": "carbon",
+        "cname": "秸秆还田",
+        "rship": "减少",
+        "pname": "秸秆露天焚烧",
+        "property": "《农业农村减排固碳实施方案》将秸秆综合利用列入重点行动，秸秆还田可直接替代露天焚烧处置路径；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "保护性耕作",
+        "rship": "提升",
+        "pname": "土壤有机碳储量",
+        "property": "FAO 保护性农业技术手册与土壤有机质资料指出，减少耕作扰动并保留残体覆盖，可促进表层有机质和土壤有机碳积累；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf；https://www.fao.org/4/a0100e/a0100e0a.htm",
+        "source": "FAO Conservation Agriculture"
+      },
+      {
+        "domain": "carbon",
+        "cname": "保护性耕作",
+        "rship": "减少",
+        "pname": "土壤扰动",
+        "property": "FAO 保护性农业技术手册将最小机械扰动作为保护性耕作核心原则，有助于减少土壤结构破坏和有机碳损失；来源：FAO https://www.fao.org/ag/ca/CA-Publications/Technical_Manual_Conservation_Agriculture.pdf",
+        "source": "FAO Conservation Agriculture"
+      },
+      {
+        "domain": "carbon",
+        "cname": "绿肥种植",
+        "rship": "增加",
+        "pname": "土壤有机物输入",
+        "property": "FAO 土壤覆盖专题指出，覆盖作物可提供额外有机质来源并改善土壤结构；绿肥种植作为覆盖作物类措施，可增加土壤有机物输入；来源：FAO https://www.fao.org/conservation-agriculture/in-practice/soil-organic-cover/en/",
+        "source": "FAO Soil Organic Cover"
+      },
+      {
+        "domain": "carbon",
+        "cname": "绿肥还田",
+        "rship": "提升",
+        "pname": "土壤有机碳储量",
+        "property": "FAO 土壤有机碳手册和农业农村部减排固碳方案均支持通过绿肥等生物量还田措施提升土壤有机碳；来源：FAO https://www.fao.org/global-soil-partnership/areas-of-work/soil-organic-carbon-manual/en/；农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "FAO Global Soil Partnership"
+      },
+      {
+        "domain": "carbon",
+        "cname": "土壤碳汇",
+        "rship": "依赖于",
+        "pname": "可持续土壤管理",
+        "property": "FAO 指出，提高土壤碳汇潜力依赖于可持续土壤管理和土壤有机碳维护；来源：FAO https://www.fao.org/soils-portal/soil-management/soil-carbon-sequestration/en/",
+        "source": "FAO Soil Carbon Sequestration"
+      },
+      {
+        "domain": "carbon",
+        "cname": "畜禽肠道发酵",
+        "rship": "产生",
+        "pname": "CH4",
+        "property": "FAO 畜牧甲烷专题指出，反刍动物瘤胃微生物分解植物材料会产生并排出甲烷；来源：FAO https://www.fao.org/in-action/enteric-methane/en/",
+        "source": "FAO Livestock and Enteric Methane"
+      },
+      {
+        "domain": "carbon",
+        "cname": "粪污气体收集利用",
+        "rship": "减少",
+        "pname": "CH4",
+        "property": "《农业农村减排固碳实施方案》提出推广粪污气体收集利用或处理等技术，降低畜禽粪污管理甲烷排放；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "粪污气体收集利用",
+        "rship": "减少",
+        "pname": "N2O",
+        "property": "《农业农村减排固碳实施方案》提出推广粪污气体收集利用或处理等技术，降低畜禽粪污管理氧化亚氮排放；来源：农业农村部 https://www.moa.gov.cn/govpublic/KJJYS/202206/P020220630331656855638.pdf",
+        "source": "农业农村减排固碳实施方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "厌氧消化",
+        "rship": "用于",
+        "pname": "粪污甲烷减排",
+        "property": "EPA 畜禽粪污甲烷减排资料指出，厌氧消化配合沼气利用或燃烧可降低总体甲烷排放；该路径也符合粪污气体收集利用方向；来源：EPA https://www.epa.gov/agstar/practices-reduce-methane-emissions-livestock-manure-management",
+        "source": "EPA AgSTAR"
+      },
+      {
+        "domain": "carbon",
+        "cname": "生物炭施用",
+        "rship": "提升",
+        "pname": "土壤有机碳储量",
+        "property": "FAO 生物炭可持续土壤管理资料将生物炭视为潜在的固碳策略之一，可用于支持土壤碳储存；来源：FAO https://www.fao.org/agroecology/database/detail/es/c/1697105/",
+        "source": "FAO Biochar in Sustainable Soil Management"
+      },
+      {
+        "domain": "carbon",
+        "cname": "沼气利用",
+        "rship": "替代",
+        "pname": "化石能源",
+        "property": "EPA AgSTAR 指出，厌氧消化回收的沼气可用于能源利用，从而带来间接减排效益；来源：EPA https://www.epa.gov/agstar",
+        "source": "EPA AgSTAR"
+      },
+      {
+        "domain": "carbon",
+        "cname": "覆盖式厌氧塘",
+        "rship": "适用于",
+        "pname": "低固体含量粪污",
+        "property": "EPA Dairy Farms 页面指出，covered lagoon systems 更适合低总固体含量的奶牛粪污管理；来源：EPA https://www.epa.gov/agstar/anaerobic-digestion-dairy-farms",
+        "source": "EPA AgSTAR"
+      },
+      {
+        "domain": "carbon",
+        "cname": "优化施氮",
+        "rship": "减少",
+        "pname": "N2O",
+        "property": "FAO 关于氧化亚氮上升的联合国报告新闻稿指出，可通过提高农业氮利用效率和减少过量施氮来降低氧化亚氮排放；来源：FAO https://www.fao.org/newsroom/detail/new-un-report-rise-nitrous/en",
+        "source": "FAO Nitrous Oxide Report"
+      },
+      {
+        "domain": "carbon",
+        "cname": "化肥减量化",
+        "rship": "提高",
+        "pname": "氮肥利用效率",
+        "property": "农业农村部《到2025年化肥减量化行动方案》明确提出推进化肥减量增效，以提升肥料利用效率和农业绿色发展水平；来源：农业农村部 https://www.moa.gov.cn/govpublic/ZZYGLS/202212/t20221201_6416398.htm",
+        "source": "到2025年化肥减量化行动方案（农业农村部）"
+      },
+      {
+        "domain": "carbon",
+        "cname": "轮牧管理",
+        "rship": "提升",
+        "pname": "草地土壤碳汇能力",
+        "property": "FAO 全球草地土壤碳评估新闻稿指出，轮牧、计划放牧和适应性放牧等管理措施有利于土壤健康并可增强草地土壤碳汇能力；来源：FAO https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+        "source": "FAO Soil Carbon in Grasslands"
+      },
+      {
+        "domain": "carbon",
+        "cname": "堆肥施用",
+        "rship": "增加",
+        "pname": "土壤有机质",
+        "property": "FAO 堆肥技术资料指出，堆肥是有机质的重要来源，施用后可改善土壤理化与生物学性质；来源：FAO https://www.fao.org/4/y5104e/y5104e05.htm；https://www.fao.org/land-water/overview/onehealth/composting/en/",
+        "source": "FAO Composting"
+      },
+      {
+        "domain": "carbon",
+        "cname": "粪肥还田",
+        "rship": "提升",
+        "pname": "土壤有机质",
+        "property": "FAO《土壤有机质的重要性》指出，施用动物粪肥等富碳有机物可提高土壤有机质含量；来源：FAO https://www.fao.org/4/a0100e/a0100e07.htm",
+        "source": "FAO Importance of Soil Organic Matter"
+      },
+      {
+        "domain": "carbon",
+        "cname": "粪肥还田",
+        "rship": "促进",
+        "pname": "养分循环",
+        "property": "FAO 堆肥与土壤肥力资料指出，将作物残体和畜禽粪便转化并回施土壤，有助于恢复养分并支持土壤肥力；来源：FAO https://www.fao.org/teca/en/technologies/8206",
+        "source": "FAO Composting"
+      },
+      {
+        "domain": "carbon",
+        "cname": "干湿交替灌溉",
+        "rship": "减少",
+        "pname": "CH4",
+        "property": "FAO TECA 与气候智慧农业资料均指出，稻田干湿交替灌溉（AWD）可减少持续淹水条件下的甲烷排放，并节约灌溉用水；来源：FAO https://www.fao.org/teca/en/technologies/7939；https://www.fao.org/climate-smart-agriculture-sourcebook/production-resources/module-b1-crops/chapter-b1-3/en/",
+        "source": "FAO Alternate Wetting and Drying"
+      },
+      {
+        "domain": "carbon",
+        "cname": "干湿交替灌溉",
+        "rship": "节约",
+        "pname": "灌溉用水",
+        "property": "FAO TECA 将 AWD 描述为低地水稻可采用的节水技术，可在灌区稻田减少用水；来源：FAO https://www.fao.org/teca/en/technologies/7939",
+        "source": "FAO Alternate Wetting and Drying"
+      },
+      {
+        "domain": "carbon",
+        "cname": "中期排水",
+        "rship": "减少",
+        "pname": "CH4",
+        "property": "FAO 气候智慧农业资料将 mid-season drainage 列为减少稻田甲烷排放的典型水分管理措施之一；来源：FAO https://www.fao.org/climate-smart-agriculture-sourcebook/production-resources/module-b1-crops/chapter-b1-3/en/",
+        "source": "FAO Climate-Smart Agriculture Sourcebook"
       }
     ]
   }

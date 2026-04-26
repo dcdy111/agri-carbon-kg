@@ -1,9 +1,5 @@
 package com.carbon.v2.api.v1.service;
 
-import com.carbon.v2.api.v1.entity.KgEdge;
-import com.carbon.v2.api.v1.entity.KgFact;
-import com.carbon.v2.api.v1.mapper.KgEdgeMapper;
-import com.carbon.v2.api.v1.mapper.KgFactMapper;
 import com.carbon.v2.config.Neo4jProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,14 +15,12 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 将“知识服务”三页使用的 graph_portal 数据集投影到 Neo4j。
- * 若资源目录不存在，再回退旧的 MySQL kg_edge / kg_fact。
  */
 @Service
 public class KgGraphNeo4jSyncService {
@@ -37,19 +31,13 @@ public class KgGraphNeo4jSyncService {
 
     private final Driver driver;
     private final Neo4jProperties neo4jProperties;
-    private final KgEdgeMapper kgEdgeMapper;
-    private final KgFactMapper kgFactMapper;
     private final ObjectMapper objectMapper;
 
     public KgGraphNeo4jSyncService(Driver driver,
                                    Neo4jProperties neo4jProperties,
-                                   KgEdgeMapper kgEdgeMapper,
-                                   KgFactMapper kgFactMapper,
                                    ObjectMapper objectMapper) {
         this.driver = driver;
         this.neo4jProperties = neo4jProperties;
-        this.kgEdgeMapper = kgEdgeMapper;
-        this.kgFactMapper = kgFactMapper;
         this.objectMapper = objectMapper;
     }
 
@@ -133,43 +121,20 @@ public class KgGraphNeo4jSyncService {
         try {
             Resource factResource = new ClassPathResource(FACT_RESOURCE);
             Resource edgeResource = new ClassPathResource(EDGE_RESOURCE);
-            if (factResource.exists() && edgeResource.exists()) {
-                List<PortalFactRow> facts = readList(factResource, new TypeReference<List<PortalFactRow>>() {
-                });
-                List<PortalEdgeRow> edges = readList(edgeResource, new TypeReference<List<PortalEdgeRow>>() {
-                });
-                if (!facts.isEmpty() || !edges.isEmpty()) {
-                    return new SyncPayload("graph_portal_resource", edges, facts);
-                }
+            if (!factResource.exists() || !edgeResource.exists()) {
+                throw new IllegalStateException("缺少 graph_portal 导入资源");
             }
+            List<PortalFactRow> facts = readList(factResource, new TypeReference<List<PortalFactRow>>() {
+            });
+            List<PortalEdgeRow> edges = readList(edgeResource, new TypeReference<List<PortalEdgeRow>>() {
+            });
+            if (facts.isEmpty() && edges.isEmpty()) {
+                throw new IllegalStateException("graph_portal 资源为空");
+            }
+            return new SyncPayload("graph_portal_resource", edges, facts);
         } catch (Exception e) {
-            log.warn("读取 graph_portal 资源失败，回退 MySQL: {}", e.getMessage());
+            throw new IllegalStateException("读取 graph_portal 资源失败: " + e.getMessage(), e);
         }
-
-        List<PortalEdgeRow> edges = new ArrayList<>();
-        for (KgEdge row : kgEdgeMapper.findAll()) {
-            PortalEdgeRow edge = new PortalEdgeRow();
-            edge.entity1 = row.getEntity1();
-            edge.entity2 = row.getEntity2();
-            edge.relation = row.getRelation();
-            edge.source = "mysql/kg_edge";
-            edge.domain = "";
-            edge.description = "";
-            edges.add(edge);
-        }
-
-        List<PortalFactRow> facts = new ArrayList<>();
-        for (KgFact row : kgFactMapper.findAll()) {
-            PortalFactRow fact = new PortalFactRow();
-            fact.domain = row.getDomain();
-            fact.cname = row.getCname();
-            fact.rship = row.getRship();
-            fact.pname = row.getPname();
-            fact.property = row.getProperty();
-            fact.source = "mysql/kg_fact";
-            facts.add(fact);
-        }
-        return new SyncPayload("mysql_fallback", edges, facts);
     }
 
     private <T> T readList(Resource resource, TypeReference<T> typeReference) throws Exception {

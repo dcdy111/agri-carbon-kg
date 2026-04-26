@@ -2,8 +2,8 @@
   <div class="operator-page">
     <section class="hero-panel">
       <div>
-        <div class="hero-eyebrow">统一算子计算工作台</div>
-        <h1>把 Agent 已接入的算子，集中放到手动计算页面</h1>
+        <div class="hero-eyebrow">算子计算中心</div>
+        <h1>集中调用平台算子，完成手动参数计算</h1>
         <p>
           左侧切换算子，中间填写参数，右侧查看结果；每次计算会自动写入当前登录用户的 MySQL 计算记录，不影响现有 AI Agent 对话模块。
         </p>
@@ -228,9 +228,9 @@
             <el-table-column prop="summary" label="摘要" min-width="180" />
             <el-table-column label="操作" min-width="128">
               <template slot-scope="scope">
-                <el-button type="text" @click="showRecordDetail(scope.row)">详情</el-button>
-                <el-button type="text" @click="loadRecordForEdit(scope.row)">编辑</el-button>
-                <el-button type="text" class="danger-text" @click="deleteRecord(scope.row)">删除</el-button>
+                <el-button type="text" @click="showRecordDetail(scope.row)">查看详情</el-button>
+                <el-button type="text" @click="loadRecordForEdit(scope.row)">载入重算</el-button>
+                <el-button type="text" class="danger-text" @click="deleteRecord(scope.row)">删除记录</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -282,7 +282,7 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="detailDialogVisible = false">关闭</el-button>
-        <el-button type="primary" @click="loadRecordForEdit(detailRecord)">载入到表单并更新</el-button>
+        <el-button type="primary" @click="loadRecordForEdit(detailRecord)">载入表单并重算</el-button>
       </div>
     </el-dialog>
   </div>
@@ -1048,10 +1048,43 @@ export default {
   width: 100%;
 }
 
+.history-table /deep/ th.el-table__cell {
+  background: #f4f8f4;
+  color: #425546;
+  font-weight: 700;
+}
+
+.history-table /deep/ td.el-table__cell {
+  color: #1f2a20;
+  background: #ffffff;
+}
+
 .history-table /deep/ .cell {
   white-space: normal;
   word-break: break-word;
   line-height: 1.6;
+  color: inherit;
+}
+
+.history-table /deep/ .el-table__row:hover td.el-table__cell {
+  background: #f7fbf7;
+}
+
+.history-table /deep/ .el-table__row .el-button--text {
+  color: #2f80ed;
+  font-weight: 600;
+}
+
+.history-table /deep/ .el-table__row .danger-text {
+  color: #d9534f !important;
+}
+
+.history-table /deep/ .el-table__empty-text {
+  color: #6e7f72;
+}
+
+.history-table /deep/ .el-table__body td:nth-child(5) .cell {
+  color: #425546;
 }
 
 .history-table /deep/ .el-table__body-wrapper {

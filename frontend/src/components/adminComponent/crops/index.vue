@@ -1,218 +1,107 @@
 <template>
-  <div
-    class="container"
-    style="padding: 0; overflow-x: hidden; overflow-y: hidden"
-  >
-    <div class="search" style="line-height: 30px">
-      <a style="padding: 10px">@碳汇信息管理</a>
-      <button
-        style="float: right"
-        class="btn btn-success"
-        @click="showAddDialog"
-        >添加</button
-      >
-      <div
-        class="input-group col-md-12"
-        style="float: right; width: 350px; padding-right: 50px"
-      >
-        <div class="input-group-btn">
-          <input
-            class="form-control"
-            type="text"
-            v-model="searchKeyword"
-            placeholder="请输入关键字"
-            @keyup.enter="searchData"
-          />
-          <button class="btn btn-primary" type="button" @click="searchData">
-            查询
-          </button>
-        </div>
+  <section class="graph-admin-notice">
+    <header class="notice-header">
+      <div>
+        <p class="eyebrow">Neo4j 图谱模式</p>
+        <h2>农作物知识维护已迁移</h2>
       </div>
-    </div>
-    <div class="width:100%" style="text-align: center">
-      <table class="table table-bordered">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>实体名</th>
-            <th>属性说明</th>
-            <th>实体关系</th>
-            <th>关联实体</th>
-            <th th:if="${session.user.role==0}">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, index) in filteredList" :key="item.id">
-            <th scope="row">{{ index + 1 }}</th>
-            <td>{{ item.cname }}</td>
-            <td>{{ item.property }}</td>
-            <td>{{ item.rship }}</td>
-            <td>{{ item.pname }}</td>
-            <td>
-              <button class="btn btn-sm btn-warning" style="margin-right: 5px;" @click="editItem(item)">修改</button>
-              <button class="btn btn-sm btn-danger" @click="deleteItem(item.id)">删除</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <router-link class="action-link" to="/userhome/knowledge/path">打开路径分析</router-link>
+    </header>
 
-    <div class="modal-footer">
-      <ul class="pagination pagination-sm">
-        <!-- 首页 -->
-        <li>
-          <a th:href="'/crops/list?pageNum=0'">首页</a>
-        </li>
-        <!-- 上一页 -->
-        <li th:if="${items.hasPrevious()}">
-          <a
-            th:href="'/crops/list?pageNum=' + ${items.previousPageable().getPageNumber()}"
-            th:text="上一页"
-          ></a>
-        </li>
-        <!-- 中间页 -->
-        <li
-          th:each="pageNum:${#numbers.sequence(0, items.getTotalPages() - 1)}"
-        >
-          <a
-            th:href="'/crops/list?pageNum=' + ${pageNum}"
-            th:text="${pageNum + 1}"
-            th:if="${pageNum ne items.pageable.getPageNumber()}"
-          ></a>
-          <a
-            th:href="'/crops/list?pageNum=' + ${pageNum}"
-            th:text="${pageNum + 1}"
-            th:if="${pageNum eq items.pageable.getPageNumber()}"
-            th:style="'font-weight:bold;background: #6faed9;'"
-          ></a>
-        </li>
-        <!-- 下一页 -->
-        <li th:if="${items.hasNext()}">
-          <a
-            th:href="'/crops/list?pageNum=' + ${items.nextPageable().getPageNumber()}"
-            th:text="下一页"
-          ></a>
-        </li>
-        <!-- 尾页 -->
-        <li>
-          <a th:href="'/crops/list?pageNum=' + ${items.getTotalPages() - 1}"
-            >尾页</a
-          >
-        </li>
-        <li>
-          <a>总条数:[[${total}]]</a>
-        </li>
-      </ul>
+    <div class="notice-grid">
+      <article class="notice-card">
+        <h3>当前状态</h3>
+        <p>旧版基于 MySQL 的知识事实维护页已停用，项目统一使用图数据库承载实体、关系和路径查询。</p>
+      </article>
+      <article class="notice-card">
+        <h3>建议流程</h3>
+        <p>新增或修订数据时，优先维护三元组数据集，再同步到 Neo4j，避免前后台数据源分裂。</p>
+      </article>
+      <article class="notice-card">
+        <h3>前台联动</h3>
+        <p>实体、关系、路径三个知识图谱页面已经直接走图查询，适合做展示和交互分析。</p>
+      </article>
     </div>
-  </div>
+  </section>
 </template>
 
 <script>
-import "@/assets/css/bootstrap.min.css";
-import axios from 'axios'
-import { API_BASE, API_PATHS } from '@/config/api.js'
-import { adminAuthHeaders } from '@/utils/adminAuth.js'
-
 export default {
-  name: "cropsPages",
-  data() {
-    return {
-      searchKeyword: '',
-      kgDomain: 'crops',
-      cropsList: []
-    };
-  },
-  async mounted() {
-    await this.reload()
-  },
-  computed: {
-    filteredList() {
-      if (!this.searchKeyword) return this.cropsList;
-      return this.cropsList.filter(item => 
-        item.cname.includes(this.searchKeyword) ||
-        item.pname.includes(this.searchKeyword) ||
-        item.property.includes(this.searchKeyword)
-      );
-    }
-  },
-  methods: {
-    async reload() {
-      try {
-        const { data } = await axios.get(`${API_BASE}${API_PATHS.ADMIN_KG_LIST}`, {
-          params: { domain: this.kgDomain },
-          headers: adminAuthHeaders(),
-        })
-        this.cropsList = data || []
-      } catch (e) {
-        alert('加载失败')
-      }
-    },
-    searchData() {},
-    async showAddDialog() {
-      const cname = prompt('请输入实体名：');
-      if (!cname) return;
-      const rship = prompt('请输入实体关系：');
-      if (!rship) return;
-      const pname = prompt('请输入关联实体：');
-      if (!pname) return;
-      const property = prompt('请输入属性说明：');
-      if (!property) return;
-      try {
-        await axios.post(`${API_BASE}${API_PATHS.ADMIN_KG_FACTS}`, {
-          domain: this.kgDomain,
-          cname,
-          rship,
-          pname,
-          property,
-        }, { headers: adminAuthHeaders() })
-        await this.reload()
-        alert('添加成功！');
-      } catch (e) {
-        alert('添加失败')
-      }
-    },
-    async editItem(item) {
-      const cname = prompt('请输入实体名：', item.cname);
-      if (cname === null) return;
-      const rship = prompt('请输入实体关系：', item.rship);
-      if (rship === null) return;
-      const pname = prompt('请输入关联实体：', item.pname);
-      if (pname === null) return;
-      const property = prompt('请输入属性说明：', item.property);
-      if (property === null) return;
-      try {
-        await axios.put(`${API_BASE}${API_PATHS.ADMIN_KG_FACTS}/${item.id}`, {
-          domain: this.kgDomain,
-          cname,
-          rship,
-          pname,
-          property,
-        }, { headers: adminAuthHeaders() })
-        await this.reload()
-        alert('修改成功！');
-      } catch (e) {
-        alert('修改失败')
-      }
-    },
-    async deleteItem(id) {
-      if (!confirm('确定要删除这条记录吗？')) return
-      try {
-        await axios.delete(`${API_BASE}${API_PATHS.ADMIN_KG_FACTS}/${id}`, { headers: adminAuthHeaders() })
-        await this.reload()
-        alert('删除成功！');
-      } catch (e) {
-        alert('删除失败')
-      }
-    }
-  }
+  name: "AdminCropsNotice",
 };
 </script>
 
 <style scoped>
-th {
-  text-align: center;
+.graph-admin-notice {
+  min-height: calc(100vh - 63px);
+  padding: 32px;
+  background: linear-gradient(180deg, #f4fbf6 0%, #eef6ff 100%);
 }
-.container {
-  /*background-color: rgba(155, 155, 155, 0.1);*/
+
+.notice-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #2f7d4d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+h2 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 28px;
+}
+
+.action-link {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #2f7d4d;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.notice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.notice-card {
+  padding: 22px;
+  border: 1px solid rgba(47, 125, 77, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 30px rgba(31, 41, 55, 0.06);
+}
+
+.notice-card h3 {
+  margin: 0 0 12px;
+  color: #111827;
+  font-size: 18px;
+}
+
+.notice-card p {
+  margin: 0;
+  color: #4b5563;
+  line-height: 1.75;
+}
+
+@media (max-width: 960px) {
+  .notice-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .notice-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

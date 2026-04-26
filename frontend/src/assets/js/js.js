@@ -51,6 +51,9 @@ function bindResize(chart) {
   const handler = () => chart.resize();
   window.addEventListener("resize", handler);
   chart.__carbonResizeBound = handler;
+  chart.resize();
+  setTimeout(() => chart.resize(), 120);
+  setTimeout(() => chart.resize(), 420);
 }
 
 function tooltipPosition(point, params, dom, rect, size) {
@@ -132,16 +135,16 @@ function initTrendChart(payload) {
       },
     },
     legend: {
-      top: 0,
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 12 },
+      top: 8,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
       data: ["碳排放总量", "同比增速"],
     },
-    grid: { left: "6%", right: "8%", top: 42, bottom: 26, containLabel: true },
+    grid: { left: "8%", right: "10%", top: 58, bottom: 26, containLabel: true },
     xAxis: {
       type: "category",
       data: trend.years || [],
       axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
-      axisLabel: { color: "rgba(255,255,255,.68)", fontSize: 11 },
+      axisLabel: { color: "rgba(255,255,255,.68)", fontSize: 10 },
       axisTick: { show: false },
     },
     yAxis: [
@@ -151,7 +154,7 @@ function initTrendChart(payload) {
         axisLine: { show: false },
         axisTick: { show: false },
         splitLine: { lineStyle: { color: "rgba(255,255,255,.08)" } },
-        axisLabel: { color: "rgba(255,255,255,.62)" },
+        axisLabel: { color: "rgba(255,255,255,.62)", fontSize: 10 },
       },
       {
         type: "value",
@@ -159,7 +162,7 @@ function initTrendChart(payload) {
         axisLine: { show: false },
         axisTick: { show: false },
         splitLine: { show: false },
-        axisLabel: { color: "rgba(255,255,255,.55)" },
+        axisLabel: { color: "rgba(255,255,255,.55)", fontSize: 10 },
       },
     ],
     series: [
@@ -232,17 +235,17 @@ function initInputOutputChart(payload) {
       },
     },
     legend: {
-      top: 2,
+      top: 10,
       left: "center",
       icon: "roundRect",
-      itemWidth: 16,
-      itemHeight: 10,
-      itemGap: 12,
+      itemWidth: 12,
+      itemHeight: 8,
+      itemGap: 8,
       width: "88%",
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 9 },
       data: legendData,
     },
-    grid: { left: "8%", right: "5%", top: 62, bottom: 20, containLabel: true },
+    grid: { left: "9%", right: "6%", top: 78, bottom: 22, containLabel: true },
     xAxis: {
       type: "category",
       data: io.years || [],
@@ -348,17 +351,17 @@ function initEfficiencyChart(payload) {
       },
     },
     legend: {
-      top: 2,
+      top: 10,
       left: "center",
       icon: "circle",
       itemWidth: 10,
-      itemHeight: 10,
-      itemGap: 12,
+      itemHeight: 8,
+      itemGap: 8,
       width: "92%",
-      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 10 },
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 9 },
       data: legendData,
     },
-    grid: { left: "8%", right: "5%", top: 62, bottom: 20, containLabel: true },
+    grid: { left: "9%", right: "6%", top: 78, bottom: 22, containLabel: true },
     xAxis: {
       type: "category",
       data: efficiency.years || [],
@@ -411,7 +414,7 @@ function initSourceChart(payload) {
       textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
       data: (source.series || []).map((item) => item.name),
     },
-    grid: { left: "20%", right: "4%", top: 42, bottom: 16, containLabel: true },
+    grid: { left: "22%", right: "8%", top: 58, bottom: 18, containLabel: true },
     xAxis: {
       type: "value",
       axisLine: { show: false },
@@ -453,7 +456,7 @@ function initRankingChart(payload) {
         return `<strong>${item?.name || ""}</strong><br/>2020年粮食生产碳排放：${formatValue(item?.value, 2)} 万吨`;
       },
     },
-    grid: { left: "18%", right: "10%", top: 20, bottom: 14, containLabel: true },
+    grid: { left: "18%", right: "14%", top: 28, bottom: 14, containLabel: true },
     xAxis: {
       type: "value",
       axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
@@ -492,12 +495,7 @@ function initRankingChart(payload) {
             { offset: 1, color: "#0ac29a" },
           ]),
         },
-        label: {
-          show: true,
-          position: "right",
-          color: "rgba(255,255,255,.8)",
-          fontSize: 10,
-        },
+        label: { show: false },
       },
     ],
   });

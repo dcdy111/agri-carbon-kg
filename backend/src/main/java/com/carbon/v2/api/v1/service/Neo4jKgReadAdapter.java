@@ -2,6 +2,7 @@ package com.carbon.v2.api.v1.service;
 
 import com.carbon.v2.api.v1.entity.KgEdge;
 import com.carbon.v2.api.v1.entity.KgFact;
+import com.carbon.v2.api.v1.dto.GraphPathStep;
 import com.carbon.v2.config.Neo4jProperties;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.Record;
@@ -182,9 +183,9 @@ public class Neo4jKgReadAdapter {
     }
 
     /**
-     * 无向最短路径；关系过滤与 {@link GraphPathService#shortestPath} 语义一致（匹配存储的 rel/rship 字符串）。
+     * 无向最短路径；关系过滤匹配存储的 rel/rship 字符串。
      */
-    public List<GraphPathService.PathStep> shortestPath(String start, String end, String relationFilter) {
+    public List<GraphPathStep> shortestPath(String start, String end, String relationFilter) {
         if (start == null || end == null || start.isEmpty() || end.isEmpty()) {
             return List.of();
         }
@@ -204,19 +205,26 @@ public class Neo4jKgReadAdapter {
                 return List.of();
             }
             Path path = res.next().get("p").asPath();
-            List<GraphPathService.PathStep> steps = new ArrayList<>();
+            List<GraphPathStep> steps = new ArrayList<>();
             List<Node> nodes = new ArrayList<>();
             path.nodes().forEach(nodes::add);
             List<Relationship> rels = new ArrayList<>();
             path.relationships().forEach(rels::add);
             for (int i = 0; i < rels.size(); i++) {
-                GraphPathService.PathStep st = new GraphPathService.PathStep();
+                GraphPathStep st = new GraphPathStep();
                 st.fromEntity = nodes.get(i).get("name").asString();
                 st.toEntity = nodes.get(i + 1).get("name").asString();
                 st.relation = relLabel(rels.get(i));
                 steps.add(st);
             }
             return steps;
+        }
+    }
+
+    public long countFacts() {
+        try (Session s = session()) {
+            Record record = s.run("MATCH ()-[r:KG_FACT]->() RETURN count(r) AS total").single();
+            return record.get("total").asLong(0L);
         }
     }
 

@@ -87,6 +87,10 @@ public class AgentChatService {
         }
     }
 
+    public Map<String, Object> calculate(Map<String, Object> body) {
+        return postForMap("/api/chat/calculate", body == null ? Collections.emptyMap() : body);
+    }
+
     private Map<String, Object> postForMap(String path, Map<String, Object> payload) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

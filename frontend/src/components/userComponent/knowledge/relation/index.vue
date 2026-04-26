@@ -1,70 +1,115 @@
 <template>
   <div class="relation-container">
-    <div class="page-header">
-      <div class="header-icon">🔗</div>
-      <div class="header-text">
-        <h2>关系查询</h2>
-        <p>查询农作物与概念之间的关联关系</p>
+    <section class="page-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Relation Query</p>
+        <h2>关系三元组检索</h2>
+        <p>按实体、关系或实体组合检索图谱边，结果同时输出表格与关系图。</p>
       </div>
-    </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span>结果条数</span>
+          <strong>{{ tableData.length }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>图谱节点</span>
+          <strong>{{ graphNodeCount }}</strong>
+        </div>
+      </div>
+    </section>
 
-    <div class="relation-content">
-      <!-- 左侧查询 -->
+    <section class="relation-content">
       <div class="query-panel">
-        <div class="field">
-          <label>实体 1（选填）</label>
-          <el-select v-model="entity1" filterable clearable allow-create default-first-option placeholder="农作物/概念" :loading="metaLoading">
-            <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
-          </el-select>
+        <div class="panel-head">
+          <h3>查询条件</h3>
+          <span>支持单实体检索或三元组组合检索</span>
         </div>
 
-        <div class="field">
-          <label>关系（选填）</label>
-          <el-select v-model="relation" filterable clearable allow-create default-first-option placeholder="关系" :loading="metaLoading">
-            <el-option v-for="r in sortedRelationList" :key="r" :label="r" :value="r" />
-          </el-select>
+        <div class="field-grid">
+          <div class="field">
+            <label>实体 1</label>
+            <el-select v-model="entity1" filterable clearable allow-create default-first-option placeholder="农作物 / 概念" :loading="metaLoading">
+              <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
+            </el-select>
+          </div>
+
+          <div class="field">
+            <label>关系</label>
+            <el-select v-model="relation" filterable clearable allow-create default-first-option placeholder="关系" :loading="metaLoading">
+              <el-option v-for="r in sortedRelationList" :key="r" :label="r" :value="r" />
+            </el-select>
+          </div>
+
+          <div class="field">
+            <label>实体 2</label>
+            <el-select v-model="entity2" filterable clearable allow-create default-first-option placeholder="农作物 / 概念" :loading="metaLoading">
+              <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
+            </el-select>
+          </div>
         </div>
 
-        <div class="field">
-          <label>实体 2（选填）</label>
-          <el-select v-model="entity2" filterable clearable allow-create default-first-option placeholder="农作物/概念" :loading="metaLoading">
-            <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
-          </el-select>
+        <div class="query-actions">
+          <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">执行关系查询</el-button>
+          <div class="quick-actions">
+            <button type="button" @click="applyPreset('奶牛', '', '')">奶牛</button>
+            <button type="button" @click="applyPreset('水稻', '种植于', '')">水稻 + 种植于</button>
+            <button type="button" @click="applyPreset('', '产生', 'CH4')">产生 + CH4</button>
+          </div>
         </div>
 
-        <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">
-          搜索
-        </el-button>
+        <div class="table-card">
+          <div class="panel-head compact">
+            <h4>关系结果</h4>
+            <span>{{ tableData.length ? '已生成关系结果' : '等待查询' }}</span>
+          </div>
 
-        <!-- 关系列表 -->
-        <div v-if="tableData.length" class="table-card">
-          <div class="table-tit">📋 关系列表</div>
-          <el-table :data="tableData" size="small" stripe>
-            <el-table-column prop="entity1" label="实体1" width="100" />
-            <el-table-column prop="relation" label="关系" width="100" />
-            <el-table-column prop="entity2" label="实体2" width="100" />
-          </el-table>
+          <div v-if="tableData.length" class="table-shell">
+            <el-table
+              :data="tableData"
+              size="small"
+              stripe
+              border
+              class="result-table"
+              :fit="true"
+              :cell-style="{ verticalAlign: 'top' }"
+              :header-cell-style="{ background: '#f4f7f2', color: '#49614f', fontWeight: '700' }"
+              @row-click="selectRow"
+            >
+              <el-table-column prop="entity1" label="实体1" min-width="90" />
+              <el-table-column prop="relation" label="关系" min-width="90" />
+              <el-table-column prop="entity2" label="实体2" min-width="120">
+                <template slot-scope="{ row }">
+                  <div class="property-cell">{{ row.entity2 }}</div>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          <div v-if="tableData.length && selectedRow" class="detail-strip">
+            <div class="detail-pill">{{ selectedRow.entity1 }} - {{ selectedRow.relation }} - {{ selectedRow.entity2 }}</div>
+            <p>当前关系可用于继续查看实体之间的连接路径与上下游关联。</p>
+          </div>
+          <div v-else class="empty-block">{{ loading ? '查询中...' : '暂无关系结果' }}</div>
         </div>
       </div>
 
-      <!-- 右侧图谱 -->
       <div class="graph-panel">
-        <div class="graph-header">
-          <span>🔍 关系图谱</span>
+        <div class="panel-head">
+          <h3>关系图谱</h3>
+          <span>拖拽、缩放、悬停查看关系</span>
         </div>
         <div id="rqGraph" class="graph-canvas"></div>
-        <div v-if="loading" class="empty-state">查询中...</div>
-        <div v-else-if="graph && graph.nodes && graph.nodes.length === 0" class="empty-state">暂无匹配数据</div>
-        <div v-else-if="!graph" class="empty-state">请先查询…</div>
+        <div v-if="!loading && (!graph || !graph.nodes || graph.nodes.length === 0)" class="empty-overlay">
+          请先执行查询以生成关系图
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script>
-import * as echarts from 'echarts'
-import axios from 'axios'
-import { API_BASE, API_PATHS } from '@/config/api.js'
+import * as echarts from 'echarts';
+import axios from 'axios';
+import { API_BASE, API_PATHS } from '@/config/api.js';
 
 export default {
   name: 'RelationQuery',
@@ -77,10 +122,11 @@ export default {
       relationList: [],
       graph: null,
       tableData: [],
+      selectedRow: null,
       loading: false,
       metaLoading: false,
       chartInstance: null
-    }
+    };
   },
   computed: {
     sortedEntityList() {
@@ -88,29 +134,34 @@ export default {
     },
     sortedRelationList() {
       return this.smartSort(this.relationList, 'relation');
+    },
+    graphNodeCount() {
+      return this.graph && this.graph.nodes ? this.graph.nodes.length : 0;
     }
   },
   mounted() {
-    this.loadMeta()
+    this.loadMeta();
   },
   methods: {
-    smartSort(list, type) {
+    smartSort(list) {
       if (!list || list.length === 0) return [];
       const priorityCrops = ['水稻', '小麦', '玉米', '大豆'];
       const priority = [];
       const others = [];
       list.forEach(item => {
-        if (priorityCrops.includes(item)) {
-          priority.push(item);
-        } else {
-          others.push(item);
-        }
+        if (priorityCrops.includes(item)) priority.push(item);
+        else others.push(item);
       });
       priority.sort((a, b) => priorityCrops.indexOf(a) - priorityCrops.indexOf(b));
       others.sort((a, b) => a.localeCompare(b, 'zh-CN'));
       return [...priority, ...others];
     },
-
+    applyPreset(entity1, relation, entity2) {
+      this.entity1 = entity1;
+      this.relation = relation;
+      this.entity2 = entity2;
+      this.doSearch();
+    },
     async loadMeta() {
       this.metaLoading = true;
       try {
@@ -126,9 +177,8 @@ export default {
         this.metaLoading = false;
       }
     },
-
     async doSearch() {
-      if (this.loading) return
+      if (this.loading) return;
       if (!this.entity1 && !this.relation && !this.entity2) {
         this.$message.warning('请至少填写一项查询条件');
         return;
@@ -152,9 +202,9 @@ export default {
         if (response.data.success) {
           const records = response.data.data || [];
           this.tableData = records;
+          this.selectedRow = records[0] || null;
           if (records.length === 0) {
             this.graph = null;
-            this.$message.info('未查询到符合条件的结果');
           } else {
             this.graph = this.buildGraphFromData(records);
             this.$nextTick(() => this.drawGraph());
@@ -162,30 +212,33 @@ export default {
         } else {
           this.$message.error(response.data.message || '查询失败');
           this.tableData = [];
+          this.selectedRow = null;
           this.graph = null;
         }
       } catch (error) {
         console.error('查询失败:', error);
         this.$message.error('查询失败，请检查网络连接');
         this.tableData = [];
+        this.selectedRow = null;
         this.graph = null;
       } finally {
         this.loading = false;
       }
     },
-
+    selectRow(row) {
+      this.selectedRow = row;
+    },
     buildGraphFromData(data) {
       const nodeMap = new Map();
       const links = [];
       data.forEach(item => {
         const { entity1, relation, entity2 } = item;
-        if (!nodeMap.has(entity1)) nodeMap.set(entity1, { id: entity1, name: entity1 });
-        if (!nodeMap.has(entity2)) nodeMap.set(entity2, { id: entity2, name: entity2 });
+        if (!nodeMap.has(entity1)) nodeMap.set(entity1, { id: entity1, name: entity1, symbolSize: 44 });
+        if (!nodeMap.has(entity2)) nodeMap.set(entity2, { id: entity2, name: entity2, symbolSize: 36 });
         links.push({ source: entity1, target: entity2, value: relation });
       });
       return { nodes: Array.from(nodeMap.values()), links };
     },
-
     drawGraph() {
       const dom = document.getElementById('rqGraph');
       if (!dom) return;
@@ -193,29 +246,34 @@ export default {
         if (this.chartInstance) this.chartInstance.clear();
         return;
       }
-      if (this.chartInstance) {
-        this.chartInstance.clear();
-      } else {
+      if (this.chartInstance) this.chartInstance.clear();
+      else {
         this.chartInstance = echarts.init(dom);
         window.addEventListener('resize', this.handleResize);
       }
+
       const option = {
-        tooltip: { formatter: p => p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}<br/>${p.data.value}` : p.data.name },
+        backgroundColor: 'transparent',
+        tooltip: {
+          formatter: p => p.dataType === 'edge'
+            ? `${p.data.source} → ${p.data.target}<br/>${p.data.value}`
+            : p.data.name
+        },
         series: [{
           type: 'graph',
           layout: 'force',
           data: this.graph.nodes,
           links: this.graph.links,
           roam: true,
-          label: { show: true, position: 'right', fontSize: 12 },
-          lineStyle: { color: '#b0c4b0', curveness: 0.3, width: 2 },
-          force: { repulsion: 600, edgeLength: [100, 200] },
-          itemStyle: { color: '#2d5a3b', borderColor: '#fff', borderWidth: 2 }
+          draggable: true,
+          label: { show: true, position: 'right', fontSize: 12, color: '#203426' },
+          lineStyle: { color: '#96ab97', curveness: 0.18, width: 2 },
+          force: { repulsion: 680, edgeLength: [100, 200] },
+          itemStyle: { color: '#2d5a3b', borderColor: '#fff', borderWidth: 2, shadowBlur: 18, shadowColor: 'rgba(34,66,43,0.16)' }
         }]
       };
       this.chartInstance.setOption(option, true);
     },
-
     handleResize() {
       if (this.chartInstance) this.chartInstance.resize();
     }
@@ -227,7 +285,7 @@ export default {
       this.chartInstance = null;
     }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -235,127 +293,268 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: transparent;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
   gap: 16px;
+  padding: 24px;
+  background: linear-gradient(180deg, #f7faf7 0%, #eef4ee 100%);
+}
+
+.page-hero,
+.query-panel,
+.graph-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(35, 68, 43, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 18px 36px rgba(29, 49, 34, 0.06);
+}
+
+.page-hero {
   padding: 20px 24px;
-  background: white;
-  border-radius: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.header-icon {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, #2d5a3b, #1a3a25);
-  border-radius: 16px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
 }
 
-.header-text h2 {
-  margin: 0 0 4px 0;
-  font-size: 20px;
-  color: #2d5a3b;
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #607564;
 }
 
-.header-text p {
+.hero-copy h2 {
   margin: 0;
+  font-size: 28px;
+  color: #173121;
+}
+
+.hero-copy p {
+  margin: 10px 0 0;
   font-size: 13px;
-  color: #8892a0;
+  color: #6b7c6f;
+  line-height: 1.7;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-card {
+  min-width: 120px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f3f7f3;
+  border: 1px solid rgba(32, 69, 47, 0.08);
+}
+
+.stat-card span {
+  display: block;
+  font-size: 12px;
+  color: #708173;
+  margin-bottom: 6px;
+}
+
+.stat-card strong {
+  font-size: 24px;
+  color: #173121;
 }
 
 .relation-content {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 16px;
   flex: 1;
   min-height: 0;
 }
 
-.query-panel {
-  width: 360px;
-  background: white;
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-  overflow-y: auto;
+.query-panel,
+.graph-panel {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.field {
-  margin-bottom: 20px;
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-head h3,
+.panel-head h4 {
+  margin: 0;
+  color: #173121;
+}
+
+.panel-head span {
+  font-size: 12px;
+  color: #718274;
+}
+
+.panel-head.compact {
+  margin-bottom: 12px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 
 .field label {
   display: block;
   margin-bottom: 8px;
   font-size: 13px;
-  font-weight: 500;
-  color: #5a6e5a;
+  font-weight: 600;
+  color: #46624d;
+}
+
+.query-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .search-btn {
   width: 100%;
-  background: linear-gradient(135deg, #2d5a3b, #1a3a25);
   border: none;
-  border-radius: 12px;
-  padding: 12px;
-  font-size: 14px;
-  font-weight: 500;
+  border-radius: 14px;
+  padding: 13px;
+  background: linear-gradient(135deg, #224833, #2e5c3d);
 }
 
-.search-btn:hover {
-  background: linear-gradient(135deg, #1a3a25, #0f2a1a);
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-actions button {
+  border: 1px solid rgba(32, 69, 47, 0.08);
+  background: #f4f8f4;
+  color: #2b4d35;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
 }
 
 .table-card {
-  margin-top: 24px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(35, 68, 43, 0.08);
+  min-height: 0;
 }
 
-.table-tit {
-  font-weight: 600;
-  color: #2d5a3b;
-  margin-bottom: 12px;
-  font-size: 14px;
+.table-shell {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid rgba(47, 77, 55, 0.08);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fcfdfb 0%, #f7faf6 100%);
+}
+
+.property-cell {
+  color: #35503e;
+  line-height: 1.7;
+  white-space: normal;
+  word-break: break-word;
+  padding: 2px 0;
+}
+
+.result-table :deep(.el-table__body td) {
+  padding: 12px 0;
+}
+
+.result-table :deep(.cell) {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.7;
+}
+
+.result-table :deep(.el-table__body-wrapper) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.detail-strip {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f4f8f2 0%, #edf5eb 100%);
+  border: 1px solid rgba(40, 79, 52, 0.08);
+}
+
+.detail-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #ffffff;
+  color: #244432;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.detail-strip p {
+  margin: 0;
+  color: #35503e;
+  line-height: 1.8;
+  font-size: 13px;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .graph-panel {
-  flex: 1;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.graph-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid #e8ece8;
-  font-size: 14px;
-  font-weight: 500;
-  color: #2d5a3b;
+  position: relative;
 }
 
 .graph-canvas {
   flex: 1;
+  min-height: 540px;
   width: 100%;
-  min-height: 400px;
 }
 
-.empty-state {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.empty-block,
+.empty-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  color: #9aae9a;
-  font-size: 14px;
+  color: #879688;
+}
+
+.empty-block {
+  min-height: 220px;
+  border-radius: 16px;
+  background: #f6faf6;
+  border: 1px dashed rgba(32, 69, 47, 0.1);
+}
+
+.empty-overlay {
+  position: absolute;
+  inset: 72px 18px 18px;
+  pointer-events: none;
+}
+
+@media (max-width: 1180px) {
+  .page-hero,
+  .relation-content {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+  }
 }
 </style>

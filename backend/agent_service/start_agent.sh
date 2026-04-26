@@ -7,6 +7,14 @@ echo "========================================"
 echo "  Agent Service 启动脚本"
 echo "========================================"
 
+if [ -z "${PIP_INDEX_URL:-}" ]; then
+  export PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
+fi
+
+if [ -z "${PIP_TRUSTED_HOST:-}" ]; then
+  export PIP_TRUSTED_HOST="pypi.tuna.tsinghua.edu.cn"
+fi
+
 if [ ! -f ".venv/bin/python" ]; then
   echo "[1/3] 创建 Python 虚拟环境..."
   python3 -m venv .venv
@@ -15,6 +23,7 @@ fi
 echo "[2/3] 安装 / 校验依赖..."
 source .venv/bin/activate
 python -m pip install --upgrade pip >/dev/null
+echo "    使用镜像源: ${PIP_INDEX_URL}"
 pip install -r requirements.txt
 
 if [ ! -f ".env" ]; then

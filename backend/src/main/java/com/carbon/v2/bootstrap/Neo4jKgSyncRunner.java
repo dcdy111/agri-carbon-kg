@@ -10,7 +10,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Neo4j 启用时，启动后全量同步 graph_portal 数据集；资源缺失时回退 MySQL。
+ * Neo4j 启用时，启动后全量同步 graph_portal 数据集。
  */
 @Component
 @Order(2000)
@@ -36,7 +36,7 @@ public class Neo4jKgSyncRunner implements ApplicationRunner {
         try {
             kgGraphNeo4jSyncService.syncFull();
         } catch (Exception e) {
-            log.warn("Neo4j 启动全量同步失败，知识图谱接口将使用 MySQL: {}", e.getMessage());
+            log.error("Neo4j 启动全量同步失败: {}", e.getMessage(), e);
         }
     }
 }

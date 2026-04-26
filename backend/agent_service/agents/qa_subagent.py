@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import copy
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -134,6 +135,48 @@ def _is_simple_web_summary_query(user_message: str) -> bool:
     summary_keywords = ("最新", "近期", "今年", "政策", "新闻", "变化", "发布", "标准", "文件")
     complex_keywords = ("对比", "比较", "原因", "影响机制", "详细分析", "综述", "路线图")
     return any(keyword in text for keyword in summary_keywords) and not any(keyword in text for keyword in complex_keywords)
+
+
+def _is_explanation_query(user_message: str) -> bool:
+    text = _safe_text(user_message)
+    if not text:
+        return False
+    explanation_keywords = ("为什么", "为何", "原因", "机制", "怎么会", "如何产生", "产生甲烷", "原理")
+    return any(keyword in text for keyword in explanation_keywords)
+
+
+def _format_condition_text(value: Any) -> str:
+    if isinstance(value, dict):
+        parts = [f"{_safe_text(key)}={_safe_text(val)}" for key, val in value.items() if _safe_text(val)]
+        return "；".join(parts)
+    if isinstance(value, list):
+        parts = [_safe_text(item) for item in value if _safe_text(item)]
+        return "；".join(parts)
+    return _safe_text(value)
+
+
+def _filter_rag_structured_for_query(user_message: str, rag_structured: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if not isinstance(rag_structured, dict):
+        return rag_structured
+
+    filtered = copy.deepcopy(rag_structured)
+    normalized_query = filtered.get("normalized_query") or {}
+    factor_matches = filtered.get("factor_matches") or []
+
+    if _is_simple_web_summary_query(user_message) and not normalized_query:
+        filtered["factor_matches"] = []
+        filtered["evidence_cards"] = []
+        filtered["triple_matches"] = []
+        filtered["entity_matches"] = []
+        filtered["hit"] = False
+        filtered["message"] = ""
+        return filtered
+
+    if _is_explanation_query(user_message) and factor_matches:
+        filtered["factor_matches"] = factor_matches[:1]
+        filtered["evidence_cards"] = (filtered.get("evidence_cards") or [])[:2]
+
+    return filtered
 
 
 def _run_rag_lookup(query: str) -> Dict[str, Any]:
@@ -394,19 +437,20 @@ def run_qa_subagent(
                 web_structured = web_future.result()
             traces["timings"]["parallel_retrieval"] = round(time.perf_counter() - stage_started_at, 4)
 
-            rag_structured = rag_result.get("structured")
+            rag_structured = _filter_rag_structured_for_query(user_message, rag_result.get("structured"))
             raw = rag_result.get("raw")
             if rag_structured and rag_structured.get("hit"):
                 traces["retrieval_rag_structured"] = rag_structured
                 traces["graph"] = build_context_graph_from_rag(rag_structured)
-                traces["evidence"] = _build_evidence_cards(rag_structured)
-                traces["calculation"] = _build_calculation_payload(rag_structured)
-                traces["answer_blocks"] = _build_answer_blocks(rag_structured)
+                traces["evidence"] = _build_evidence_cards(rag_structured, user_message)
+                traces["calculation"] = _build_calculation_payload(rag_structured, user_message)
+                traces["answer_blocks"] = _build_answer_blocks(rag_structured, user_message)
             if raw and "未找到" not in raw and "知识库中未找到" not in raw:
-                rag_content = raw
-                traces["retrieval_rag"] = raw
-                traces["sources"].append("本地知识库（rag_kb）")
-                logger.info("RAG 检索命中，长度: %d", len(raw))
+                if rag_structured and rag_structured.get("hit"):
+                    rag_content = raw
+                    traces["retrieval_rag"] = raw
+                    traces["sources"].append("本地知识库（rag_kb）")
+                    logger.info("RAG 检索命中，长度: %d", len(raw))
             web_raw = _build_direct_web_answer(web_structured or {})
             if web_raw and "离线模式" not in web_raw:
                 web_content = web_raw
@@ -423,28 +467,29 @@ def run_qa_subagent(
             stage_started_at = time.perf_counter()
             rag_result = _run_rag_lookup(retrieval_query)
             traces["timings"]["rag"] = round(time.perf_counter() - stage_started_at, 4)
-            rag_structured = rag_result.get("structured")
+            rag_structured = _filter_rag_structured_for_query(user_message, rag_result.get("structured"))
             raw = rag_result.get("raw")
             if rag_structured and rag_structured.get("hit"):
                 traces["retrieval_rag_structured"] = rag_structured
                 traces["graph"] = build_context_graph_from_rag(rag_structured)
-                traces["evidence"] = _build_evidence_cards(rag_structured)
-                traces["calculation"] = _build_calculation_payload(rag_structured)
-                traces["answer_blocks"] = _build_answer_blocks(rag_structured)
+                traces["evidence"] = _build_evidence_cards(rag_structured, user_message)
+                traces["calculation"] = _build_calculation_payload(rag_structured, user_message)
+                traces["answer_blocks"] = _build_answer_blocks(rag_structured, user_message)
             if raw and "未找到" not in raw and "知识库中未找到" not in raw:
-                rag_content = raw
-                traces["retrieval_rag"] = raw
-                traces["sources"].append("本地知识库（rag_kb）")
-                logger.info("RAG 检索命中，长度: %d", len(raw))
+                if rag_structured and rag_structured.get("hit"):
+                    rag_content = raw
+                    traces["retrieval_rag"] = raw
+                    traces["sources"].append("本地知识库（rag_kb）")
+                    logger.info("RAG 检索命中，长度: %d", len(raw))
         except Exception as e:
             logger.warning("RAG 检索失败: %s", e)
 
     # ── Step 2: 联网搜索（RAG 未命中或强制） ────────────────────────
-    if _is_direct_rag_answerable(rag_structured, force_web_search):
+    if _is_direct_rag_answerable(rag_structured, force_web_search) and not _is_explanation_query(user_message):
         traces["answer"] = _build_direct_rag_answer(rag_structured or {})
         traces["answer_blocks"] = _merge_answer_blocks(traces["answer"], traces.get("answer_blocks") or [])
         if not traces.get("evidence"):
-            traces["evidence"] = _build_evidence_cards(rag_structured or {})
+            traces["evidence"] = _build_evidence_cards(rag_structured or {}, user_message)
         return traces
 
     web_content: Optional[str] = traces.get("retrieval_web")
@@ -558,6 +603,9 @@ def _build_qa_user_prompt(
 ) -> str:
     parts = [f"用户问题：{message}"]
 
+    if _is_explanation_query(message):
+        parts.append("回答要求：这是解释型问题，请优先说明原因、机制或过程，不要只给出因子值；因子和来源只作为支撑信息。")
+
     if normalizer_result and normalizer_result.get("keywords_extracted"):
         parts.append(f"提取的关键词：{', '.join(normalizer_result['keywords_extracted'])}")
 
@@ -595,7 +643,7 @@ def _fallback_answer(message: str, rag_content: Optional[str], web_content: Opti
     return body
 
 
-def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _build_evidence_cards(rag_structured: Dict[str, Any], user_message: str = "") -> List[Dict[str, Any]]:
     cards: List[Dict[str, Any]] = []
     factor_matches = rag_structured.get("factor_matches") or []
     evidence_cards = rag_structured.get("evidence_cards") or []
@@ -636,7 +684,7 @@ def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]
                 level="strong",
                 source=_safe_text(card.get("source")),
                 source_id=_safe_text(card.get("source_id")) or _safe_text(card.get("evidence_id")),
-                condition=_safe_text(card.get("applicable_conditions")),
+                condition=_format_condition_text(card.get("applicable_conditions")),
                 link=_resolve_evidence_link(source=card.get("source"), reference=card.get("reference")),
                 priority=2,
                 tag="evidence",
@@ -726,6 +774,10 @@ def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]
             )
         )
 
+    if _is_simple_web_summary_query(user_message) and not normalized_query:
+        cards = []
+        medium_cards = []
+
     merged_cards = _merge_evidence_items(cards, medium_cards)
     if merged_cards:
         return merged_cards[:6]
@@ -744,7 +796,10 @@ def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]
     ]
 
 
-def _build_calculation_payload(rag_structured: Dict[str, Any]) -> Dict[str, Any]:
+def _build_calculation_payload(rag_structured: Dict[str, Any], user_message: str = "") -> Dict[str, Any]:
+    if _is_explanation_query(user_message) or (_is_simple_web_summary_query(user_message) and not (rag_structured.get("normalized_query") or {})):
+        return {"kind": None, "result": None, "operator": None, "error": None}
+
     factor_matches = rag_structured.get("factor_matches") or []
     if not factor_matches:
         return {"kind": None, "result": None, "operator": None, "error": None}
@@ -773,7 +828,7 @@ def _build_calculation_payload(rag_structured: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def _build_answer_blocks(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _build_answer_blocks(rag_structured: Dict[str, Any], user_message: str = "") -> List[Dict[str, Any]]:
     blocks: List[Dict[str, Any]] = []
     normalized_query = rag_structured.get("normalized_query") or {}
     if normalized_query:
@@ -781,7 +836,7 @@ def _build_answer_blocks(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]]
         blocks.append({"type": "query", "title": "归一化查询", "content": "；".join(items)})
 
     factor_matches = rag_structured.get("factor_matches") or []
-    if factor_matches:
+    if factor_matches and not _is_explanation_query(user_message) and not (_is_simple_web_summary_query(user_message) and not normalized_query):
         top = factor_matches[0]
         factor_text = top.get("factor") if top.get("factor") is not None else top.get("factor_raw")
         blocks.append(

@@ -12,7 +12,7 @@
 目标：
 1. 一次生成前端实体查询、关系查询、最短路径查询所需结构化数据；
 2. 同时生成可导入 kg_fact / kg_edge 的标准化 JSON；
-3. 只使用当前项目已准备的数据源做融合，不额外引入外部依赖。
+3. 融合本地原始数据与已固化到仓库的官方权威补充清单，不在构建时进行联网抓取。
 """
 
 from __future__ import annotations
@@ -195,10 +195,12 @@ def pick_ipcc_samples(ipcc_rows: List[Dict[str, Any]]) -> Dict[Tuple[str, str], 
 def pick_national_samples(national_rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
     samples: Dict[str, Dict[str, Any]] = {}
     patterns = {
-        "奶牛_CH4": ["奶牛", "甲烷排放因子"],
-        "猪_CH4": ["猪", "甲烷排放因子"],
-        "山羊_CH4": ["山羊", "甲烷排放因子"],
-        "绵羊_CH4": ["绵羊", "甲烷排放因子"],
+        "奶牛_CH4": ["动物肠道发酵-甲烷排放因子-奶牛"],
+        "肉牛_CH4": ["动物肠道发酵-甲烷排放因子-肉牛"],
+        "水牛_CH4": ["动物肠道发酵-甲烷排放因子-水牛"],
+        "猪_CH4": ["动物肠道发酵-甲烷排放因子-猪"],
+        "山羊_CH4": ["动物肠道发酵-甲烷排放因子-山羊"],
+        "绵羊_CH4": ["动物肠道发酵-甲烷排放因子-绵羊"],
         "氮肥_N2O": ["农用地", "氧化亚氮"],
         "尿素_CO2": ["尿素", "二氧化碳"],
     }
@@ -284,6 +286,8 @@ def build_entity_domain_rows(carbon_kb: Dict[str, Any], ipcc_samples: Dict[Tuple
     carbon_rows = [
         ("水稻种植", "产生", "CH4", "IPCC 水稻种植场景的核心温室气体为甲烷。"),
         ("农田秸秆露天焚烧", "产生", "CO2", "秸秆露天焚烧是农田碳排放的重要来源。"),
+        ("农田秸秆露天焚烧", "产生", "CH4", "农田秸秆露天焚烧会产生甲烷排放。"),
+        ("农田秸秆露天焚烧", "产生", "N2O", "农田秸秆露天焚烧会产生氧化亚氮排放。"),
         ("管理土壤直接N2O排放", "产生", "N2O", "管理土壤直接排放是农业氧化亚氮排放核心来源。"),
         ("管理土壤间接N2O排放", "产生", "N2O", "管理土壤间接排放同样会形成 N2O 排放。"),
         ("尿素施用", "产生", "CO2", "尿素施用对应二氧化碳排放过程。"),
@@ -381,6 +385,8 @@ def extend_with_agrikg(entity_rows: Dict[str, List[Dict[str, Any]]], agrikg: Dic
 def extend_with_national(entity_rows: Dict[str, List[Dict[str, Any]]], national_samples: Dict[str, Dict[str, Any]]) -> None:
     row_specs = [
         ("奶牛", "对应因子", "甲烷排放因子", "奶牛_CH4"),
+        ("肉牛", "对应因子", "甲烷排放因子", "肉牛_CH4"),
+        ("水牛", "对应因子", "甲烷排放因子", "水牛_CH4"),
         ("猪", "对应因子", "甲烷排放因子", "猪_CH4"),
         ("山羊", "对应因子", "甲烷排放因子", "山羊_CH4"),
         ("绵羊", "对应因子", "甲烷排放因子", "绵羊_CH4"),
@@ -399,6 +405,42 @@ def extend_with_national(entity_rows: Dict[str, List[Dict[str, Any]]], national_
                 "pname": pname,
                 "property": f"{summarize_national_factor(sample)}；来源：国家温室气体排放因子数据库",
                 "source": "国家温室气体排放因子数据库",
+            }
+        )
+
+        if pname == "甲烷排放因子":
+            entity_rows["carbon"].append(
+                {
+                    "domain": "carbon",
+                    "cname": cname,
+                    "rship": "肠道发酵排放",
+                    "pname": "CH4",
+                    "property": f"{summarize_national_factor(sample)}；来源：国家温室气体排放因子数据库",
+                    "source": "国家温室气体排放因子数据库",
+                }
+            )
+
+
+def extend_with_official_curated(entity_rows: Dict[str, List[Dict[str, Any]]], official_rows: List[Dict[str, Any]]) -> None:
+    for row in official_rows:
+        domain = clean_text(row.get("domain"))
+        cname = clean_text(row.get("cname"))
+        rship = clean_text(row.get("rship"))
+        pname = clean_text(row.get("pname"))
+        property_text = clean_text(row.get("property"))
+        source = clean_text(row.get("source"))
+        if not all([domain, cname, rship, pname, property_text, source]):
+            continue
+        if domain not in entity_rows:
+            continue
+        entity_rows[domain].append(
+            {
+                "domain": domain,
+                "cname": cname,
+                "rship": rship,
+                "pname": pname,
+                "property": property_text,
+                "source": source,
             }
         )
 
@@ -620,12 +662,14 @@ def main() -> None:
     national_kb_path = dataset_root / "国家温室气体排放因子数据库" / "农业相关归一化总表.json"
     agrikg_path = dataset_root / "Agriculture_KnowledgeGraph-master" / "high_quality_graph_refined.json"
     ownthink_path = dataset_root / "ownthink_v2" / "carbon_knowledge_core_refined.json"
+    official_curated_path = backend_dir / "scripts" / "graph_portal_official_curated.json"
 
     carbon_kb = load_carbon_knowledge_base(carbon_kb_path)
     ipcc_rows = load_json(ipcc_kb_path)
     national_rows = load_json(national_kb_path)
     agrikg = load_json(agrikg_path)
     ownthink = load_json(ownthink_path)
+    official_curated_rows = load_json(official_curated_path)
     ipcc_samples = pick_ipcc_samples(ipcc_rows)
     national_samples = pick_national_samples(national_rows)
 
@@ -633,6 +677,7 @@ def main() -> None:
     extend_with_ownthink(entity_rows, ownthink)
     extend_with_agrikg(entity_rows, agrikg)
     extend_with_national(entity_rows, national_samples)
+    extend_with_official_curated(entity_rows, official_curated_rows)
     for domain in entity_rows:
         entity_rows[domain] = unique_list(entity_rows[domain])
     relation_rows = build_relation_rows(entity_rows)
@@ -684,6 +729,7 @@ def main() -> None:
             "national_factor_table": str(national_kb_path),
             "agrikg_refined": str(agrikg_path),
             "ownthink_refined": str(ownthink_path),
+            "official_curated": str(official_curated_path),
         },
         "record_counts": {
             "entity_catalog": len(entity_catalog),

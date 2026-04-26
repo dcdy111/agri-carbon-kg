@@ -47,4 +47,9 @@ public class AgentPortalController {
     public Map<String, Object> operators() {
         return agentChatService.operators();
     }
+
+    @PostMapping(value = {"/api/v1/agent/calculate", "/agent/calculate"}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> calculate(@RequestBody Map<String, Object> body) {
+        return agentChatService.calculate(body);
+    }
 }

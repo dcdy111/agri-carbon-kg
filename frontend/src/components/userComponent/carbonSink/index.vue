@@ -8,14 +8,14 @@
     <div class="mainbox">
       <ul class="clearfix">
         <li>
-          <div class="boxall" style="height: 2.65rem">
+          <div class="boxall chart-panel" style="height: 2.65rem">
             <div class="panel-head panel-head-stack">
               <div class="alltitle alltitle-compact">西南四省市粮食生产碳排放</div>
               <div class="panel-note">固定对照 1997 与 2020，口径统一为粮食生产碳排放</div>
             </div>
             <div class="boxnav" id="sinkEmissionChart"></div>
           </div>
-          <div class="boxall" style="height: 5.35rem">
+          <div class="boxall chart-panel" style="height: 5.35rem">
             <div class="panel-head">
               <div class="alltitle">西南主要农作物产量</div>
               <div class="year-stepper">
@@ -69,7 +69,7 @@
               </div>
             </div>
           </div>
-          <div class="boxall" style="height: 2.95rem">
+          <div class="boxall chart-panel" style="height: 2.95rem">
             <div class="panel-head">
               <div class="alltitle">西南单位农业产值化肥投入代理对比</div>
               <div class="year-stepper">
@@ -83,7 +83,7 @@
           </div>
         </li>
         <li>
-          <div class="boxall" style="height: 3.05rem">
+          <div class="boxall chart-panel" style="height: 3.05rem">
             <div class="panel-head">
               <div class="alltitle">西南主要农作物播种面积</div>
               <div class="year-stepper">
@@ -95,14 +95,14 @@
             <div class="panel-note-inline">按年份切换播种面积结构，辅助解释产量与排放差异</div>
             <div class="boxnav" id="sinkAreaChart"></div>
           </div>
-          <div class="boxall" style="height: 2.7rem">
+          <div class="boxall chart-panel" style="height: 2.7rem">
             <div class="panel-head panel-head-stack">
               <div class="alltitle alltitle-compact">西南四省市排放来源对比</div>
               <div class="panel-note">每个省展示 1997 与 2020 两根堆叠柱，直接比较排放来源结构变化</div>
             </div>
             <div class="boxnav" id="sinkStructureChart"></div>
           </div>
-          <div class="boxall" style="height: 2.9rem">
+          <div class="boxall chart-panel" style="height: 2.9rem">
             <div class="panel-head">
               <div class="alltitle">西南畜产品产量补充对比</div>
               <div class="year-stepper">
@@ -309,6 +309,17 @@ html {
   color: rgba(255, 255, 255, 0.58);
   font-size: 0.11rem;
   line-height: 1.4;
+}
+
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-panel :deep(.boxnav) {
+  flex: 1;
+  min-height: 0;
+  height: auto;
 }
 
 .panel-head-stack .panel-note,

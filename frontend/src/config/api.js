@@ -19,23 +19,20 @@
  * - 碳交易演示 POST /api/v1/portal/carbon-trade/estimate，体 { measureType, areaMu, years, carbonPrice }
  * - 管理端（需 Header: Authorization: Bearer <access_token>，且账号 role=ADMIN）：/api/v1/admin/catalogue、kg-facts、users
  *
- * 开发联调：.env.development 中 VUE_APP_API_BASE 留空 + vue.config.js devServer.proxy 转发到 8888，可避免 CORS。
+ * 开发联调：.env.development 中 VUE_APP_API_BASE 留空 + vue.config.js devServer.proxy 转发到后端，可避免 CORS。
  * 打包预览 dist：.env.production 填完整后端地址，如 http://localhost:8888
  */
 
 /**
  * 解析后端 origin：
- * - 未设置：浏览器当前主机 + :8888（与 .env.development 一致）
- * - 显式 ""：相对路径，请求同源的 /api/v1/...（需网关/Nginx 反代到后端）
+ * - 未设置：浏览器当前主机 + :8888
+ * - 显式 ""：相对路径，请求同源的 /api/v1/...，由 devServer.proxy 或网关转发
  * - http(s)://host:port：直连该后端（生产请勿再写成 /api，避免与 API_PATHS 重复）
  */
 function resolveApiBase() {
   const v = process.env.VUE_APP_API_BASE;
   if (v === "") {
-    if (typeof window !== "undefined" && window.location && window.location.hostname) {
-      return window.location.protocol + "//" + window.location.hostname + ":8888";
-    }
-    return "http://127.0.0.1:8888";
+    return "";
   }
   if (v != null && String(v).trim() !== "") {
     return String(v).trim().replace(/\/$/, "");

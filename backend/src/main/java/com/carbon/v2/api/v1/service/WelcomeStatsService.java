@@ -2,7 +2,6 @@ package com.carbon.v2.api.v1.service;
 
 import com.carbon.v2.api.v1.mapper.CarbonKnowledgeMapper;
 import com.carbon.v2.api.v1.mapper.CropRecordMapper;
-import com.carbon.v2.api.v1.mapper.KgFactMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
@@ -13,21 +12,21 @@ import java.util.Map;
 public class WelcomeStatsService {
 
     private final CropRecordMapper cropRecordMapper;
-    private final KgFactMapper kgFactMapper;
+    private final KgQueryService kgQueryService;
     private final CarbonKnowledgeMapper carbonKnowledgeMapper;
 
     public WelcomeStatsService(CropRecordMapper cropRecordMapper,
-                               KgFactMapper kgFactMapper,
+                               KgQueryService kgQueryService,
                                CarbonKnowledgeMapper carbonKnowledgeMapper) {
         this.cropRecordMapper = cropRecordMapper;
-        this.kgFactMapper = kgFactMapper;
+        this.kgQueryService = kgQueryService;
         this.carbonKnowledgeMapper = carbonKnowledgeMapper;
     }
 
     public Map<String, Object> welcomePayload() {
         Map<String, Object> m = new LinkedHashMap<>();
         long cropN = cropRecordMapper.count();
-        long kgN = kgFactMapper.countAll();
+        long kgN = kgQueryService.countFacts();
         long ckN = carbonKnowledgeMapper.count();
         List<Map<String, String>> heroStats = List.of(
                 stat(String.valueOf(cropN), "农田测算记录"),

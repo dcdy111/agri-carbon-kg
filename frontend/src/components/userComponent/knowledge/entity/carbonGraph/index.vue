@@ -1,63 +1,93 @@
 <template>
-  <div class="kg-container">
+  <div class="kg-panel-page">
+    <section class="query-strip">
+      <div class="query-copy">
+        <p class="eyebrow">Carbon Query</p>
+        <h3>碳汇语义实体检索</h3>
+        <p>围绕稻田、种植、排放因子等碳汇概念，查看实体关系与说明字段。</p>
+      </div>
 
-    <!-- 搜索栏 -->
-    <div class="kg-search-box">
-      <span class="kg-title">@碳汇查询</span>
-
-      <el-input
-        v-model="keyword"
-        placeholder="请输入节点关键字（稻田/水稻/小麦/玉米/大豆）"
-        class="kg-input"
-        clearable
-        @keyup.enter.native="search"
-      >
-        <template slot="append">
-          <el-button type="primary" @click="search">查询</el-button>
-        </template>
-      </el-input>
-    </div>
-
-    <div class="kg-body">
-
-      <!-- 表格区 -->
-      <div class="kg-table-area">
-
-        <el-table
-          v-if="searched"
-          :data="result"
-          border
-          stripe
-          style="width: 100%"
+      <div class="query-form">
+        <el-input
+          v-model="keyword"
+          placeholder="请输入关键字，如 碳汇 / 碳源 / 土壤 / 水稻 / 大豆"
+          class="kg-input"
+          clearable
+          @keyup.enter.native="search"
         >
-          <el-table-column label="实体1" prop="entity1" width="120" show-overflow-tooltip />
-          <el-table-column label="关系" prop="relation" width="100" show-overflow-tooltip />
-          <el-table-column label="实体2" prop="entity2" width="120" show-overflow-tooltip />
+          <template slot="append">
+            <el-button type="primary" @click="search">查询</el-button>
+          </template>
+        </el-input>
+        <div class="quick-tags">
+          <button v-for="item in quickKeywords" :key="item" type="button" @click="fillKeyword(item)">{{ item }}</button>
+        </div>
+      </div>
+    </section>
 
-          <el-table-column
-            label="说明"
-            prop="description"
-            min-width="260"
-            show-overflow-tooltip
-          />
-        </el-table>
+    <section class="result-strip">
+      <div class="result-meta">
+        <span>碳汇事实 {{ result.length }} 条</span>
+        <strong>{{ searched ? '已执行查询' : '等待查询' }}</strong>
+      </div>
+      <div class="result-meta">
+        <span>图谱状态</span>
+        <strong>{{ showChart ? '已生成' : '未生成' }}</strong>
+      </div>
+    </section>
 
-        <div v-if="result.length === 0 && searched" class="empty-tip">
-          暂无数据
+    <section class="kg-body">
+      <div class="kg-table-area">
+        <div class="panel-head">
+          <h4>碳汇结果</h4>
+          <span>用于作物碳汇页面的结构化事实</span>
+        </div>
+
+        <div v-if="searched && result.length" class="table-shell">
+          <el-table
+            :data="result"
+            border
+            stripe
+            class="result-table"
+            style="width: 100%"
+            :fit="true"
+            :cell-style="{ verticalAlign: 'top' }"
+            :header-cell-style="{ background: '#f4f7f2', color: '#49614f', fontWeight: '700' }"
+            @row-click="selectRow"
+          >
+            <el-table-column label="实体1" prop="entity1" min-width="88" />
+            <el-table-column label="关系" prop="relation" min-width="72" />
+            <el-table-column label="实体2" prop="entity2" min-width="96" />
+            <el-table-column label="说明" prop="description" min-width="220">
+              <template slot-scope="{ row }">
+                <div class="property-cell">{{ row.description }}</div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <div v-if="searched && selectedRow" class="detail-strip">
+          <div class="detail-pill">{{ selectedRow.entity1 }} - {{ selectedRow.relation }} - {{ selectedRow.entity2 }}</div>
+          <p>{{ selectedRow.description }}</p>
+        </div>
+
+        <div v-if="searched && !result.length" class="empty-tip">
+          暂无匹配碳汇结果，请更换检索词。
+        </div>
+        <div v-if="!searched" class="empty-tip">
+          输入碳汇相关关键字后，这里会展示图谱事实。
         </div>
       </div>
 
-      <!-- 图谱区 -->
       <div class="kg-chart-area">
-        <div id="carbonGraphChart" v-show="showChart" style="width: 100%; height: 800px"></div>
-
-        <div v-show="!showChart" class="no-chart">
-          请先输入关键字查询...
+        <div class="panel-head">
+          <h4>碳汇图谱</h4>
+          <span>用于展示场景、作物与因子关系</span>
         </div>
+        <div id="carbonGraphChart" v-show="showChart" class="chart-host"></div>
+        <div v-show="!showChart" class="no-chart">查询后自动生成图谱</div>
       </div>
-
-    </div>
-
+    </section>
   </div>
 </template>
 
@@ -68,23 +98,33 @@ import { API_BASE, API_PATHS } from "@/config/api.js";
 
 export default {
   name: "carbonGraph",
-
   data() {
     return {
       keyword: "",
       searched: false,
       showChart: false,
       result: [],
+      selectedRow: null,
       chart: null,
+      quickKeywords: ["碳汇", "碳源", "土壤", "水稻", "大豆"],
       categories: [
-        { name: "碳汇", itemStyle: { color: "#4CAF50" } },
-        { name: "农作物", itemStyle: { color: "#2196F3" } },
-        { name: "属性", itemStyle: { color: "#FF9800" } }
+        { name: "中心实体", itemStyle: { color: "#23543a" } },
+        { name: "碳汇实体", itemStyle: { color: "#4f7f63" } },
+        { name: "关联概念", itemStyle: { color: "#cb9134" } }
       ]
     };
   },
-
   methods: {
+    normalizeRows(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.data)) return payload.data;
+      if (Array.isArray(payload?.records)) return payload.records;
+      return [];
+    },
+    fillKeyword(item) {
+      this.keyword = item;
+      this.search();
+    },
     async search() {
       if (!this.keyword.trim()) {
         this.$message.warning("请输入查询关键字");
@@ -98,31 +138,36 @@ export default {
         const response = await axios.get(`${API_BASE}${API_PATHS.CARBON_LIST_BY_KEYWORD}`, {
           params: { keyword: searchKey }
         });
+        const rows = this.normalizeRows(response.data);
 
-        if (!response.data || response.data.length === 0) {
-          this.$message.error("无数据，请尝试：稻田 / 水稻 / 小麦 / 玉米 / 大豆");
+        if (!rows.length) {
+          this.$message.error(`无数据，请尝试：${this.quickKeywords.join(" / ")}`);
           this.result = [];
+          this.selectedRow = null;
           this.showChart = false;
           return;
         }
 
-        // 转换后端数据格式
-        this.result = response.data.map(item => ({
+        this.result = rows.map(item => ({
           entity1: item.cname,
           relation: item.rship,
           entity2: item.pname,
           description: item.property
         }));
-        
+        this.selectedRow = this.result[0] || null;
+
         this.showChart = true;
-        this.$nextTick(() => this.renderGraph(searchKey, response.data));
-        
+        this.$nextTick(() => this.renderGraph(searchKey, rows));
       } catch (error) {
         console.error("查询失败:", error);
         this.$message.error("查询失败，请检查网络连接");
         this.result = [];
+        this.selectedRow = null;
         this.showChart = false;
       }
+    },
+    selectRow(row) {
+      this.selectedRow = row;
     },
 
     renderGraph(key, data) {
@@ -132,141 +177,288 @@ export default {
       if (this.chart) this.chart.dispose();
       this.chart = echarts.init(dom);
 
-      // 从后端数据构建图谱数据
       const nodes = [];
       const links = [];
       const nodeMap = new Map();
 
-      // 添加中心节点
       nodes.push({
         id: key,
         name: key,
         category: 0,
-        symbolSize: 50,
-        x: 0,
-        y: 0
+        symbolSize: 56
       });
-      nodeMap.set(key, 0);
+      nodeMap.set(key, true);
 
       data.forEach((item, index) => {
-        const nodeId = `node_${index}`;
-        
-        // 添加节点
+        const childId = `node_${index}`;
         nodes.push({
-          id: nodeId,
+          id: childId,
           name: item.cname,
           category: 1,
-          symbolSize: 30
+          symbolSize: 32
         });
-        
-        // 添加连接
-        links.push({
-          source: item.pname === key ? key : `parent_${item.pname}`,
-          target: nodeId,
-          value: item.rship
-        });
-        
-        // 如果父节点不存在，创建它
+
         if (item.pname !== key && !nodeMap.has(item.pname)) {
           nodes.push({
             id: `parent_${item.pname}`,
             name: item.pname,
-            category: 1,
-            symbolSize: 35
+            category: 2,
+            symbolSize: 36
           });
-          nodeMap.set(item.pname, nodes.length - 1);
+          nodeMap.set(item.pname, true);
         }
+
+        links.push({
+          source: item.pname === key ? key : `parent_${item.pname}`,
+          target: childId,
+          value: item.rship
+        });
       });
 
       this.chart.setOption({
-        title: {
-          text: `${key} - 碳汇关系图谱`,
-          left: "center",
-          top: 10,
-        },
-
+        backgroundColor: "transparent",
         tooltip: {
           formatter(p) {
             return p.dataType === "edge"
               ? `${p.data.source} → ${p.data.target}<br>${p.data.value}`
               : p.data.name;
-          },
+          }
         },
-
-        legend: [
-          {
-            data: this.categories.map((c) => c.name),
-            orient: "vertical",
-            left: "left",
-            top: "middle",
-          },
-        ],
-
-        series: [
-          {
-            type: "graph",
-            layout: "force",
-            data: nodes,
-            links: links,
-            categories: this.categories,
-            roam: true,
-            label: { show: true, position: "right" },
-            lineStyle: { color: "source", curveness: 0.3 },
-            force: { repulsion: 500, edgeLength: [100, 200] },
-          },
-        ],
+        legend: [{
+          data: this.categories.map(c => c.name),
+          top: 8,
+          right: 12,
+          textStyle: { color: "#47614e", fontSize: 12 }
+        }],
+        series: [{
+          type: "graph",
+          layout: "force",
+          data: nodes,
+          links,
+          categories: this.categories,
+          roam: true,
+          label: { show: true, position: "right", color: "#1f3324", fontSize: 12 },
+          lineStyle: { color: "source", curveness: 0.18, width: 2 },
+          force: { repulsion: 520, edgeLength: [90, 180] }
+        }]
       });
-    },
+    }
   },
-
   beforeDestroy() {
     if (this.chart) this.chart.dispose();
-  },
+  }
 };
 </script>
 
 <style scoped>
-/* 依旧使用统一样式 */
-.kg-container {
+.kg-panel-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  padding: 22px;
+  background: linear-gradient(180deg, #f7faf7 0%, #eef4ee 100%);
+}
+
+.query-strip,
+.result-strip,
+.kg-table-area,
+.kg-chart-area {
+  background: #ffffff;
+  border: 1px solid rgba(35, 68, 43, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 16px 32px rgba(29, 49, 34, 0.06);
+}
+
+.query-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 18px;
   padding: 20px;
-  background: #f8f9fa;
 }
 
-.kg-search-box {
-  width: 55%;
-  margin: 0 auto 25px auto;
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #607564;
+  font-weight: 700;
 }
 
-.kg-title {
-  display: block;
-  margin-bottom: 10px;
-  color: #2e7d32;
-  font-weight: bold;
-  font-size: 18px;
+.query-copy h3,
+.panel-head h4 {
+  margin: 0;
+  color: #1b3424;
 }
 
-.kg-input {
-  width: 100%;
+.query-copy p {
+  margin: 10px 0 0;
+  color: #6c7d70;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+.query-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-tags button {
+  border: 1px solid rgba(32, 69, 47, 0.1);
+  background: #f4f8f4;
+  color: #2b4d35;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.result-strip {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.result-meta {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #5f7263;
+  font-size: 13px;
+}
+
+.result-meta strong {
+  color: #183122;
 }
 
 .kg-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(360px, 0.92fr);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.kg-table-area,
+.kg-chart-area {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.panel-head {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.kg-table-area {
-  width: 48%;
+.panel-head span {
+  font-size: 12px;
+  color: #718274;
 }
 
-.kg-chart-area {
-  width: 48%;
-  text-align: center;
+.table-shell {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid rgba(47, 77, 55, 0.08);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fcfdfb 0%, #f7faf6 100%);
+}
+
+.property-cell {
+  color: #35503e;
+  line-height: 1.7;
+  white-space: normal;
+  word-break: break-word;
+  padding: 2px 0;
+}
+
+.result-table :deep(.el-table__body td) {
+  padding: 12px 0;
+}
+
+.result-table :deep(.cell) {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.7;
+}
+
+.result-table :deep(.el-table__body-wrapper) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.detail-strip {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f4f8f2 0%, #edf5eb 100%);
+  border: 1px solid rgba(40, 79, 52, 0.08);
+}
+
+.detail-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: #ffffff;
+  color: #244432;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.detail-strip p {
+  margin: 0;
+  color: #35503e;
+  line-height: 1.8;
+  font-size: 13px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.chart-host {
+  flex: 1;
+  min-height: 520px;
+  width: 100%;
 }
 
 .empty-tip,
 .no-chart {
-  padding: 120px 0;
-  color: #999;
+  flex: 1;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8b998d;
   text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .query-strip,
+  .kg-body {
+    grid-template-columns: 1fr;
+  }
+
+  .result-strip,
+  .panel-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 </style>

@@ -627,6 +627,22 @@ export default {
       }
       this.isStreaming = false
     },
+    resetCurrentPanelState() {
+      this.currentGraphData = null
+      this.currentReasoningChain = []
+      this.currentEvidence = []
+      this.currentCalculation = null
+      this.showSupportingEvidence = false
+      if (this.graphChart) {
+        this.graphChart.dispose()
+        this.graphChart = null
+      }
+      if (this.graphPreviewChart) {
+        this.graphPreviewChart.dispose()
+        this.graphPreviewChart = null
+      }
+      this.graphPreviewVisible = false
+    },
     streamAssistantReply(message, finalPayload, currentChat) {
       this.clearStreamTimer()
       const fullText = finalPayload.response || ''
@@ -764,11 +780,7 @@ export default {
       this.conversations.unshift(newChat)
       this.conversations = this.dedupeConversations(this.conversations)
       this.currentChatId = newChat.id
-      this.currentGraphData = null
-      this.currentReasoningChain = null
-      this.currentEvidence = []
-      this.currentCalculation = null
-      this.showSupportingEvidence = false
+      this.resetCurrentPanelState()
       if (this.meUserKey) {
         try {
           await saveAgentSession({ sessionId: newChat.id, userKey: this.meUserKey, title: newChat.title })
@@ -862,6 +874,8 @@ export default {
       const question = this.userInput
       this.userInput = ''
       this.loading = true
+      this.resetCurrentPanelState()
+      currentChat.panelState = null
       this.saveConversations()
       this.$nextTick(() => this.scrollToBottom())
 
@@ -1113,6 +1127,9 @@ export default {
       this.showSupportingEvidence = false
       if (this.currentGraphData) {
         this.scheduleGraphRender()
+      } else if (this.graphChart) {
+        this.graphChart.dispose()
+        this.graphChart = null
       }
     },
     formatPanelValue(value) {

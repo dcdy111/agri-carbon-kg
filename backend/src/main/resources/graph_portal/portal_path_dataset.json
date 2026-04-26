@@ -2,7 +2,7 @@
   "meta": {
     "name": "portal_path_dataset",
     "version": "1.0.0",
-    "generated_at": "2026-04-26T14:20:09",
+    "generated_at": "2026-04-26T17:02:02",
     "description": "前端最短路径查询专用数据集，可直接用于后端 BFS 或导入 Neo4j。"
   },
   "entityList": [
@@ -20,22 +20,51 @@
     "Carbon Sink",
     "Common wheat，bread wheat",
     "N2O",
+    "N2O排放水平",
     "Photosynthesis",
     "greenhouse gases",
     "methane",
     "no-tillage",
+    "中期排水",
     "二氧化碳",
+    "优化施氮",
+    "低固体含量粪污",
+    "低蛋白日粮",
     "作物",
     "作物光合作用",
+    "作物残体与畜禽粪便",
+    "保护性耕作",
     "光合作用",
+    "光合作用吸收CO2",
     "免耕",
     "免耕/少耕技术",
+    "全株青贮",
+    "养分循环",
+    "农业土壤",
     "农业措施",
     "农业概念",
     "农田秸秆露天焚烧",
+    "化石能源",
+    "化肥减量化",
+    "化肥投入",
+    "厌氧消化",
+    "可持续土壤管理",
+    "可持续管理",
+    "商业氮肥需求",
     "土壤",
+    "土壤扰动",
+    "土壤改良材料",
+    "土壤有机物输入",
     "土壤有机碳",
+    "土壤有机碳储存",
+    "土壤有机碳储量",
+    "土壤有机碳固存",
+    "土壤有机碳积累",
+    "土壤有机质",
+    "土壤有机质含量",
     "土壤碳汇",
+    "堆肥",
+    "堆肥施用",
     "大豆碳效率",
     "奶牛",
     "实体",
@@ -43,60 +72,125 @@
     "尿素",
     "尿素施用",
     "山羊",
+    "干湿交替灌溉",
+    "持续淹水条件",
+    "新型肥料",
+    "最大陆地碳库组成部分",
+    "最小土壤扰动",
+    "有机生物质热解",
+    "有机肥",
+    "有机肥与化肥结合使用",
     "有机肥施用",
+    "有机肥腐熟还田",
     "未脱皮的--稻",
+    "果园茶园",
+    "根瘤菌共生固氮",
     "根瘤菌固氮",
     "氮肥",
+    "氮肥利用效率",
     "氮肥需求",
+    "水分管理",
+    "水牛",
     "水稻碳效率",
     "水稻种植",
+    "水肥一体化",
+    "永久土壤覆盖",
     "油料作物",
+    "沼气利用",
     "温室气体",
+    "灌溉用水",
     "猪",
     "玉米碳效率",
     "甜玉米",
+    "生物炭",
+    "生物炭施用",
     "甲烷",
     "甲烷排放因子",
+    "畜禽甲烷",
+    "畜禽肠道发酵",
     "碳效",
     "碳汇",
+    "碳汇功能",
+    "碳汇类型",
     "碳源",
     "碳酰二胺",
     "碳酰胺",
     "碳酸气，碳酸酐，干冰（固态）",
     "秸秆还田",
+    "秸秆露天焚烧",
     "稻田",
+    "稻田CH4排放",
+    "稻田节水灌溉",
     "管理土壤直接N2O排放",
     "管理土壤间接N2O排放",
+    "粪污密闭处理",
+    "粪污气体收集利用",
+    "粪污甲烷减排",
+    "粪污管理",
+    "粪肥还田",
+    "精准饲喂",
     "纤维作物",
     "经济林木",
     "绵羊",
+    "绿肥",
+    "绿肥种植",
+    "绿肥还田",
+    "肉牛",
+    "肠道发酵",
     "肥料",
+    "草地土壤",
+    "草地土壤碳汇能力",
     "菽",
+    "覆盖作物",
+    "覆盖式厌氧塘",
     "谷物类",
     "豆类作物",
+    "轮牧管理",
     "间歇灌溉",
+    "陆地碳库",
     "黄大豆"
   ],
   "relationList": [
+    "主要发生于",
+    "主要来自",
+    "也来自",
     "产生",
     "作用于",
+    "依赖于",
     "促进",
     "关联",
     "具有",
+    "具有潜力",
     "减少",
     "别名",
     "别称",
+    "包括",
+    "发挥",
     "发生于",
+    "同时考虑",
     "吸收",
+    "增加",
     "定义",
     "对应",
     "对应因子",
     "对立于",
     "属于",
     "形成",
+    "影响",
+    "排放",
+    "提升",
+    "提高",
+    "替代",
+    "来源于",
+    "用于",
     "碳效率",
     "种植于",
-    "评估"
+    "肠道发酵排放",
+    "节约",
+    "评估",
+    "适用于",
+    "通过",
+    "降低"
   ],
   "edges": [
     {
@@ -352,6 +446,180 @@
       "source": "ownthink_v2"
     },
     {
+      "entity1": "光合作用",
+      "relation": "吸收",
+      "entity2": "CO2",
+      "source": "FAO Soils and the Carbon Cycle"
+    },
+    {
+      "entity1": "土壤有机碳",
+      "relation": "属于",
+      "entity2": "最大陆地碳库组成部分",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "碳源",
+      "relation": "包括",
+      "entity2": "CO2",
+      "source": "FAO Soils and the Carbon Cycle"
+    },
+    {
+      "entity1": "碳源",
+      "relation": "包括",
+      "entity2": "CH4",
+      "source": "IPCC EFDB"
+    },
+    {
+      "entity1": "碳源",
+      "relation": "包括",
+      "entity2": "N2O",
+      "source": "IPCC EFDB"
+    },
+    {
+      "entity1": "碳汇",
+      "relation": "依赖于",
+      "entity2": "光合作用",
+      "source": "NASA Carbon Cycle"
+    },
+    {
+      "entity1": "碳汇",
+      "relation": "依赖于",
+      "entity2": "土壤有机碳储存",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "碳效",
+      "relation": "同时考虑",
+      "entity2": "碳源",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "碳效",
+      "relation": "同时考虑",
+      "entity2": "碳汇",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "土壤",
+      "relation": "属于",
+      "entity2": "陆地碳库",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "可持续土壤管理",
+      "relation": "提升",
+      "entity2": "土壤有机碳储量",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "土壤碳汇",
+      "relation": "属于",
+      "entity2": "碳汇类型",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "土壤碳汇",
+      "relation": "依赖于",
+      "entity2": "土壤有机碳积累",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "保护性耕作",
+      "relation": "包括",
+      "entity2": "永久土壤覆盖",
+      "source": "FAO Conservation Agriculture"
+    },
+    {
+      "entity1": "保护性耕作",
+      "relation": "包括",
+      "entity2": "最小土壤扰动",
+      "source": "FAO Conservation Agriculture"
+    },
+    {
+      "entity1": "绿肥",
+      "relation": "属于",
+      "entity2": "覆盖作物",
+      "source": "FAO Soil Organic Cover"
+    },
+    {
+      "entity1": "畜禽甲烷",
+      "relation": "主要来自",
+      "entity2": "肠道发酵",
+      "source": "FAO Livestock and Enteric Methane"
+    },
+    {
+      "entity1": "畜禽甲烷",
+      "relation": "也来自",
+      "entity2": "粪污管理",
+      "source": "FAO Livestock and Enteric Methane"
+    },
+    {
+      "entity1": "粪污管理",
+      "relation": "排放",
+      "entity2": "CH4",
+      "source": "IPCC 2019 Refinement"
+    },
+    {
+      "entity1": "粪污管理",
+      "relation": "排放",
+      "entity2": "N2O",
+      "source": "IPCC 2019 Refinement"
+    },
+    {
+      "entity1": "生物炭",
+      "relation": "属于",
+      "entity2": "土壤改良材料",
+      "source": "FAO Biochar in Sustainable Soil Management"
+    },
+    {
+      "entity1": "生物炭",
+      "relation": "来源于",
+      "entity2": "有机生物质热解",
+      "source": "FAO Biochar in Sustainable Soil Management"
+    },
+    {
+      "entity1": "氮肥利用效率",
+      "relation": "影响",
+      "entity2": "N2O排放水平",
+      "source": "FAO Sustainable Nitrogen Management"
+    },
+    {
+      "entity1": "草地土壤",
+      "relation": "具有潜力",
+      "entity2": "土壤有机碳固存",
+      "source": "FAO Soil Carbon in Grasslands"
+    },
+    {
+      "entity1": "堆肥",
+      "relation": "属于",
+      "entity2": "有机肥",
+      "source": "FAO Composting"
+    },
+    {
+      "entity1": "堆肥",
+      "relation": "来源于",
+      "entity2": "作物残体与畜禽粪便",
+      "source": "FAO Composting"
+    },
+    {
+      "entity1": "有机肥",
+      "relation": "包括",
+      "entity2": "堆肥",
+      "source": "FAO Composting"
+    },
+    {
+      "entity1": "水分管理",
+      "relation": "影响",
+      "entity2": "稻田CH4排放",
+      "source": "IPCC Good Practice Guidance"
+    },
+    {
+      "entity1": "稻田CH4排放",
+      "relation": "主要发生于",
+      "entity2": "持续淹水条件",
+      "source": "FAO Methane in Livestock and Rice Systems"
+    },
+    {
       "entity1": "水稻种植",
       "relation": "产生",
       "entity2": "CH4",
@@ -361,6 +629,18 @@
       "entity1": "农田秸秆露天焚烧",
       "relation": "产生",
       "entity2": "CO2",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "农田秸秆露天焚烧",
+      "relation": "产生",
+      "entity2": "CH4",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "农田秸秆露天焚烧",
+      "relation": "产生",
+      "entity2": "N2O",
       "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
     },
     {
@@ -424,9 +704,45 @@
       "source": "国家温室气体排放因子数据库"
     },
     {
+      "entity1": "奶牛",
+      "relation": "肠道发酵排放",
+      "entity2": "CH4",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "肉牛",
+      "relation": "对应因子",
+      "entity2": "甲烷排放因子",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "肉牛",
+      "relation": "肠道发酵排放",
+      "entity2": "CH4",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "水牛",
+      "relation": "对应因子",
+      "entity2": "甲烷排放因子",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "水牛",
+      "relation": "肠道发酵排放",
+      "entity2": "CH4",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
       "entity1": "猪",
       "relation": "对应因子",
       "entity2": "甲烷排放因子",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "猪",
+      "relation": "肠道发酵排放",
+      "entity2": "CH4",
       "source": "国家温室气体排放因子数据库"
     },
     {
@@ -436,10 +752,286 @@
       "source": "国家温室气体排放因子数据库"
     },
     {
+      "entity1": "山羊",
+      "relation": "肠道发酵排放",
+      "entity2": "CH4",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
       "entity1": "绵羊",
       "relation": "对应因子",
       "entity2": "甲烷排放因子",
       "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "绵羊",
+      "relation": "肠道发酵排放",
+      "entity2": "CH4",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "水稻",
+      "relation": "通过",
+      "entity2": "光合作用吸收CO2",
+      "source": "FAO Soils and the Carbon Cycle"
+    },
+    {
+      "entity1": "小麦",
+      "relation": "通过",
+      "entity2": "光合作用吸收CO2",
+      "source": "FAO Soils and the Carbon Cycle"
+    },
+    {
+      "entity1": "玉米",
+      "relation": "通过",
+      "entity2": "光合作用吸收CO2",
+      "source": "FAO Soils and the Carbon Cycle"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "通过",
+      "entity2": "光合作用吸收CO2",
+      "source": "FAO Soils and the Carbon Cycle"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "通过",
+      "entity2": "根瘤菌共生固氮",
+      "source": "FAO Biological Nitrogen Fixation"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "减少",
+      "entity2": "商业氮肥需求",
+      "source": "FAO Biological Nitrogen Fixation"
+    },
+    {
+      "entity1": "稻田节水灌溉",
+      "relation": "减少",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "有机肥腐熟还田",
+      "relation": "降低",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "水肥一体化",
+      "relation": "提高",
+      "entity2": "氮肥利用效率",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "新型肥料",
+      "relation": "提高",
+      "entity2": "氮肥利用效率",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "有机肥与化肥结合使用",
+      "relation": "减少",
+      "entity2": "化肥投入",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "精准饲喂",
+      "relation": "降低",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "低蛋白日粮",
+      "relation": "降低",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "全株青贮",
+      "relation": "降低",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "粪污密闭处理",
+      "relation": "减少",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "粪污密闭处理",
+      "relation": "减少",
+      "entity2": "N2O",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "保护性耕作",
+      "relation": "提升",
+      "entity2": "土壤有机质含量",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "绿肥种植",
+      "relation": "提升",
+      "entity2": "土壤有机质含量",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "果园茶园",
+      "relation": "发挥",
+      "entity2": "碳汇功能",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "农业土壤",
+      "relation": "具有潜力",
+      "entity2": "土壤有机碳固存",
+      "source": "FAO GSOCseq"
+    },
+    {
+      "entity1": "可持续管理",
+      "relation": "促进",
+      "entity2": "土壤有机碳固存",
+      "source": "FAO GSOCseq"
+    },
+    {
+      "entity1": "秸秆还田",
+      "relation": "提升",
+      "entity2": "土壤有机碳储量",
+      "source": "FAO Conservation Agriculture"
+    },
+    {
+      "entity1": "秸秆还田",
+      "relation": "减少",
+      "entity2": "秸秆露天焚烧",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "保护性耕作",
+      "relation": "提升",
+      "entity2": "土壤有机碳储量",
+      "source": "FAO Conservation Agriculture"
+    },
+    {
+      "entity1": "保护性耕作",
+      "relation": "减少",
+      "entity2": "土壤扰动",
+      "source": "FAO Conservation Agriculture"
+    },
+    {
+      "entity1": "绿肥种植",
+      "relation": "增加",
+      "entity2": "土壤有机物输入",
+      "source": "FAO Soil Organic Cover"
+    },
+    {
+      "entity1": "绿肥还田",
+      "relation": "提升",
+      "entity2": "土壤有机碳储量",
+      "source": "FAO Global Soil Partnership"
+    },
+    {
+      "entity1": "土壤碳汇",
+      "relation": "依赖于",
+      "entity2": "可持续土壤管理",
+      "source": "FAO Soil Carbon Sequestration"
+    },
+    {
+      "entity1": "畜禽肠道发酵",
+      "relation": "产生",
+      "entity2": "CH4",
+      "source": "FAO Livestock and Enteric Methane"
+    },
+    {
+      "entity1": "粪污气体收集利用",
+      "relation": "减少",
+      "entity2": "CH4",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "粪污气体收集利用",
+      "relation": "减少",
+      "entity2": "N2O",
+      "source": "农业农村减排固碳实施方案（农业农村部）"
+    },
+    {
+      "entity1": "厌氧消化",
+      "relation": "用于",
+      "entity2": "粪污甲烷减排",
+      "source": "EPA AgSTAR"
+    },
+    {
+      "entity1": "生物炭施用",
+      "relation": "提升",
+      "entity2": "土壤有机碳储量",
+      "source": "FAO Biochar in Sustainable Soil Management"
+    },
+    {
+      "entity1": "沼气利用",
+      "relation": "替代",
+      "entity2": "化石能源",
+      "source": "EPA AgSTAR"
+    },
+    {
+      "entity1": "覆盖式厌氧塘",
+      "relation": "适用于",
+      "entity2": "低固体含量粪污",
+      "source": "EPA AgSTAR"
+    },
+    {
+      "entity1": "优化施氮",
+      "relation": "减少",
+      "entity2": "N2O",
+      "source": "FAO Nitrous Oxide Report"
+    },
+    {
+      "entity1": "化肥减量化",
+      "relation": "提高",
+      "entity2": "氮肥利用效率",
+      "source": "到2025年化肥减量化行动方案（农业农村部）"
+    },
+    {
+      "entity1": "轮牧管理",
+      "relation": "提升",
+      "entity2": "草地土壤碳汇能力",
+      "source": "FAO Soil Carbon in Grasslands"
+    },
+    {
+      "entity1": "堆肥施用",
+      "relation": "增加",
+      "entity2": "土壤有机质",
+      "source": "FAO Composting"
+    },
+    {
+      "entity1": "粪肥还田",
+      "relation": "提升",
+      "entity2": "土壤有机质",
+      "source": "FAO Importance of Soil Organic Matter"
+    },
+    {
+      "entity1": "粪肥还田",
+      "relation": "促进",
+      "entity2": "养分循环",
+      "source": "FAO Composting"
+    },
+    {
+      "entity1": "干湿交替灌溉",
+      "relation": "减少",
+      "entity2": "CH4",
+      "source": "FAO Alternate Wetting and Drying"
+    },
+    {
+      "entity1": "干湿交替灌溉",
+      "relation": "节约",
+      "entity2": "灌溉用水",
+      "source": "FAO Alternate Wetting and Drying"
+    },
+    {
+      "entity1": "中期排水",
+      "relation": "减少",
+      "entity2": "CH4",
+      "source": "FAO Climate-Smart Agriculture Sourcebook"
     },
     {
       "entity1": "水稻",

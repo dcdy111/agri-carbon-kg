@@ -1,6 +1,6 @@
 package com.carbon.v2.api.v1.controller;
 
-import com.carbon.v2.api.v1.service.GraphPathService;
+import com.carbon.v2.api.v1.dto.GraphPathStep;
 import com.carbon.v2.api.v1.service.KgQueryService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -38,7 +38,7 @@ public class GraphPathPortalController {
             @RequestParam("startEntity") String startEntity,
             @RequestParam("endEntity") String endEntity,
             @RequestParam(value = "relationType", required = false) String relationType) {
-        List<GraphPathService.PathStep> steps = kgQueryService.shortestPath(startEntity, endEntity, relationType);
+        List<GraphPathStep> steps = kgQueryService.shortestPath(startEntity, endEntity, relationType);
         List<Map<String, Object>> data = steps.stream().map(s -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("fromEntity", s.fromEntity);

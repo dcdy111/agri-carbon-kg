@@ -1,65 +1,88 @@
 <template>
   <div class="path-container">
-    <div class="page-header">
-      <div class="header-icon">🛤️</div>
-      <div class="header-text">
-        <h2>最短路径查询</h2>
-        <p>查询农作物之间的关联路径</p>
+    <section class="page-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Path Query</p>
+        <h2>最短路径发现</h2>
+        <p>在图谱中查找两个实体之间的最短连接路径，查看它们之间的关联链路。</p>
       </div>
-    </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span>路径长度</span>
+          <strong>{{ pathData.length }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>节点数量</span>
+          <strong>{{ graphNodeCount }}</strong>
+        </div>
+      </div>
+    </section>
 
-    <div class="path-content">
-      <!-- 左侧查询 -->
+    <section class="path-content">
       <div class="query-panel">
-        <div class="field">
-          <label>起点</label>
-          <el-select v-model="start" filterable clearable allow-create default-first-option placeholder="请选择或输入农作物" :loading="metaLoading">
-            <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
-          </el-select>
+        <div class="panel-head">
+          <h3>查询条件</h3>
+          <span>输入起点、终点，可选限制关系类型</span>
         </div>
 
-        <div class="field">
-          <label>终点</label>
-          <el-select v-model="end" filterable clearable allow-create default-first-option placeholder="请选择或输入农作物" :loading="metaLoading">
-            <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
-          </el-select>
+        <div class="field-grid">
+          <div class="field">
+            <label>起点</label>
+            <el-select v-model="start" filterable clearable allow-create default-first-option placeholder="请选择或输入实体" :loading="metaLoading">
+              <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
+            </el-select>
+          </div>
+
+          <div class="field">
+            <label>终点</label>
+            <el-select v-model="end" filterable clearable allow-create default-first-option placeholder="请选择或输入实体" :loading="metaLoading">
+              <el-option v-for="e in sortedEntityList" :key="e" :label="e" :value="e" />
+            </el-select>
+          </div>
+
+          <div class="field">
+            <label>关系过滤</label>
+            <el-select v-model="relation" filterable clearable allow-create default-first-option placeholder="留空表示不限" :loading="metaLoading">
+              <el-option v-for="r in sortedRelationList" :key="r" :label="r" :value="r" />
+            </el-select>
+          </div>
         </div>
 
-        <div class="field">
-          <label>关系（选填）</label>
-          <el-select v-model="relation" filterable clearable allow-create default-first-option placeholder="请选择或输入关系，留空表示不限" :loading="metaLoading">
-            <el-option v-for="r in sortedRelationList" :key="r" :label="r" :value="r" />
-          </el-select>
+        <div class="query-actions">
+          <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">执行路径查询</el-button>
+          <div class="quick-actions">
+            <button type="button" @click="applyPreset('水稻', '稻田', '')">水稻 → 稻田</button>
+            <button type="button" @click="applyPreset('奶牛', 'CH4', '')">奶牛 → CH4</button>
+            <button type="button" @click="applyPreset('玉米', '谷物类', '')">玉米 → 谷物类</button>
+          </div>
         </div>
 
-        <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">
-          搜索路径
-        </el-button>
-
-        <div v-if="pathDesc" class="path-card">
-          <div class="path-tit">📌 最短路径</div>
-          <div class="path-txt">{{ pathDesc }}</div>
+        <div class="path-card">
+          <div class="panel-head compact">
+            <h4>路径说明</h4>
+            <span>{{ pathData.length ? '已生成最短路径' : '等待查询' }}</span>
+          </div>
+          <div v-if="pathDesc" class="path-txt">{{ pathDesc }}</div>
+          <div v-else class="empty-block">{{ loading ? '查询中...' : '暂无路径结果' }}</div>
         </div>
       </div>
 
-      <!-- 右侧图谱 -->
       <div class="graph-panel">
-        <div class="graph-header">
-          <span>🗺️ 路径图谱</span>
+        <div class="panel-head">
+          <h3>路径图谱</h3>
+          <span>高亮展示从起点到终点的最短链路</span>
         </div>
         <div id="spGraph" class="graph-canvas"></div>
-        <div v-if="loading" class="empty-state">查询中...</div>
-        <div v-else-if="noDataFound" class="empty-state">暂无数据</div>
-        <div v-else-if="!graph && !loading" class="empty-state">请先查询…</div>
+        <div v-if="!loading && !graph" class="empty-overlay">请先查询路径</div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script>
-import * as echarts from 'echarts'
-import axios from 'axios'
-import { API_BASE, API_PATHS } from '@/config/api.js'
+import * as echarts from 'echarts';
+import axios from 'axios';
+import { API_BASE, API_PATHS } from '@/config/api.js';
 
 export default {
   name: 'ShortestPath',
@@ -77,7 +100,7 @@ export default {
       loading: false,
       noDataFound: false,
       chartInstance: null
-    }
+    };
   },
   computed: {
     sortedEntityList() {
@@ -85,10 +108,13 @@ export default {
     },
     sortedRelationList() {
       return this.smartSort(this.relationList);
+    },
+    graphNodeCount() {
+      return this.graph && this.graph.nodes ? this.graph.nodes.length : 0;
     }
   },
   mounted() {
-    this.loadMeta()
+    this.loadMeta();
   },
   methods: {
     smartSort(list) {
@@ -97,17 +123,19 @@ export default {
       const priority = [];
       const others = [];
       list.forEach(item => {
-        if (priorityCrops.includes(item)) {
-          priority.push(item);
-        } else {
-          others.push(item);
-        }
+        if (priorityCrops.includes(item)) priority.push(item);
+        else others.push(item);
       });
       priority.sort((a, b) => priorityCrops.indexOf(a) - priorityCrops.indexOf(b));
       others.sort((a, b) => a.localeCompare(b, 'zh-CN'));
       return [...priority, ...others];
     },
-
+    applyPreset(start, end, relation) {
+      this.start = start;
+      this.end = end;
+      this.relation = relation;
+      this.doSearch();
+    },
     async loadMeta() {
       this.metaLoading = true;
       try {
@@ -123,7 +151,6 @@ export default {
         this.metaLoading = false;
       }
     },
-
     async doSearch() {
       if (!this.start || !this.end) {
         this.$message.warning('请选择起点和终点');
@@ -156,16 +183,16 @@ export default {
         console.error('查询失败:', error);
         this.$message.error('查询失败，请检查网络连接');
         this.clearResult();
+      } finally {
+        this.loading = false;
       }
-      this.loading = false;
     },
-
     clearResult() {
       this.pathData = [];
       this.pathDesc = '';
       this.graph = null;
+      if (this.chartInstance) this.chartInstance.clear();
     },
-
     buildPathDescription() {
       if (!this.pathData || this.pathData.length === 0) {
         this.pathDesc = '';
@@ -177,17 +204,16 @@ export default {
       });
       this.pathDesc = desc;
     },
-
     drawPath() {
       if (!this.pathData || this.pathData.length === 0) return;
       const nodes = [];
       const links = [];
       const nodeSet = new Set();
-      nodes.push({ id: this.start, name: this.start });
+      nodes.push({ id: this.start, name: this.start, symbolSize: 46, itemStyle: { color: '#2d5a3b' } });
       nodeSet.add(this.start);
       this.pathData.forEach(step => {
         if (!nodeSet.has(step.toEntity)) {
-          nodes.push({ id: step.toEntity, name: step.toEntity });
+          nodes.push({ id: step.toEntity, name: step.toEntity, symbolSize: 38, itemStyle: { color: '#d39a36' } });
           nodeSet.add(step.toEntity);
         }
         links.push({ source: step.fromEntity, target: step.toEntity, value: step.relation });
@@ -195,32 +221,34 @@ export default {
       this.graph = { nodes, links };
       this.drawGraph();
     },
-
     drawGraph() {
       const dom = document.getElementById('spGraph');
-      if (!dom) return;
+      if (!dom || !this.graph) return;
       if (this.chartInstance) this.chartInstance.dispose();
       this.chartInstance = echarts.init(dom);
-      const { nodes, links } = this.graph;
-      nodes.forEach(n => { n.itemStyle = { color: '#ff9800' }; n.symbolSize = 50; });
       const option = {
-        tooltip: { formatter: p => p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}<br/>${p.data.value}` : p.data.name },
+        backgroundColor: 'transparent',
+        tooltip: {
+          formatter: p => p.dataType === 'edge'
+            ? `${p.data.source} → ${p.data.target}<br/>${p.data.value}`
+            : p.data.name
+        },
         series: [{
           type: 'graph',
           layout: 'force',
-          data: nodes,
-          links: links,
+          data: this.graph.nodes,
+          links: this.graph.links,
           roam: true,
-          label: { show: true, position: 'inside', fontSize: 14, fontWeight: 'bold' },
-          edgeLabel: { show: true, formatter: '{c}', fontSize: 12 },
-          lineStyle: { color: '#2d5a3b', curveness: 0.2, width: 2 },
-          force: { repulsion: 800, edgeLength: [120, 200] }
+          draggable: true,
+          label: { show: true, position: 'inside', fontSize: 13, fontWeight: 'bold', color: '#fff' },
+          edgeLabel: { show: true, formatter: '{c}', fontSize: 12, color: '#425747', backgroundColor: 'rgba(255,255,255,0.88)', padding: [4, 8], borderRadius: 999 },
+          lineStyle: { color: '#2d5a3b', curveness: 0.16, width: 2.5 },
+          force: { repulsion: 860, edgeLength: [130, 220] }
         }]
       };
       this.chartInstance.setOption(option);
       window.addEventListener('resize', this.handleResize);
     },
-
     handleResize() {
       if (this.chartInstance) this.chartInstance.resize();
     }
@@ -232,7 +260,7 @@ export default {
       this.chartInstance = null;
     }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -240,137 +268,216 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: transparent;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
   gap: 16px;
+  padding: 24px;
+  background: linear-gradient(180deg, #f7faf7 0%, #eef4ee 100%);
+}
+
+.page-hero,
+.query-panel,
+.graph-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(35, 68, 43, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 18px 36px rgba(29, 49, 34, 0.06);
+}
+
+.page-hero {
   padding: 20px 24px;
-  background: white;
-  border-radius: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.header-icon {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, #2d5a3b, #1a3a25);
-  border-radius: 16px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
 }
 
-.header-text h2 {
-  margin: 0 0 4px 0;
-  font-size: 20px;
-  color: #2d5a3b;
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #607564;
 }
 
-.header-text p {
+.hero-copy h2 {
   margin: 0;
+  font-size: 28px;
+  color: #173121;
+}
+
+.hero-copy p {
+  margin: 10px 0 0;
   font-size: 13px;
-  color: #8892a0;
+  color: #6b7c6f;
+  line-height: 1.7;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-card {
+  min-width: 120px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f3f7f3;
+  border: 1px solid rgba(32, 69, 47, 0.08);
+}
+
+.stat-card span {
+  display: block;
+  font-size: 12px;
+  color: #708173;
+  margin-bottom: 6px;
+}
+
+.stat-card strong {
+  font-size: 24px;
+  color: #173121;
 }
 
 .path-content {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 16px;
   flex: 1;
   min-height: 0;
 }
 
-.query-panel {
-  width: 360px;
-  background: white;
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-  overflow-y: auto;
+.query-panel,
+.graph-panel {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.field {
-  margin-bottom: 20px;
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-head h3,
+.panel-head h4 {
+  margin: 0;
+  color: #173121;
+}
+
+.panel-head span {
+  font-size: 12px;
+  color: #718274;
+}
+
+.panel-head.compact {
+  margin-bottom: 12px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 
 .field label {
   display: block;
   margin-bottom: 8px;
   font-size: 13px;
-  font-weight: 500;
-  color: #5a6e5a;
+  font-weight: 600;
+  color: #46624d;
+}
+
+.query-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .search-btn {
   width: 100%;
-  background: linear-gradient(135deg, #2d5a3b, #1a3a25);
   border: none;
-  border-radius: 12px;
-  padding: 12px;
-  font-size: 14px;
-  font-weight: 500;
+  border-radius: 14px;
+  padding: 13px;
+  background: linear-gradient(135deg, #224833, #2e5c3d);
 }
 
-.search-btn:hover {
-  background: linear-gradient(135deg, #1a3a25, #0f2a1a);
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-actions button {
+  border: 1px solid rgba(32, 69, 47, 0.08);
+  background: #f4f8f4;
+  color: #2b4d35;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
 }
 
 .path-card {
-  margin-top: 24px;
-  padding: 16px;
-  background: #e8f5e9;
-  border-radius: 12px;
-}
-
-.path-tit {
-  font-weight: 600;
-  color: #2d5a3b;
-  margin-bottom: 8px;
-  font-size: 13px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(35, 68, 43, 0.08);
 }
 
 .path-txt {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f4f8f4;
+  color: #223928;
   font-size: 13px;
-  color: #333;
+  line-height: 1.8;
   word-break: break-all;
 }
 
 .graph-panel {
-  flex: 1;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   position: relative;
-}
-
-.graph-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid #e8ece8;
-  font-size: 14px;
-  font-weight: 500;
-  color: #2d5a3b;
 }
 
 .graph-canvas {
   flex: 1;
+  min-height: 540px;
   width: 100%;
-  min-height: 400px;
 }
 
-.empty-state {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.empty-block,
+.empty-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  color: #9aae9a;
-  font-size: 14px;
+  color: #879688;
+}
+
+.empty-block {
+  min-height: 180px;
+  border-radius: 16px;
+  background: #f6faf6;
+  border: 1px dashed rgba(32, 69, 47, 0.1);
+}
+
+.empty-overlay {
+  position: absolute;
+  inset: 72px 18px 18px;
+  pointer-events: none;
+}
+
+@media (max-width: 1180px) {
+  .page-hero,
+  .path-content {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+  }
 }
 </style>
