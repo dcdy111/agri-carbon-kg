@@ -40,10 +40,6 @@ function getPayload() {
   return window.__PORTAL_CARBON_MAP__ || {};
 }
 
-function getState() {
-  return (getPayload().state || {});
-}
-
 function useChart(id) {
   const el = document.getElementById(id);
   if (!el) return null;
@@ -401,78 +397,87 @@ function initRankingChart(payload) {
 }
 
 function initMapChart(payload) {
-  const chart = useChart("map_1");
-  if (!chart) return;
-  const selectedYear = String(getState().selectedMapYear || payload.mapYears?.[payload.mapYears.length - 1] || 2020);
+  const chart1997 = useChart("map_1997");
+  const chart2020 = useChart("map_2020");
+  if (!chart1997 || !chart2020) return;
   const mapInfo = payload.charts?.provinceMap || {};
-  const mapData = mapInfo.valuesByYear?.[selectedYear] || [];
-  const topSpots = mapData.slice(0, 6).map((item) => ({
-    name: item.name,
-    value: (PROVINCE_CENTER[item.name] || []).concat(item.value),
-  })).filter((item) => item.value.length === 3);
-  chart.setOption({
-    tooltip: {
-      trigger: "item",
-      confine: true,
-      position: tooltipPosition,
-      extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
-      formatter(params) {
-        const value = Array.isArray(params.value) ? params.value[2] : params.value;
-        return `${params.name}<br/>${selectedYear}：${value || 0} 万吨`;
+  const yearKeys = (payload.mapYears || [1997, 2020]).map(String);
+  const sharedMax = Math.max(
+    ...yearKeys.flatMap((year) => (mapInfo.valuesByYear?.[year] || []).map((item) => item.value)),
+    1
+  );
+
+  function buildOption(year) {
+    const mapData = mapInfo.valuesByYear?.[year] || [];
+    const topSpots = mapData
+      .slice(0, 4)
+      .map((item) => ({
+        name: item.name,
+        value: (PROVINCE_CENTER[item.name] || []).concat(item.value),
+      }))
+      .filter((item) => item.value.length === 3);
+    return {
+      tooltip: {
+        trigger: "item",
+        confine: true,
+        position: tooltipPosition,
+        extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
+        formatter(params) {
+          const value = Array.isArray(params.value) ? params.value[2] : params.value;
+          return `${params.name}<br/>${year}：${value || 0} 万吨`;
+        },
       },
-    },
-    visualMap: {
-      min: 0,
-      max: Math.max(...mapData.map((item) => item.value), 1),
-      calculable: false,
-      show: false,
-      inRange: { color: ["#123f7a", "#1da2ff", "#9ce5ff"] },
-    },
-    geo: {
-      map: "china",
-      roam: false,
-      zoom: 1.12,
-      label: { show: false },
-      itemStyle: {
-        areaColor: "#173866",
-        borderColor: "#6ad8ff",
-        borderWidth: 1,
-        shadowColor: "rgba(36,126,255,.18)",
-        shadowBlur: 8,
+      visualMap: {
+        min: 0,
+        max: sharedMax,
+        calculable: false,
+        show: false,
+        inRange: { color: ["#123f7a", "#1da2ff", "#9ce5ff"] },
       },
-      emphasis: {
+      geo: {
+        map: "china",
+        roam: false,
+        zoom: 1.02,
         label: { show: false },
-        itemStyle: { areaColor: "#38a9ff" },
-      },
-    },
-    series: [
-      {
-        name: "全国粮食生产碳排放",
-        type: "map",
-        geoIndex: 0,
-        data: mapData,
-      },
-      {
-        name: "高排放省份",
-        type: "effectScatter",
-        coordinateSystem: "geo",
-        data: topSpots,
-        symbolSize(val) {
-          return Math.max(8, Math.min(18, val[2] / 320));
+        itemStyle: {
+          areaColor: "#173866",
+          borderColor: "#6ad8ff",
+          borderWidth: 1,
+          shadowColor: "rgba(36,126,255,.18)",
+          shadowBlur: 8,
         },
-        rippleEffect: { scale: 4, brushType: "stroke" },
-        itemStyle: { color: "#ffe36c", shadowBlur: 12, shadowColor: "rgba(255,227,108,.5)" },
-        label: {
-          show: false,
-          position: "right",
-          formatter: "{b}",
-          color: "#fff",
-          fontSize: 11,
+        emphasis: {
+          label: { show: false },
+          itemStyle: { areaColor: "#38a9ff" },
         },
       },
-    ],
-  });
-  bindResize(chart);
+      series: [
+        {
+          name: `全国粮食生产碳排放 ${year}`,
+          type: "map",
+          geoIndex: 0,
+          data: mapData,
+        },
+        {
+          name: `高排放省份 ${year}`,
+          type: "effectScatter",
+          coordinateSystem: "geo",
+          data: topSpots,
+          symbolSize(val) {
+            return Math.max(7, Math.min(15, val[2] / 360));
+          },
+          rippleEffect: { scale: 3, brushType: "stroke" },
+          itemStyle: { color: "#ffe36c", shadowBlur: 10, shadowColor: "rgba(255,227,108,.45)" },
+          label: { show: false },
+        },
+      ],
+    };
+  }
+
+  chart1997.setOption(buildOption("1997"));
+  chart2020.setOption(buildOption("2020"));
+  bindResize(chart1997);
+  bindResize(chart2020);
 }
 
 export function initCarbonMapCharts() {

@@ -9,33 +9,19 @@
       <ul class="clearfix">
         <li>
           <div class="boxall" style="height: 2.65rem">
-            <div class="panel-head">
-              <div class="alltitle">西南四省市粮食生产碳排放对比</div>
-              <div class="year-switch">
-                <button
-                  v-for="year in emissionYears"
-                  :key="'emission-' + year"
-                  :class="['year-pill', { active: selectedEmissionYear === year }]"
-                  @click="updateYear('emission', year)"
-                >
-                  {{ year }}
-                </button>
-              </div>
+            <div class="panel-head panel-head-stack">
+              <div class="alltitle alltitle-compact">西南四省市粮食生产碳排放</div>
+              <div class="panel-note">固定对照 1997 与 2020，口径为粮食生产碳排放</div>
             </div>
             <div class="boxnav" id="sinkEmissionChart"></div>
           </div>
           <div class="boxall" style="height: 5.35rem">
             <div class="panel-head">
               <div class="alltitle">西南主要农作物产量</div>
-              <div class="year-switch">
-                <button
-                  v-for="year in cropYears"
-                  :key="'crop-' + year"
-                  :class="['year-pill', { active: selectedCropYear === year }]"
-                  @click="updateYear('crop', year)"
-                >
-                  {{ year }}
-                </button>
+              <div class="year-stepper">
+                <button class="step-btn" :disabled="!canShiftYear(cropYears, selectedCropYear, -1)" @click="shiftYear('crop', cropYears, -1)">‹</button>
+                <span class="step-label">{{ selectedCropYear }}</span>
+                <button class="step-btn" :disabled="!canShiftYear(cropYears, selectedCropYear, 1)" @click="shiftYear('crop', cropYears, 1)">›</button>
               </div>
             </div>
             <div class="boxnav boxnav-tall" id="sinkCropChart"></div>
@@ -67,24 +53,28 @@
             </div>
           </div>
           <div class="boxall map-panel" style="height: 3.55rem">
-            <div class="panel-head">
-              <div class="alltitle">西南区域放大版图</div>
-              <div class="map-note">按 {{ selectedEmissionYear }} 年粮食生产碳排放着色，悬停查看省份数据</div>
+            <div class="panel-head panel-head-stack">
+              <div class="alltitle">西南区域双时点版图</div>
+              <div class="map-note">左侧 1997，右侧 2020，悬停查看省份数据</div>
             </div>
-            <div class="boxnav map-nav" id="southwestMap"></div>
+            <div class="boxnav map-compare-nav">
+              <div class="map-mini-panel">
+                <div class="mini-label">1997</div>
+                <div class="map-nav" id="southwestMap1997"></div>
+              </div>
+              <div class="map-mini-panel">
+                <div class="mini-label">2020</div>
+                <div class="map-nav" id="southwestMap2020"></div>
+              </div>
+            </div>
           </div>
           <div class="boxall" style="height: 2.95rem">
             <div class="panel-head">
               <div class="alltitle">单位农业产值化肥投入代理图</div>
-              <div class="year-switch">
-                <button
-                  v-for="year in efficiencyYears"
-                  :key="'eff-' + year"
-                  :class="['year-pill', { active: selectedEfficiencyYear === year }]"
-                  @click="updateYear('efficiency', year)"
-                >
-                  {{ year }}
-                </button>
+              <div class="year-stepper">
+                <button class="step-btn" :disabled="!canShiftYear(efficiencyYears, selectedEfficiencyYear, -1)" @click="shiftYear('efficiency', efficiencyYears, -1)">‹</button>
+                <span class="step-label">{{ selectedEfficiencyYear }}</span>
+                <button class="step-btn" :disabled="!canShiftYear(efficiencyYears, selectedEfficiencyYear, 1)" @click="shiftYear('efficiency', efficiencyYears, 1)">›</button>
               </div>
             </div>
             <div class="boxnav" id="sinkEfficiencyChart"></div>
@@ -94,47 +84,28 @@
           <div class="boxall" style="height: 3.05rem">
             <div class="panel-head">
               <div class="alltitle">西南主要农作物播种面积</div>
-              <div class="year-switch">
-                <button
-                  v-for="year in areaYears"
-                  :key="'area-' + year"
-                  :class="['year-pill', { active: selectedAreaYear === year }]"
-                  @click="updateYear('area', year)"
-                >
-                  {{ year }}
-                </button>
+              <div class="year-stepper">
+                <button class="step-btn" :disabled="!canShiftYear(areaYears, selectedAreaYear, -1)" @click="shiftYear('area', areaYears, -1)">‹</button>
+                <span class="step-label">{{ selectedAreaYear }}</span>
+                <button class="step-btn" :disabled="!canShiftYear(areaYears, selectedAreaYear, 1)" @click="shiftYear('area', areaYears, 1)">›</button>
               </div>
             </div>
             <div class="boxnav" id="sinkAreaChart"></div>
           </div>
           <div class="boxall" style="height: 2.7rem">
-            <div class="panel-head">
-              <div class="alltitle">西南四省市排放来源结构</div>
-              <div class="year-switch">
-                <button
-                  v-for="year in emissionYears"
-                  :key="'structure-' + year"
-                  :class="['year-pill', { active: selectedEmissionYear === year }]"
-                  @click="updateYear('emission', year)"
-                >
-                  {{ year }}
-                </button>
-              </div>
+            <div class="panel-head panel-head-stack">
+              <div class="alltitle alltitle-compact">西南四省市排放来源对比</div>
+              <div class="panel-note">每个省展示 1997 与 2020 两根堆叠柱，直接比较结构变化</div>
             </div>
             <div class="boxnav" id="sinkStructureChart"></div>
           </div>
           <div class="boxall" style="height: 2.9rem">
             <div class="panel-head">
               <div class="alltitle">西南畜产品产量补充视图</div>
-              <div class="year-switch">
-                <button
-                  v-for="year in livestockYears"
-                  :key="'live-' + year"
-                  :class="['year-pill', { active: selectedLivestockYear === year }]"
-                  @click="updateYear('livestock', year)"
-                >
-                  {{ year }}
-                </button>
+              <div class="year-stepper">
+                <button class="step-btn" :disabled="!canShiftYear(livestockYears, selectedLivestockYear, -1)" @click="shiftYear('livestock', livestockYears, -1)">‹</button>
+                <span class="step-label">{{ selectedLivestockYear }}</span>
+                <button class="step-btn" :disabled="!canShiftYear(livestockYears, selectedLivestockYear, 1)" @click="shiftYear('livestock', livestockYears, 1)">›</button>
               </div>
             </div>
             <div class="boxnav" id="sinkLivestockChart"></div>
@@ -231,6 +202,26 @@ export default {
       if (type === "livestock") this.selectedLivestockYear = year;
       this.renderCharts();
     },
+    canShiftYear(years, currentYear, delta) {
+      const index = years.indexOf(currentYear);
+      const nextIndex = index + delta;
+      return index !== -1 && nextIndex >= 0 && nextIndex < years.length;
+    },
+    shiftYear(type, years, delta) {
+      const index = years.indexOf(
+        type === "crop"
+          ? this.selectedCropYear
+          : type === "area"
+            ? this.selectedAreaYear
+            : type === "efficiency"
+              ? this.selectedEfficiencyYear
+              : this.selectedLivestockYear
+      );
+      if (index === -1) return;
+      const nextIndex = index + delta;
+      if (nextIndex < 0 || nextIndex >= years.length) return;
+      this.updateYear(type, years[nextIndex]);
+    },
     async loadPayload() {
       const { data } = await axios.get(`${API_BASE}${API_PATHS.PORTAL_CARBON_SINK}`);
       this.payload = data;
@@ -268,34 +259,89 @@ html {
 }
 
 .panel-head {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.12rem;
   min-height: 0.72rem;
 }
 
-.year-switch {
+.panel-head-stack {
   display: flex;
-  gap: 0.06rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   justify-content: flex-start;
-  margin-top: 0.05rem;
+  gap: 0.02rem;
 }
 
-.year-pill {
+:deep(.alltitle) {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.28;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow: visible;
+  text-overflow: clip;
+  padding-right: 0.08rem;
+}
+
+:deep(.alltitle-compact) {
+  font-size: 0.18rem;
+}
+
+.panel-note,
+.map-note {
+  flex: 0 0 3rem;
+  max-width: 3rem;
+  min-width: 2.4rem;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.12rem;
+  line-height: 1.45;
+}
+
+.panel-head-stack .panel-note,
+.panel-head-stack .map-note {
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+  text-align: right;
+  font-size: 0.11rem;
+}
+
+.year-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.06rem;
+  flex-shrink: 0;
+}
+
+.step-btn {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(10, 28, 48, 0.55);
-  color: rgba(255, 255, 255, 0.72);
-  padding: 0.03rem 0.12rem;
-  border-radius: 999px;
-  font-size: 0.13rem;
+  color: rgba(255, 255, 255, 0.78);
   cursor: pointer;
   transition: 0.2s ease;
+  line-height: 1;
 }
 
-.year-pill.active {
-  background: #87f5c6;
-  color: #0b2337;
-  border-color: transparent;
-  box-shadow: 0 0 16px rgba(135, 245, 198, 0.24);
+.step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.step-label {
+  min-width: 0.62rem;
+  padding: 0.04rem 0.12rem;
+  border-radius: 999px;
+  background: rgba(135, 245, 198, 0.18);
+  border: 1px solid rgba(135, 245, 198, 0.28);
+  color: #95ffd2;
+  font-size: 0.13rem;
+  text-align: center;
 }
 
 .summary-box {
@@ -341,8 +387,7 @@ html {
 }
 
 .map-note {
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 0.13rem;
+  margin-left: auto;
 }
 
 .boxnav {
@@ -352,5 +397,47 @@ html {
 .map-nav,
 .boxnav-tall {
   height: calc(100% - 0.82rem) !important;
+}
+
+.map-compare-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.12rem;
+  height: calc(100% - 0.82rem) !important;
+}
+
+.map-mini-panel {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgba(116, 203, 255, 0.12);
+  background: linear-gradient(180deg, rgba(9, 33, 54, 0.28), rgba(11, 73, 104, 0.08));
+}
+
+.mini-label {
+  position: absolute;
+  top: 0.08rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 0.03rem 0.12rem;
+  border-radius: 999px;
+  background: rgba(7, 28, 46, 0.76);
+  border: 1px solid rgba(116, 203, 255, 0.18);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.12rem;
+}
+
+@media (max-width: 1600px) {
+  :deep(.alltitle) {
+    font-size: 0.18rem;
+  }
+
+  .panel-note,
+  .map-note {
+    flex-basis: 2.5rem;
+    max-width: 2.5rem;
+    min-width: 2rem;
+    font-size: 0.11rem;
+  }
 }
 </style>

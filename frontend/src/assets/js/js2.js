@@ -68,14 +68,24 @@ function getYearValue(group, yearKey, region, indicator) {
 function initEmissionChart(payload) {
   const chart = useChart("sinkEmissionChart");
   if (!chart) return;
-  const selectedYear = String(getState().selectedEmissionYear || payload.emissionYears?.[payload.emissionYears.length - 1] || 2020);
-  const data = payload.charts?.emissionComparison?.valuesByYear?.[selectedYear] || [];
+  const baseYear = String(payload.emissionYears?.[0] || 1997);
+  const latestYear = String(payload.emissionYears?.[payload.emissionYears.length - 1] || 2020);
+  const baseData = payload.charts?.emissionComparison?.valuesByYear?.[baseYear] || [];
+  const latestData = payload.charts?.emissionComparison?.valuesByYear?.[latestYear] || [];
+  const regions = latestData.map((item) => item.name);
+  const baseMap = Object.fromEntries(baseData.map((item) => [item.name, item.value]));
   chart.setOption({
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-    grid: { left: "8%", right: "6%", top: 32, bottom: 18, containLabel: true },
+    legend: {
+      top: 0,
+      right: 0,
+      textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
+      data: [baseYear, latestYear],
+    },
+    grid: { left: "8%", right: "6%", top: 44, bottom: 18, containLabel: true },
     xAxis: {
       type: "category",
-      data: data.map((item) => item.name),
+      data: regions,
       axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
       axisTick: { show: false },
       axisLabel: { color: "rgba(255,255,255,.7)" },
@@ -89,9 +99,20 @@ function initEmissionChart(payload) {
     },
     series: [
       {
+        name: baseYear,
         type: "bar",
-        data: data.map((item) => item.value),
-        barWidth: "44%",
+        data: regions.map((name) => baseMap[name] || 0),
+        barMaxWidth: 16,
+        itemStyle: {
+          borderRadius: [6, 6, 0, 0],
+          color: "rgba(93, 164, 255, 0.75)",
+        },
+      },
+      {
+        name: latestYear,
+        type: "bar",
+        data: latestData.map((item) => item.value),
+        barMaxWidth: 16,
         itemStyle: {
           borderRadius: [6, 6, 0, 0],
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
@@ -191,10 +212,11 @@ function initAreaChart(payload) {
 function initStructureChart(payload) {
   const chart = useChart("sinkStructureChart");
   if (!chart) return;
-  const selectedYear = String(getState().selectedEmissionYear || payload.emissionYears?.[payload.emissionYears.length - 1] || 2020);
-  const structure = payload.charts?.emissionStructure?.valuesByYear?.[selectedYear] || {};
+  const years = (payload.emissionYears || [1997, 2020]).map(String);
+  const structureByYear = payload.charts?.emissionStructure?.valuesByYear || {};
   const sources = ["农资投入", "土地利用", "秸秆焚烧", "水稻生长过程"];
   const colors = ["#43c7ff", "#65e6a3", "#ffc96b", "#ff8c8c"];
+  const categories = SOUTHWEST.flatMap((region) => years.map((year) => `${region}\n${year}`));
   chart.setOption({
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
     legend: {
@@ -205,10 +227,10 @@ function initStructureChart(payload) {
     grid: { left: "12%", right: "5%", top: 42, bottom: 18, containLabel: true },
     xAxis: {
       type: "category",
-      data: SOUTHWEST,
+      data: categories,
       axisLine: { lineStyle: { color: "rgba(255,255,255,.16)" } },
       axisTick: { show: false },
-      axisLabel: { color: "rgba(255,255,255,.68)" },
+      axisLabel: { color: "rgba(255,255,255,.68)", fontSize: 10, interval: 0 },
     },
     yAxis: {
       type: "value",
@@ -221,9 +243,11 @@ function initStructureChart(payload) {
       name: source,
       type: "bar",
       stack: "source",
-      barMaxWidth: 16,
+      barMaxWidth: 12,
       itemStyle: { color: colors[index % colors.length] },
-      data: SOUTHWEST.map((region) => structure?.[region]?.[source] || 0),
+      data: SOUTHWEST.flatMap((region) =>
+        years.map((year) => structureByYear?.[year]?.[region]?.[source] || 0)
+      ),
     })),
   });
   bindResize(chart);
@@ -344,108 +368,94 @@ function initLivestockChart(payload) {
 }
 
 function initSouthwestMap(payload) {
-  const chart = useChart("southwestMap");
-  if (!chart) return;
-  const selectedYear = String(getState().selectedEmissionYear || payload.emissionYears?.[payload.emissionYears.length - 1] || 2020);
-  const comparison = payload.charts?.emissionComparison?.valuesByYear?.[selectedYear] || [];
-  const dataByName = {};
-  comparison.forEach((item) => {
-    dataByName[item.name] = item.value;
-  });
-  const mapData = SOUTHWEST.map((name) => ({ name, value: dataByName[name] || 0 }));
-  const scatter = SOUTHWEST.map((name) => ({
-    name,
-    value: (PROVINCE_CENTER[name] || []).concat(dataByName[name] || 0),
-  }));
-  chart.setOption({
-    tooltip: {
-      confine: true,
-      position: tooltipPosition,
-      extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
-      formatter(params) {
-        const value = Array.isArray(params.value) ? params.value[2] : params.value;
-        return `${params.name}<br/>${selectedYear}：${value || 0} 万吨`;
-      },
-    },
-    visualMap: {
-      min: 0,
-      max: Math.max(...mapData.map((item) => item.value), 1),
-      show: false,
-      inRange: { color: ["#21426d", "#1ea6ff", "#ffd56a"] },
-    },
-    geo: {
-      map: "china",
-      roam: false,
-      center: [103.6, 28.5],
-      zoom: 2.55,
-      label: { show: false },
-      itemStyle: {
-        areaColor: "rgba(14,30,55,0.02)",
-        borderColor: "rgba(141,198,255,.06)",
-        borderWidth: 0.5,
-      },
-      emphasis: { itemStyle: { areaColor: "#22538a" } },
-      regions: SOUTHWEST.map((name) => ({
-        name,
-        itemStyle: {
-          areaColor: "#1f8fff",
-          borderColor: "#9fe2ff",
-          borderWidth: 1.3,
-          shadowBlur: 18,
-          shadowColor: "rgba(31,143,255,.35)",
+  const chart1997 = useChart("southwestMap1997");
+  const chart2020 = useChart("southwestMap2020");
+  if (!chart1997 || !chart2020) return;
+  const years = (payload.emissionYears || [1997, 2020]).map(String);
+  const valuesByYear = payload.charts?.emissionComparison?.valuesByYear || {};
+  const sharedMax = Math.max(
+    ...years.flatMap((year) => (valuesByYear?.[year] || []).map((item) => item.value)),
+    1
+  );
+
+  function buildOption(selectedYear) {
+    const comparison = valuesByYear?.[selectedYear] || [];
+    const dataByName = {};
+    comparison.forEach((item) => {
+      dataByName[item.name] = item.value;
+    });
+    const mapData = SOUTHWEST.map((name) => ({ name, value: dataByName[name] || 0 }));
+    const scatter = SOUTHWEST.map((name) => ({
+      name,
+      value: (PROVINCE_CENTER[name] || []).concat(dataByName[name] || 0),
+    }));
+    return {
+      tooltip: {
+        confine: true,
+        position: tooltipPosition,
+        extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
+        formatter(params) {
+          const value = Array.isArray(params.value) ? params.value[2] : params.value;
+          return `${params.name}<br/>${selectedYear}：${value || 0} 万吨`;
         },
+      },
+      visualMap: {
+        min: 0,
+        max: sharedMax,
+        show: false,
+        inRange: { color: ["#21426d", "#1ea6ff", "#ffd56a"] },
+      },
+      geo: {
+        map: "china",
+        roam: false,
+        center: [103.6, 28.5],
+        zoom: 2.12,
         label: { show: false },
-      })).concat([
-        {
-          name: "西藏",
-          itemStyle: { areaColor: "rgba(14,30,55,0.02)", borderColor: "rgba(141,198,255,.04)" },
-          label: { show: false },
+        itemStyle: {
+          areaColor: "rgba(14,30,55,0.02)",
+          borderColor: "rgba(141,198,255,.06)",
+          borderWidth: 0.5,
         },
-        {
-          name: "广西",
-          itemStyle: { areaColor: "rgba(14,30,55,0.02)", borderColor: "rgba(141,198,255,.04)" },
+        emphasis: { itemStyle: { areaColor: "#22538a" } },
+        regions: SOUTHWEST.map((name) => ({
+          name,
+          itemStyle: {
+            areaColor: "#1f8fff",
+            borderColor: "#9fe2ff",
+            borderWidth: 1.3,
+            shadowBlur: 18,
+            shadowColor: "rgba(31,143,255,.35)",
+          },
           label: { show: false },
-        },
-        {
-          name: "湖南",
-          itemStyle: { areaColor: "rgba(14,30,55,0.02)", borderColor: "rgba(141,198,255,.04)" },
-          label: { show: false },
-        },
-        {
-          name: "湖北",
-          itemStyle: { areaColor: "rgba(14,30,55,0.02)", borderColor: "rgba(141,198,255,.04)" },
-          label: { show: false },
-        },
-      ]),
-    },
-    series: [
-      {
-        name: "西南地区粮食生产碳排放",
-        type: "map",
-        geoIndex: 0,
-        data: mapData,
+        })),
       },
-      {
-        name: "西南省市",
-        type: "effectScatter",
-        coordinateSystem: "geo",
-        data: scatter,
-        symbolSize(val) {
-          return Math.max(10, val[2] / 140);
+      series: [
+        {
+          name: `西南地区粮食生产碳排放 ${selectedYear}`,
+          type: "map",
+          geoIndex: 0,
+          data: mapData,
         },
-        rippleEffect: { scale: 4, brushType: "stroke" },
-        itemStyle: { color: "#ffe36c", shadowBlur: 14, shadowColor: "rgba(255,227,108,.45)" },
-        label: {
-          show: false,
-          position: "right",
-          formatter: "{b}",
-          color: "#fff",
-          fontSize: 11,
+        {
+          name: `西南省市 ${selectedYear}`,
+          type: "effectScatter",
+          coordinateSystem: "geo",
+          data: scatter,
+          symbolSize(val) {
+            return Math.max(9, val[2] / 170);
+          },
+          rippleEffect: { scale: 3, brushType: "stroke" },
+          itemStyle: { color: "#ffe36c", shadowBlur: 14, shadowColor: "rgba(255,227,108,.45)" },
+          label: { show: false },
         },
-      },
-    ],
-  });
-  bindResize(chart);
+      ],
+    };
+  }
+
+  chart1997.setOption(buildOption(years[0]));
+  chart2020.setOption(buildOption(years[1] || years[0]));
+  bindResize(chart1997);
+  bindResize(chart2020);
 }
 
 export function initCarbonSinkCharts() {

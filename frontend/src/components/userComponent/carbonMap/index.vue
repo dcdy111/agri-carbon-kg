@@ -45,20 +45,21 @@
           </div>
           <div class="map">
             <div class="map-toolbar">
-              <span class="toolbar-title">省级碳排放地图</span>
-              <div class="year-switch">
-                <button
-                  v-for="year in mapYears"
-                  :key="year"
-                  :class="['year-pill', { active: selectedMapYear === year }]"
-                  @click="selectMapYear(year)"
-                >
-                  {{ year }}
-                </button>
+              <span class="toolbar-title">省级碳排放双时点地图</span>
+              <span class="toolbar-badge">1997 vs 2020</span>
+            </div>
+            <div class="map-subtitle">口径为粮食生产碳排放，不代表全部农业系统总碳排放</div>
+            <div class="map-compare">
+              <div class="map-pane">
+                <div class="pane-label">1997 基期分布</div>
+                <div class="map4 compare-map" id="map_1997"></div>
+              </div>
+              <div class="map-pane">
+                <div class="pane-label">2020 当前分布</div>
+                <div class="map4 compare-map" id="map_2020"></div>
               </div>
             </div>
-            <div class="map-caption">全国粮食生产碳排放省级对比（万吨），悬停查看省份数据</div>
-            <div class="map4" id="map_1"></div>
+            <div class="map-caption">左右对照全国省级粮食生产碳排放分布（万吨），悬停查看省份数据</div>
           </div>
         </li>
         <li>
@@ -98,7 +99,6 @@ export default {
       currentTime: "",
       timer: null,
       payload: null,
-      selectedMapYear: 2020,
     };
   },
   computed: {
@@ -144,22 +144,14 @@ export default {
       if (!this.payload) return;
       window.__PORTAL_CARBON_MAP__ = {
         ...this.payload,
-        state: {
-          selectedMapYear: this.selectedMapYear,
-        },
       };
       const { initCarbonMapCharts } = await import("@/assets/js/js.js");
       await this.$nextTick();
       initCarbonMapCharts();
     },
-    selectMapYear(year) {
-      this.selectedMapYear = year;
-      this.renderCharts();
-    },
     async loadPayload() {
       const { data } = await axios.get(`${API_BASE}${API_PATHS.PORTAL_CARBON_MAP}`);
       this.payload = data;
-      this.selectedMapYear = data?.mapYears?.[data.mapYears.length - 1] || 2020;
       await this.renderCharts();
     },
   },
@@ -224,27 +216,52 @@ html {
   letter-spacing: 0.02rem;
 }
 
-.year-switch {
-  display: flex;
-  gap: 0.08rem;
-}
-
-.year-pill {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(14, 39, 67, 0.6);
-  color: rgba(255, 255, 255, 0.72);
+.toolbar-badge {
   padding: 0.04rem 0.14rem;
   border-radius: 999px;
-  font-size: 0.15rem;
-  cursor: pointer;
-  transition: 0.2s ease;
+  border: 1px solid rgba(123, 230, 255, 0.28);
+  background: rgba(7, 31, 53, 0.78);
+  color: #8feeff;
+  font-size: 0.14rem;
 }
 
-.year-pill.active {
-  color: #06223f;
-  background: #7be6ff;
-  border-color: transparent;
-  box-shadow: 0 0 18px rgba(123, 230, 255, 0.3);
+.map-subtitle {
+  position: absolute;
+  top: 0.56rem;
+  left: 0.2rem;
+  z-index: 8;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.12rem;
+}
+
+.map-compare {
+  position: absolute;
+  inset: 0.92rem 0.18rem 0.58rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.14rem;
+  z-index: 4;
+}
+
+.map-pane {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgba(112, 199, 255, 0.12);
+  background: linear-gradient(180deg, rgba(5, 20, 35, 0.32), rgba(5, 20, 35, 0.14));
+}
+
+.pane-label {
+  position: absolute;
+  top: 0.08rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0.04rem 0.14rem;
+  border-radius: 999px;
+  background: rgba(6, 23, 43, 0.76);
+  border: 1px solid rgba(112, 199, 255, 0.18);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.13rem;
 }
 
 .map-caption {
@@ -268,5 +285,9 @@ html {
   left: 0;
   top: 0;
   margin-top: 0;
+}
+
+:deep(.compare-map) {
+  height: 100%;
 }
 </style>
