@@ -90,7 +90,11 @@
         <div v-for="(msg, idx) in currentMessages" :key="idx" class="message" :class="msg.role">
           <div class="message-avatar">{{ msg.role === 'user' ? meInitial : 'AI' }}</div>
           <div class="message-content">
-            <div class="message-text" :class="{ streaming: !!msg.isStreaming }">{{ msg.content }}</div>
+            <div
+              class="message-text rich-text"
+              :class="{ streaming: !!msg.isStreaming }"
+              v-html="renderRichText(msg.content)"
+            ></div>
             <div v-if="msg.role === 'assistant' && msg.meta && msg.meta.answerBlocks && msg.meta.answerBlocks.length" class="message-blocks">
               <div
                 v-for="(block, blockIdx) in msg.meta.answerBlocks"
@@ -99,7 +103,7 @@
                 :class="`answer-block-${block.type || 'default'}`"
               >
                 <div class="answer-block-title">{{ block.title || '结果' }}</div>
-                <div class="answer-block-content">{{ block.content }}</div>
+                <div class="answer-block-content rich-text" v-html="renderRichText(block.content)"></div>
               </div>
             </div>
           </div>
@@ -963,6 +967,57 @@ export default {
       }
       return map[status] || '完成'
     },
+    escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    },
+    renderRichText(text) {
+      const source = String(text || '').replace(/\r\n/g, '\n')
+      if (!source.trim()) return ''
+
+      const lines = source.split('\n')
+      let html = ''
+      let inList = false
+
+      const closeListIfNeeded = () => {
+        if (inList) {
+          html += '</ul>'
+          inList = false
+        }
+      }
+
+      const renderInline = (value) => this.escapeHtml(value)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim()
+        if (!line) {
+          closeListIfNeeded()
+          continue
+        }
+
+        const bulletMatch = line.match(/^([-*•]|\d+\.)\s+(.+)$/)
+        if (bulletMatch) {
+          if (!inList) {
+            html += '<ul>'
+            inList = true
+          }
+          html += `<li>${renderInline(bulletMatch[2])}</li>`
+          continue
+        }
+
+        closeListIfNeeded()
+        html += `<p>${renderInline(line)}</p>`
+      }
+
+      closeListIfNeeded()
+      return html
+    },
     getNodeColor(node) {
       const type = node.type || node.entity_type || ''
       if (type.includes('地区')) return '#7dbb91'
@@ -1352,6 +1407,40 @@ export default {
   line-height: 1.5;
   font-size: 14px;
   white-space: pre-wrap;
+}
+
+.rich-text :deep(p) {
+  margin: 0 0 8px;
+}
+
+.rich-text :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.rich-text :deep(ul) {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.rich-text :deep(li) {
+  margin: 0 0 6px;
+}
+
+.rich-text :deep(li:last-child) {
+  margin-bottom: 0;
+}
+
+.rich-text :deep(strong) {
+  font-weight: 700;
+  color: #223f2c;
+}
+
+.rich-text :deep(code) {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(45, 90, 59, 0.08);
+  font-size: 12px;
+  color: #23402d;
 }
 
 .message-text.streaming::after {
