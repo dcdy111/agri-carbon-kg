@@ -35,10 +35,10 @@
             <div class="quota-bar">
               <div class="quota-fill" :style="{ width: quotaUsedPercent + '%' }"></div>
             </div>
-            <span>剩余 {{ quotaRemaining }}/{{ userCard.quotaLimit }} 次（今日报告）</span>
+            <span>剩余 {{ quotaRemaining }}/{{ userCard.quotaLimit }} 次（今日问答）</span>
           </div>
           <div class="user-quota user-quota-tokens" v-if="userCard.llmTokensLeft != null">
-            <span class="token-hint">LLM 额度约 {{ llmTokensHint }}</span>
+            <span class="token-hint">模型调用额度约 {{ llmTokensHint }}</span>
           </div>
         </div>
       </div>
@@ -189,10 +189,10 @@ export default {
       const tier = (this.userCard.tierKey || "FREE").toUpperCase();
       const m = {
         FREE: "基础试用与项目初筛",
-        PRO: "专业分析与报告导出",
-        ENTERPRISE: "企业协作与项目台账",
-        ENT: "企业协作与项目台账",
-        GOV: "区域看板与公众开放",
+        PRO: "增强问答与知识检索",
+        ENTERPRISE: "企业咨询与项目支持",
+        ENT: "企业咨询与项目支持",
+        GOV: "区域咨询与合作支持",
       };
       return m[tier] || "农业碳资产服务";
     },
@@ -206,7 +206,7 @@ export default {
   methods: {
     updateUserRole() { const role = Number(sessionStorage.getItem("user_role")); if (role !== this.user_role) this.user_role = role; },
     mapTierLabel(tier) {
-      const m = { FREE: "免费版", PRO: "专业版", ENTERPRISE: "企业版", ENT: "企业版", GOV: "政务版" };
+      const m = { FREE: "免费版", PRO: "专业版", ENTERPRISE: "企业合作方案", ENT: "企业合作方案", GOV: "政务合作方案" };
       return (tier && m[tier]) || tier || "会员";
     },
     async fetchUserMe() {

@@ -5,31 +5,29 @@
         <div class="hero-kicker">农业碳资产服务</div>
         <h1>农业碳资产开发，让低碳耕作变成可衡量收益</h1>
         <p class="hero-lead">
-          基于农业数据、知识图谱与碳效算子，提供项目识别、减排/增汇测算、收益预估、
-          项目简报与交易路径辅助，页面定位为业务辅助平台而非交易所。
+          提供项目识别、收益测算、智能问答与规则参考，服务农业碳资产开发前期判断。
         </p>
         <div class="hero-actions">
           <button class="solid-btn" @click="scrollToSection('estimateSection')">开始收益测算</button>
-          <button class="ghost-btn" @click="openOverviewTab('project')">查看适配项目</button>
+          <button class="ghost-btn" @click="openOverviewTab('membership')">查看使用额度</button>
           <button class="ghost-btn" @click="scrollToSection('flowSection')">了解参与路径</button>
         </div>
         <div class="hero-note">
-          当前页面结果用于项目初筛与比赛展示，不构成实际收益承诺。实际项目收益受方法学适配、
-          核证成本、项目规模、聚合方式与成交价格影响。
+          当前结果仅作前期参考，不构成收益承诺。
         </div>
       </div>
 
       <aside class="hero-side">
         <div class="plan-panel">
-          <div class="panel-label">当前会员权益</div>
+          <div class="panel-label">当前使用额度</div>
           <div class="panel-title">{{ activePlan.label }}</div>
           <div class="panel-meta">
             <div>
-              <span class="meta-name">今日报告额度</span>
+              <span class="meta-name">今日问答额度</span>
               <strong>{{ quotaRemaining }} / {{ userQuota.limit }}</strong>
             </div>
             <div>
-              <span class="meta-name">LLM 额度参考</span>
+              <span class="meta-name">模型调用额度</span>
               <strong>{{ llmTokensHint }}</strong>
             </div>
           </div>
@@ -38,7 +36,7 @@
           </div>
           <div class="panel-tip">{{ activePlan.description }}</div>
           <button class="mini-btn" @click="openOverviewTab('membership')">
-            查看完整权益
+            查看额度说明
           </button>
         </div>
 
@@ -50,28 +48,6 @@
           </article>
         </div>
       </aside>
-    </section>
-
-    <section class="section-shell">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">市场参考</span>
-          <h2>市场参考</h2>
-        </div>
-      </div>
-
-      <div class="market-grid">
-        <article v-for="metric in marketMetrics" :key="metric.key" class="metric-card">
-          <div class="metric-top">
-            <span class="metric-tag">{{ metric.tag }}</span>
-            <a :href="metric.url" target="_blank" rel="noopener noreferrer">来源</a>
-          </div>
-          <div class="metric-value">{{ metric.value }}</div>
-          <div class="metric-name">{{ metric.label }}</div>
-          <div class="metric-note">{{ metric.note }}</div>
-          <div class="metric-date">{{ metric.date }}</div>
-        </article>
-      </div>
     </section>
 
     <section ref="overviewSection" class="section-shell tab-shell">
@@ -166,8 +142,8 @@
               <span class="plan-price">{{ plan.price }}</span>
             </div>
             <div class="plan-quota">
-              <div><span>每日报告</span><strong>{{ plan.dailyReports }}</strong></div>
-              <div><span>额度参考</span><strong>{{ plan.llmTokens }}</strong></div>
+              <div><span>每日问答</span><strong>{{ plan.dailyReports }}</strong></div>
+              <div><span>模型调用额度</span><strong>{{ plan.llmTokens }}</strong></div>
             </div>
             <ul class="plan-points compact-points">
               <li v-for="item in plan.highlights" :key="item">{{ item }}</li>
@@ -175,18 +151,6 @@
           </article>
         </div>
 
-        <div class="feature-matrix compact-matrix">
-          <div class="matrix-header">
-            <span>能力项</span>
-            <span v-for="plan in membershipPlans" :key="plan.tier">{{ plan.label }}</span>
-          </div>
-          <div v-for="feature in featureMatrix" :key="feature.name" class="matrix-row">
-            <span>{{ feature.name }}</span>
-            <span v-for="plan in membershipPlans" :key="feature.name + plan.tier">
-              {{ feature.tiers[plan.tier] }}
-            </span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -314,81 +278,142 @@
             <div class="empty-code">01</div>
             <h4>先做一次项目初筛</h4>
             <p>
-              输入面积、年限与碳价后，系统会按平台演示规则给出三档收益区间，
-              用于比赛展示和项目可行性初步判断。
+              输入面积、年限与碳价后，系统会按参考测算规则给出三档收益区间，
+              用于项目可行性初步判断。
             </p>
           </div>
         </article>
       </div>
     </section>
 
-    <section ref="flowSection" class="section-shell flow-shell">
+    <section class="section-shell compact-market-shell">
       <div class="section-header">
         <div>
-          <span class="section-kicker">参与路径</span>
-          <h2>参与路径</h2>
+          <span class="section-kicker">补充参考</span>
+          <h2>市场参考</h2>
+        </div>
+        <button class="collapse-btn" @click="marketExpanded = !marketExpanded">
+          {{ marketExpanded ? '收起' : '展开详情' }}
+        </button>
+      </div>
+
+      <div class="market-strip">
+        <button
+          v-for="metric in marketMetrics"
+          :key="metric.key"
+          :class="['market-pill', { active: activeMarketTab === metric.key }]"
+          @click="activeMarketTab = metric.key"
+        >
+          <span class="market-pill-label">{{ metric.label }}</span>
+          <strong>{{ metric.value }}</strong>
+        </button>
+      </div>
+
+      <article v-if="marketExpanded" class="market-focus-card">
+        <div class="metric-top">
+          <span class="metric-tag">{{ activeMarketMetric.tag }}</span>
+          <a :href="activeMarketMetric.url" target="_blank" rel="noopener noreferrer">来源</a>
+        </div>
+        <div class="market-focus-main">
+          <div>
+            <div class="metric-value">{{ activeMarketMetric.value }}</div>
+            <div class="metric-name">{{ activeMarketMetric.label }}</div>
+          </div>
+          <div class="market-focus-side">
+            <div class="metric-note">{{ activeMarketMetric.note }}</div>
+            <div class="metric-date">{{ activeMarketMetric.date }}</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section ref="flowSection" class="section-shell closing-shell">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">补充信息</span>
+          <h2>{{ activeClosingTab === 'flow' ? '参与路径' : '数据来源' }}</h2>
         </div>
       </div>
 
-      <div class="flow-grid">
-        <article v-for="step in flowSteps" :key="step.index" class="flow-card">
-          <div class="flow-index">{{ step.index }}</div>
-          <h3>{{ step.title }}</h3>
-          <p>{{ step.description }}</p>
-          <div class="flow-support">{{ step.support }}</div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-shell source-shell">
-      <div class="source-cta-grid">
-        <article class="cta-card">
-          <span class="section-kicker">下一步</span>
-          <h3>生成项目可行性简报</h3>
-          <p>适合农户、合作社和企业先完成项目初筛，再进入更深的核算或申报环节。</p>
-          <button class="solid-btn" @click="scrollToSection('estimateSection')">先做测算</button>
-        </article>
-
-        <article class="cta-card">
-          <span class="section-kicker">会员升级</span>
-          <h3>查看专业版 / 企业版 / 政务版</h3>
-          <p>高级测算、批量项目管理、区域看板与公众开放能力统一放在会员与服务结构里表达。</p>
-          <button class="ghost-btn dark" @click="scrollToSection('membershipSection')">查看权益</button>
-        </article>
-
-        <article class="cta-card">
-          <span class="section-kicker">官方入口</span>
-          <h3>进入全国碳排放权交易系统</h3>
-          <p>外部市场入口仅作信息参考。你们页面定位为项目辅助服务，不替代交易平台本身。</p>
-          <a class="text-link" href="https://www.cets.org.cn/" target="_blank" rel="noopener noreferrer">
-            打开 CETS 官网
-          </a>
-        </article>
+      <div class="closing-topbar">
+        <div class="tab-nav compact-tab-nav">
+          <button
+            :class="['tab-chip', { active: activeClosingTab === 'flow' }]"
+            @click="activeClosingTab = 'flow'"
+          >
+            参与路径
+          </button>
+          <button
+            :class="['tab-chip', { active: activeClosingTab === 'source' }]"
+            @click="activeClosingTab = 'source'"
+          >
+            数据来源
+          </button>
+        </div>
+        <button v-if="activeClosingTab === 'flow'" class="collapse-btn" @click="flowExpanded = !flowExpanded">
+          {{ flowExpanded ? '收起' : `展开其余 ${hiddenFlowCount} 步` }}
+        </button>
       </div>
 
-      <div class="source-panel">
+      <div class="action-rail">
+        <button class="action-pill solid" @click="scrollToSection('estimateSection')">先做测算</button>
+          <button class="action-pill" @click="openOverviewTab('membership')">查看额度</button>
+        <a class="action-pill link" href="https://www.cets.org.cn/" target="_blank" rel="noopener noreferrer">
+          打开 CETS
+        </a>
+      </div>
+
+      <div v-if="activeClosingTab === 'flow'">
+        <div class="flow-timeline">
+          <article v-for="step in visibleFlowSteps" :key="step.index" class="flow-item">
+            <div class="flow-rail">
+              <div class="flow-index">{{ step.index }}</div>
+              <div class="flow-line"></div>
+            </div>
+            <div class="flow-card">
+              <div class="flow-card-head">
+                <h3>{{ step.title }}</h3>
+                <span class="flow-brief">{{ step.support }}</span>
+              </div>
+              <p>{{ step.description }}</p>
+            </div>
+          </article>
+        </div>
+
+        <div v-if="!flowExpanded && hiddenFlowCount > 0" class="flow-fold-note">
+          其余 {{ hiddenFlowCount }} 步已折叠显示。
+        </div>
+      </div>
+
+      <div v-else class="source-panel compact-source-panel">
         <div class="panel-header">
           <h3>数据来源与口径说明</h3>
           <span>优先使用官方公开数据</span>
         </div>
-        <div class="source-list">
-          <a
-            v-for="source in sourceLinks"
+        <div class="source-list accordion-list">
+          <article
+            v-for="(source, index) in sourceLinks"
             :key="source.title"
-            :href="source.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="source-item"
+            :class="['source-item', 'accordion-item', { open: openSourceIndex === index }]"
           >
-            <div>
-              <strong>{{ source.title }}</strong>
+            <button class="source-toggle" @click="toggleSource(index)">
+              <div>
+                <strong>{{ source.title }}</strong>
+                <span>{{ source.date }}</span>
+              </div>
+              <em>{{ openSourceIndex === index ? '收起' : '展开' }}</em>
+            </button>
+            <div v-if="openSourceIndex === index" class="source-detail">
               <p>{{ source.note }}</p>
+              <a :href="source.url" target="_blank" rel="noopener noreferrer" class="text-link">
+                打开原始来源
+              </a>
             </div>
-            <span>{{ source.date }}</span>
-          </a>
+          </article>
         </div>
       </div>
     </section>
+
   </div>
 </template>
 
@@ -403,10 +428,10 @@ const PROJECT_CATALOG = [
     name: '秸秆还田',
     scene: '种植业固碳与土壤质量提升场景',
     target: '农户 / 合作社 / 种植基地',
-    summary: '适合用于展示土壤有机质提升、地力改良和低碳耕作叙事，适合作为种植端项目初筛入口。',
+    summary: '适用于土壤有机质提升、地力改良和低碳耕作场景，可作为种植端项目初步筛选入口。',
     inputs: ['面积', '周期', '碳价'],
     outputs: ['增汇量参考', '收益区间'],
-    ruleLabel: '平台演示规则',
+    ruleLabel: '参考测算规则',
     calcSupported: true,
     multipliers: [0.82, 1.0, 1.18]
   },
@@ -416,10 +441,10 @@ const PROJECT_CATALOG = [
     name: '减量施肥',
     scene: '投入优化与氧化亚氮减排场景',
     target: '农户 / 农技人员 / 合作社',
-    summary: '适合在比赛中体现“农业碳效”概念，把资源投入优化和减排收益联系起来。',
+    summary: '适用于资源投入优化与减排收益联动分析，可快速评估施肥优化带来的减排潜力。',
     inputs: ['面积', '周期', '碳价'],
     outputs: ['减排量参考', '收益区间'],
-    ruleLabel: '平台演示规则',
+    ruleLabel: '参考测算规则',
     calcSupported: true,
     multipliers: [0.8, 1.0, 1.15]
   },
@@ -429,10 +454,10 @@ const PROJECT_CATALOG = [
     name: '保护性耕作',
     scene: '少免耕与土壤碳汇提升场景',
     target: '合作社 / 规模经营主体 / 企业',
-    summary: '适合强调“土壤碳汇 + 长周期管理”的逻辑，页面上更适合做区间收益表达，不适合写成固定承诺。',
+    summary: '适用于“土壤碳汇 + 长周期管理”场景，适合以区间方式评估潜在收益。',
     inputs: ['面积', '周期', '碳价'],
     outputs: ['增汇量参考', '收益区间'],
-    ruleLabel: '平台演示规则',
+    ruleLabel: '参考测算规则',
     calcSupported: true,
     multipliers: [0.84, 1.0, 1.2]
   },
@@ -442,10 +467,10 @@ const PROJECT_CATALOG = [
     name: '节水灌溉优化',
     scene: '水稻甲烷减排与水资源管理场景',
     target: '水稻种植主体 / 合作社 / 区域试点',
-    summary: '适合连接农业减排、方法学适配和聚合开发，页面中可作为最直观的项目故事线。',
+    summary: '适用于农业减排、方法学适配和聚合开发场景，可直观看到灌溉优化带来的减排潜力。',
     inputs: ['面积', '周期', '碳价'],
     outputs: ['减排量参考', '收益区间'],
-    ruleLabel: '平台演示规则',
+    ruleLabel: '参考测算规则',
     calcSupported: true,
     multipliers: [0.78, 1.0, 1.22]
   },
@@ -455,7 +480,7 @@ const PROJECT_CATALOG = [
     name: '规模化猪场粪污沼气回收利用工程',
     scene: '养殖工程减排项目',
     target: '养殖企业 / 园区 / 政务试点',
-    summary: '该类场景已有农业相关方法学公开发布，更适合企业版或政务版叙事，不建议在面积表单中直接粗算。',
+    summary: '该类场景已有农业相关方法学公开发布，更适合进入企业或区域项目开发流程，不建议直接按面积粗略估算。',
     inputs: ['养殖规模', '运行周期', '工程边界'],
     outputs: ['项目匹配建议', '开发路径说明'],
     ruleLabel: '官方方法学已发布',
@@ -467,7 +492,7 @@ const PROJECT_CATALOG = [
     name: '农业废弃物集中处理工程',
     scene: '农业废弃物工程减排项目',
     target: '企业 / 园区 / 政务采购场景',
-    summary: '适合展示你们平台从项目识别、档案整理到后续企业/政务协作的商业化能力。',
+    summary: '适用于项目识别、档案整理和后续企业或区域协作场景，可支撑集中化项目管理。',
     inputs: ['处理规模', '项目边界', '运行周期'],
     outputs: ['项目匹配建议', '开发路径说明'],
     ruleLabel: '官方方法学已发布',
@@ -483,9 +508,9 @@ const MEMBERSHIP_PLANS = [
     price: '0 元',
     dailyReports: '5 次 / 日',
     llmTokens: '12 万',
-    description: '面向比赛演示、普通农户体验和基础查询场景。',
-    recommendedFor: '适合个人体验与比赛展示',
-    highlights: ['基础收益测算', '基础问答与可视化', '公共案例浏览']
+    description: '面向普通用户体验、基础咨询与项目初筛场景。',
+    recommendedFor: '适合个人用户日常使用',
+    highlights: ['基础收益测算', '基础智能问答', '公共知识浏览']
   },
   {
     tier: 'PRO',
@@ -494,31 +519,31 @@ const MEMBERSHIP_PLANS = [
     price: '299 元 / 年',
     dailyReports: '30 次 / 日',
     llmTokens: '60 万',
-    description: '面向合作社骨干、农技人员和小型经营主体，强调分析深度与报告能力。',
+    description: '面向合作社骨干、农技人员和小型经营主体，强调更高问答频次与咨询深度。',
     recommendedFor: '适合合作社与农技人员',
-    highlights: ['高级图上计算', '专业版 PDF 报告', '历史项目档案']
+    highlights: ['更多智能问答次数', '碳效测算与交易初筛', '知识检索增强']
   },
   {
     tier: 'ENTERPRISE',
-    badge: '企业协作',
-    label: '企业版',
+    badge: '企业合作',
+    label: '企业合作方案',
     price: '6800 元 / 年起',
     dailyReports: '200 次 / 日',
     llmTokens: '240 万',
-    description: '面向农业企业、养殖企业和项目开发机构，强调多项目协作与台账管理。',
-    recommendedFor: '适合企业项目开发',
-    highlights: ['批量项目测算', '多账号协作', '企业碳资产台账']
+    description: '面向农业企业、养殖企业和项目开发机构，强调高频咨询与项目服务支持。',
+    recommendedFor: '适合企业项目咨询与合作',
+    highlights: ['高频智能问答', '项目场景测算支持', '企业合作服务']
   },
   {
     tier: 'GOV',
-    badge: '区域开放',
-    label: '政务版',
+    badge: '政务合作',
+    label: '政务合作方案',
     price: '1 万 - 3 万元 / 年 / 县域',
     dailyReports: '999 次 / 日',
     llmTokens: '500 万',
-    description: '面向县域、园区和农业主管部门，强调区域治理、公众开放和监管视图。',
-    recommendedFor: '适合县域采购与公共服务',
-    highlights: ['区域看板', '公众端开放能力', '专题页面与培训支持']
+    description: '面向县域、园区和农业主管部门，强调区域试点咨询、展示与合作支持。',
+    recommendedFor: '适合县域试点咨询与合作',
+    highlights: ['更高问答额度', '区域专题咨询', '政务合作支持']
   }
 ]
 
@@ -575,7 +600,7 @@ export default {
             '适合先做收益测算和项目初筛',
             '更适合通过合作社或服务机构聚合开发'
           ],
-          action: '推荐动作：先做项目测算，再进入聚合项目方案。'
+          action: '建议先完成项目测算，再结合智能问答了解适配路径。'
         },
         {
           key: 'enterprise',
@@ -584,10 +609,10 @@ export default {
           tag: '适合独立开发',
           points: [
             '适合种植基地、养殖场、农业废弃物处理场景',
-            '需要多项目管理、台账沉淀和档案输出',
-            '更适合企业版路径和专题服务'
+            '适合先做项目测算、知识检索与方案咨询',
+            '更适合企业合作方案的问答额度与服务支持'
           ],
-          action: '推荐动作：生成项目简报，进入企业版协作路径。'
+          action: '建议先完成测算，再结合知识服务判断项目推进方式。'
         },
         {
           key: 'government',
@@ -595,11 +620,11 @@ export default {
           title: '政府 / 园区',
           tag: '适合区域采购',
           points: [
-            '适合县域试点、碳普惠、区域看板场景',
-            '需要统一口径、专题页面和公众开放能力',
-            '更适合政务版或区域采购叙事'
+            '适合县域试点、区域咨询与政策研究场景',
+            '适合统一查看市场参考、项目类型与测算逻辑',
+            '适合区域平台建设与公共服务场景'
           ],
-          action: '推荐动作：优先展示区域平台与公共服务能力。'
+          action: '建议以区域试点咨询和统一展示口径为主。'
         }
       ],
       capabilityCards: [
@@ -614,22 +639,22 @@ export default {
           key: 'estimate',
           index: '02',
           title: '碳量测算',
-          description: '按面积、年限与演示系数生成减排量或增汇量参考区间，用于比赛演示与项目初筛。',
+    description: '按面积、年限与参考系数生成减排量或增汇量区间，用于项目前期测算。',
           output: '输出：碳量参考值 / 收益区间'
         },
         {
           key: 'mrv',
           index: '03',
-          title: 'MRV 辅助',
-          description: '围绕记录、追溯、简报和项目档案做辅助表达，支撑后续核证与项目开发叙事。',
-          output: '输出：过程说明 / 简报要点'
+          title: '知识服务',
+          description: '结合智能问答、知识检索与图谱信息，辅助理解项目场景、措施含义与相关概念。',
+          output: '输出：问答结果 / 关联知识'
         },
         {
           key: 'market',
           index: '04',
-          title: '市场路径辅助',
-          description: '展示从项目识别到核证登记再到市场转化的完整路径，避免把平台误写成交易所。',
-          output: '输出：参与路径 / 后续建议'
+          title: '规则参考与路径说明',
+          description: '展示项目识别、方法学匹配、初步测算到后续核证转化的参考路径，避免把平台误写成交易所。',
+          output: '输出：规则参考 / 路径说明'
         }
       ],
       projectCatalog: PROJECT_CATALOG,
@@ -640,20 +665,20 @@ export default {
           tiers: { FREE: '支持', PRO: '支持', ENTERPRISE: '支持', GOV: '支持' }
         },
         {
-          name: '专业版 PDF 报告',
-          tiers: { FREE: '受限', PRO: '支持', ENTERPRISE: '支持', GOV: '支持' }
+          name: '智能问答次数',
+          tiers: { FREE: '5 次/日', PRO: '30 次/日', ENTERPRISE: '200 次/日', GOV: '999 次/日' }
         },
         {
-          name: '批量项目台账',
-          tiers: { FREE: '不含', PRO: '不含', ENTERPRISE: '支持', GOV: '支持' }
+          name: '知识检索与百科浏览',
+          tiers: { FREE: '支持', PRO: '支持', ENTERPRISE: '支持', GOV: '支持' }
         },
         {
-          name: '多账号协作',
-          tiers: { FREE: '不含', PRO: '不含', ENTERPRISE: '支持', GOV: '支持' }
+          name: '图谱查询与可视化',
+          tiers: { FREE: '基础', PRO: '增强', ENTERPRISE: '增强', GOV: '增强' }
         },
         {
-          name: '区域看板与公众开放',
-          tiers: { FREE: '不含', PRO: '不含', ENTERPRISE: '不含', GOV: '支持' }
+          name: '咨询与合作支持',
+          tiers: { FREE: '不含', PRO: '基础', ENTERPRISE: '支持', GOV: '支持' }
         }
       ],
       flowSteps: [
@@ -672,8 +697,8 @@ export default {
         {
           index: '03',
           title: '碳量初步核算',
-          description: '用平台演示规则先完成收益区间测算，为比赛展示或项目立项提供依据。',
-          support: '平台支持：三档收益区间与简报素材'
+          description: '先按参考测算规则完成收益区间测算，为项目判断与进一步咨询提供依据。',
+          support: '平台支持：三档收益区间展示'
         },
         {
           index: '04',
@@ -728,6 +753,12 @@ export default {
         carbonPrice: 70.76,
         participantMode: 'aggregate'
       },
+      activeMarketTab: 'cets_avg',
+      marketExpanded: false,
+      activeOverviewTab: 'membership',
+      activeClosingTab: 'flow',
+      flowExpanded: false,
+      openSourceIndex: 0,
       currentTier: 'FREE',
       userQuota: {
         limit: 5,
@@ -745,6 +776,21 @@ export default {
     calcSupportedCount() {
       return this.calcProjectOptions.length
     },
+    activeMarketMetric() {
+      return this.marketMetrics.find(item => item.key === this.activeMarketTab) || this.marketMetrics[0]
+    },
+    overviewTabs() {
+      return [
+        { key: 'project', label: '项目类型' },
+        { key: 'membership', label: '使用额度与服务支持' },
+        { key: 'capability', label: '平台能力' },
+        { key: 'audience', label: '适用对象' }
+      ]
+    },
+    activeOverviewTabLabel() {
+      const current = this.overviewTabs.find(item => item.key === this.activeOverviewTab)
+      return current ? current.label : '核心信息'
+    },
     selectedProject() {
       return this.projectCatalog.find(item => item.key === this.form.measureType) || this.calcProjectOptions[0]
     },
@@ -753,6 +799,12 @@ export default {
     },
     quotaRemaining() {
       return Math.max(0, (this.userQuota.limit || 0) - (this.userQuota.used || 0))
+    },
+    visibleFlowSteps() {
+      return this.flowExpanded ? this.flowSteps : this.flowSteps.slice(0, 3)
+    },
+    hiddenFlowCount() {
+      return Math.max(0, this.flowSteps.length - 3)
     },
     llmTokensHint() {
       const n = Number(this.userQuota.llmTokensLeft || 0)
@@ -797,6 +849,15 @@ export default {
       if (!node || typeof node.scrollIntoView !== 'function') return
       node.scrollIntoView({ behavior: 'smooth', block: 'start' })
     },
+    openOverviewTab(tabKey) {
+      this.activeOverviewTab = tabKey
+      this.$nextTick(() => {
+        this.scrollToSection('overviewSection')
+      })
+    },
+    toggleSource(index) {
+      this.openSourceIndex = this.openSourceIndex === index ? -1 : index
+    },
     async calculate() {
       this.calculating = true
       try {
@@ -819,7 +880,7 @@ export default {
           years: Math.max(1, Number(this.form.years) || 1),
           carbonPrice: Number(this.form.carbonPrice) || 0
         })
-        this.$message.warning('接口返回失败，已使用前端演示规则生成估算结果')
+        this.$message.warning('接口返回失败，已使用内置参考规则生成估算结果')
       } finally {
         this.calculating = false
       }
@@ -857,14 +918,14 @@ export default {
         })
       }
       return {
-        ruleType: (data && data.ruleType) || '平台演示估算',
+        ruleType: (data && data.ruleType) || '参考估算',
         totalCO2e,
         tradeable,
         revenue,
         assumptions: (data && data.assumptions) || [
-          '当前结果用于项目初筛与比赛展示，不等同于核证签发口径。',
-          '默认按 90% 可交易比例进行模拟，适合表达“项目转化后收益参考”。',
-          '建议在企业版或政务版叙事中结合项目档案、专家核证与台账管理一起展示。'
+          '当前结果用于项目前期评估，不等同于核证签发口径。',
+          '默认按 90% 可交易比例进行模拟，用于形成可交易碳量参考。',
+          '建议结合真实项目数据、专业咨询与后续核证流程进一步判断可行性。'
         ],
         scenarios
       }
@@ -1185,6 +1246,10 @@ export default {
   margin-top: 12px;
 }
 
+.tab-shell {
+  padding: 0 0 2px;
+}
+
 .section-header {
   display: flex;
   align-items: flex-end;
@@ -1206,6 +1271,36 @@ export default {
   line-height: 1.8;
 }
 
+.tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.compact-tab-nav {
+  margin-bottom: 0;
+}
+
+.tab-chip {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(23, 50, 41, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.72);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-chip.active {
+  border-color: rgba(46, 107, 69, 0.22);
+  background: rgba(46, 107, 69, 0.08);
+  color: var(--accent-deep);
+  box-shadow: inset 0 0 0 1px rgba(46, 107, 69, 0.05);
+}
+
 .market-grid,
 .audience-grid,
 .capability-grid,
@@ -1215,6 +1310,69 @@ export default {
 .source-cta-grid {
   display: grid;
   gap: 12px;
+}
+
+.market-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.market-pill,
+.market-focus-card,
+.collapse-btn {
+  border: 1px solid var(--line);
+}
+
+.market-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 252, 247, 0.82);
+  cursor: pointer;
+  text-align: left;
+}
+
+.market-pill strong {
+  font-size: 18px;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "STSong", serif;
+  color: var(--accent-deep);
+}
+
+.market-pill-label {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.market-pill.active {
+  border-color: rgba(46, 107, 69, 0.24);
+  background: rgba(46, 107, 69, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(46, 107, 69, 0.04);
+}
+
+.market-focus-card {
+  margin-top: 10px;
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.market-focus-main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(260px, 1.05fr);
+  gap: 16px;
+  align-items: end;
+}
+
+.market-focus-side {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
 }
 
 .market-grid {
@@ -1601,8 +1759,17 @@ export default {
   margin-bottom: 16px;
 }
 
+.membership-stack {
+  display: grid;
+  gap: 10px;
+}
+
 .plan-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.compact-plan-grid {
+  gap: 10px;
 }
 
 .plan-card.active {
@@ -1628,6 +1795,14 @@ export default {
   font-size: 13px;
 }
 
+.compact-points {
+  margin-top: 10px;
+}
+
+.compact-points li + li {
+  margin-top: 2px;
+}
+
 .plan-cta {
   margin-top: 10px;
   padding-top: 10px;
@@ -1636,57 +1811,135 @@ export default {
   font-weight: 700;
 }
 
-.feature-matrix {
-  margin-top: 12px;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: rgba(255, 252, 247, 0.92);
+.source-toggle,
+.closing-topbar {
+  display: flex;
 }
 
-.matrix-header,
-.matrix-row {
-  display: grid;
-  grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr));
+.source-toggle,
+.source-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-
-.matrix-header span,
-.matrix-row span {
-  padding: 11px 12px;
-  border-bottom: 1px solid rgba(23, 50, 41, 0.08);
+.source-toggle span,
+.source-toggle span,
+.source-detail p {
+  color: var(--muted);
   font-size: 12px;
-}
-
-.matrix-header {
-  background: rgba(46, 107, 69, 0.08);
-  font-weight: 800;
-}
-
-.matrix-row span:not(:first-child),
-.matrix-header span:not(:first-child) {
-  text-align: center;
+  line-height: 1.6;
 }
 
 .flow-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.flow-header-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.action-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.action-pill {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 50, 41, 0.12);
+  background: rgba(255, 252, 247, 0.78);
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.action-pill.solid {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent), #437850);
+  color: #f7f8f2;
+}
+
+.action-pill.link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.collapse-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 247, 0.72);
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.flow-timeline {
+  display: grid;
+  gap: 10px;
+}
+
+.flow-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.flow-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.flow-line {
+  flex: 1;
+  width: 1px;
+  margin-top: 8px;
+  background: rgba(23, 50, 41, 0.12);
+}
+
+.flow-item:last-child .flow-line {
+  opacity: 0;
+}
+
 .flow-card {
-  min-height: 210px;
+  min-height: auto;
+}
+
+.flow-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flow-brief {
+  min-width: 180px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--accent-deep);
 }
 
 .flow-card p {
-  margin: 10px 0 12px;
+  margin: 8px 0 0;
   font-size: 13px;
   line-height: 1.7;
 }
 
-.flow-support {
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  font-size: 13px;
-  font-weight: 700;
+.flow-fold-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .source-cta-grid {
@@ -1703,9 +1956,17 @@ export default {
   margin-top: 12px;
 }
 
+.compact-source-panel {
+  margin-top: 0;
+}
+
 .source-list {
   display: grid;
   gap: 12px;
+}
+
+.accordion-list {
+  gap: 8px;
 }
 
 .source-item {
@@ -1714,6 +1975,46 @@ export default {
   gap: 16px;
   padding: 10px 0;
   border-top: 1px dashed rgba(23, 50, 41, 0.1);
+}
+
+.accordion-item {
+  display: block;
+  padding: 0;
+  border-top: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(23, 50, 41, 0.08);
+  background: rgba(255, 255, 255, 0.62);
+  overflow: hidden;
+}
+
+.source-toggle {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.source-toggle strong {
+  display: block;
+  font-size: 14px;
+}
+
+.source-toggle em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+.source-detail {
+  padding: 0 14px 14px;
+  border-top: 1px dashed rgba(23, 50, 41, 0.1);
+}
+
+.source-detail p {
+  margin: 10px 0 8px;
 }
 
 .source-item:first-child {
@@ -1732,6 +2033,7 @@ export default {
 }
 
 @media (max-width: 1440px) {
+  .market-strip,
   .market-grid,
   .plan-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1754,10 +2056,30 @@ export default {
     grid-template-columns: 1fr;
   }
 
+  .market-strip,
   .market-grid,
   .scenario-list,
   .result-hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .market-focus-main {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .closing-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .flow-card-head {
+    flex-direction: column;
+  }
+
+  .flow-brief {
+    min-width: auto;
+    text-align: left;
   }
 
   .section-header {
@@ -1781,6 +2103,7 @@ export default {
 
   .panel-meta,
   .market-mini-grid,
+  .market-strip,
   .market-grid,
   .two-col,
   .project-meta,
@@ -1796,6 +2119,14 @@ export default {
   .matrix-header span:not(:first-child),
   .matrix-row span:not(:first-child) {
     text-align: left;
+  }
+
+  .action-rail {
+    flex-direction: column;
+  }
+
+  .flow-item {
+    grid-template-columns: 36px minmax(0, 1fr);
   }
 
   .source-item {
