@@ -249,17 +249,34 @@
           <span>证据链</span>
         </div>
         <div class="evidence-container" v-if="currentEvidence.length">
-          <div class="evidence-card" v-for="(item, idx) in currentEvidence" :key="idx">
+          <div
+            class="evidence-card"
+            :class="[`evidence-card-${item.level || 'medium'}`, `evidence-card-type-${item.type || 'default'}`]"
+            v-for="(item, idx) in currentEvidence"
+            :key="idx"
+          >
             <div class="evidence-top">
-              <span class="evidence-title">{{ item.title }}</span>
-              <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+              <div class="evidence-top-main">
+                <span class="evidence-title">{{ item.title }}</span>
+                <div class="evidence-meta-row">
+                  <span class="evidence-level" :class="`evidence-level-${item.level || 'medium'}`">
+                    {{ formatEvidenceLevel(item.level) }}
+                  </span>
+                  <span class="evidence-type" v-if="item.type">
+                    {{ formatEvidenceType(item.type) }}
+                  </span>
+                  <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+                </div>
+              </div>
             </div>
             <div class="evidence-text">{{ item.text }}</div>
+            <div class="evidence-condition" v-if="item.condition">适用条件：{{ item.condition }}</div>
             <div class="evidence-source" v-if="item.source">来源：{{ item.source }}</div>
           </div>
         </div>
         <div v-else class="empty-evidence">
-          <span>发送消息后，证据支撑将在此显示</span>
+          <span v-if="currentMessages.length">当前回答暂未返回可展示证据</span>
+          <span v-else>发送消息后，证据支撑将在此显示</span>
         </div>
       </div>
 
@@ -977,6 +994,26 @@ export default {
     formatPanelValue(value) {
       if (typeof value === 'number') return value.toFixed(2)
       return value
+    },
+    formatEvidenceLevel(level) {
+      const map = {
+        strong: '强证据',
+        medium: '结构依据',
+        weak: '弱证据'
+      }
+      return map[level] || '结构依据'
+    },
+    formatEvidenceType(type) {
+      const map = {
+        factor: '因子',
+        evidence_card: '证据卡',
+        relation: '关系',
+        operator_rule: '规则',
+        parameter_source: '参数',
+        web_source: '联网',
+        fallback: '说明'
+      }
+      return map[type] || type || '证据'
     },
     formatStepType(type) {
       const map = {
@@ -2058,6 +2095,22 @@ export default {
   border-radius: 14px;
   padding: 12px;
   background: #fbfdfb;
+  position: relative;
+}
+
+.evidence-card-strong {
+  border-color: #bcd9c1;
+  background: linear-gradient(180deg, #fbfefb 0%, #f3faf3 100%);
+}
+
+.evidence-card-medium {
+  border-color: #d6e5d7;
+  background: #fbfdfb;
+}
+
+.evidence-card-weak {
+  border-color: #e7ece7;
+  background: #fcfdfc;
 }
 
 .evidence-top {
@@ -2068,19 +2121,58 @@ export default {
   margin-bottom: 6px;
 }
 
+.evidence-top-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
 .evidence-title {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: #254b31;
 }
 
+.evidence-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.evidence-level,
+.evidence-type,
 .evidence-tag {
-  flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.evidence-level-strong {
+  background: #dff3e2;
+  color: #215a33;
+}
+
+.evidence-level-medium {
+  background: #eef4ef;
+  color: #4f6855;
+}
+
+.evidence-level-weak {
+  background: #f3f4f3;
+  color: #748074;
+}
+
+.evidence-type {
+  background: #eef6ef;
+  color: #47614d;
+}
+
+.evidence-tag {
   background: #edf6ee;
   color: #2d5a3b;
-  font-size: 11px;
 }
 
 .evidence-text {
@@ -2089,6 +2181,7 @@ export default {
   color: #405040;
 }
 
+.evidence-condition,
 .evidence-source {
   margin-top: 8px;
   font-size: 12px;
