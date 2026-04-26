@@ -28,6 +28,21 @@ public class AgentPortalController {
         return agentChatService.history(sessionId);
     }
 
+    @GetMapping(value = {"/api/v1/agent/sessions", "/agent/sessions"})
+    public Map<String, Object> sessions(@RequestParam("user_key") String userKey) {
+        return agentChatService.sessions(userKey);
+    }
+
+    @PostMapping(value = {"/api/v1/agent/session", "/agent/session"}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> saveSession(@RequestBody Map<String, Object> body) {
+        return agentChatService.saveSession(body);
+    }
+
+    @PostMapping(value = {"/api/v1/agent/session/delete", "/agent/session/delete"}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> deleteSession(@RequestBody Map<String, Object> body) {
+        return agentChatService.deleteSession(body);
+    }
+
     @GetMapping(value = {"/api/v1/agent/operators", "/agent/operators"})
     public Map<String, Object> operators() {
         return agentChatService.operators();

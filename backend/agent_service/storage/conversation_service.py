@@ -39,8 +39,17 @@ class ConversationService:
             lines.append(f"{role}: {content}")
         return lines
 
-    def append_user(self, session_id: str, content: str) -> None:
-        self.mysql.append_message(session_id, "user", content, meta=None)
+    def upsert_session(self, session_id: str, user_key: Optional[str], title: Optional[str] = None) -> None:
+        self.mysql.upsert_session(session_id, user_key=user_key, title=title)
+
+    def list_sessions(self, user_key: str, limit: int = 100) -> List[Dict[str, Any]]:
+        return self.mysql.list_sessions(user_key, limit=limit)
+
+    def delete_session(self, session_id: str, user_key: Optional[str] = None) -> None:
+        self.mysql.delete_session(session_id, user_key=user_key)
+
+    def append_user(self, session_id: str, content: str, *, user_key: Optional[str] = None, title: Optional[str] = None) -> None:
+        self.mysql.append_message(session_id, "user", content, meta=None, user_key=user_key, title=title)
 
     def append_assistant(
         self,
@@ -48,8 +57,10 @@ class ConversationService:
         content: str,
         *,
         meta: Optional[Dict[str, Any]] = None,
+        user_key: Optional[str] = None,
+        title: Optional[str] = None,
     ) -> None:
-        self.mysql.append_message(session_id, "assistant", content, meta=meta)
+        self.mysql.append_message(session_id, "assistant", content, meta=meta, user_key=user_key, title=title)
 
     def get_session_memory(self, session_id: str) -> Dict[str, Any]:
         cached = self.redis.get_json(f"session:{session_id}:memory")

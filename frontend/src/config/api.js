@@ -91,6 +91,10 @@ export const API_PATHS = {
   OPERATOR_PLANTING_COEFFICIENT: '/api/v1/operators/planting-emission/coefficient',
 
   AGENT_CHAT: '/api/v1/agent/chat',
+  AGENT_HISTORY: '/api/v1/agent/history',
+  AGENT_SESSIONS: '/api/v1/agent/sessions',
+  AGENT_SESSION_SAVE: '/api/v1/agent/session',
+  AGENT_SESSION_DELETE: '/api/v1/agent/session/delete',
   KNOWLEDGE_GRAPH_GENERATE: '/api/v1/knowledge/graph/generate',
 
   PORTAL_WELCOME_STATS: '/api/v1/portal/welcome-stats',
@@ -102,8 +106,6 @@ export const API_PATHS = {
 
   ADMIN_CATALOGUE_LIST: '/api/v1/admin/catalogue/list',
   ADMIN_CATALOGUE: '/api/v1/admin/catalogue',
-  ADMIN_KG_LIST: '/api/v1/admin/kg-facts/list',
-  ADMIN_KG_FACTS: '/api/v1/admin/kg-facts',
   ADMIN_USERS_LIST: '/api/v1/admin/users/list',
   ADMIN_USERS: '/api/v1/admin/users',
 

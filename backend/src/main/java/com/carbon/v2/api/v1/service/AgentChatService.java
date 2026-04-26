@@ -56,6 +56,26 @@ public class AgentChatService {
         }
     }
 
+    public Map<String, Object> sessions(String userKey) {
+        String url = agentBaseUrl + "/api/chat/sessions?user_key=" + userKey;
+        try {
+            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+            return ensureMap(response.getBody());
+        } catch (HttpStatusCodeException ex) {
+            return buildProxyError("获取 Agent 会话列表失败", ex.getResponseBodyAsString(), ex.getStatusCode());
+        } catch (ResourceAccessException ex) {
+            return buildUnavailableError(ex);
+        }
+    }
+
+    public Map<String, Object> saveSession(Map<String, Object> body) {
+        return postForMap("/api/chat/session", body == null ? Collections.emptyMap() : body);
+    }
+
+    public Map<String, Object> deleteSession(Map<String, Object> body) {
+        return postForMap("/api/chat/session/delete", body == null ? Collections.emptyMap() : body);
+    }
+
     public Map<String, Object> operators() {
         try {
             ResponseEntity<Map> response = restTemplate.getForEntity(agentBaseUrl + "/api/chat/operators", Map.class);
@@ -105,6 +125,25 @@ public class AgentChatService {
         }
         if (contextDocs != null && !String.valueOf(contextDocs).trim().isEmpty()) {
             payload.put("context_docs", String.valueOf(contextDocs));
+        }
+
+        Object userKey = source.get("user_key");
+        if (userKey == null && source.get("userKey") != null) {
+            userKey = source.get("userKey");
+        }
+        if (userKey != null && !String.valueOf(userKey).trim().isEmpty()) {
+            payload.put("user_key", String.valueOf(userKey).trim());
+        }
+
+        Object sessionTitle = source.get("session_title");
+        if (sessionTitle == null && source.get("sessionTitle") != null) {
+            sessionTitle = source.get("sessionTitle");
+        }
+        if (sessionTitle == null && source.get("title") != null) {
+            sessionTitle = source.get("title");
+        }
+        if (sessionTitle != null && !String.valueOf(sessionTitle).trim().isEmpty()) {
+            payload.put("session_title", String.valueOf(sessionTitle).trim());
         }
 
         @SuppressWarnings("unchecked")

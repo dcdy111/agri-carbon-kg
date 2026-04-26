@@ -156,14 +156,77 @@
       <!-- 实时知识图谱 -->
       <div class="panel-section graph-section">
         <div class="section-header">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d5a3b" stroke-width="1.5">
-            <circle cx="12" cy="12" r="3" stroke="currentColor"/>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor"/>
-          </svg>
-          <span>实时知识图谱</span>
+          <div class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d5a3b" stroke-width="1.5">
+              <circle cx="12" cy="12" r="3" stroke="currentColor"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" stroke="currentColor"/>
+            </svg>
+            <span>实时知识图谱</span>
+          </div>
+          <button
+            v-if="currentGraphData && currentGraphData.knowledge_graph"
+            class="graph-preview-btn"
+            @click="openGraphPreview"
+          >
+            预览
+          </button>
         </div>
-        <div class="graph-container" v-if="currentGraphData">
-          <div ref="graphChart" class="graph-chart"></div>
+        <div class="graph-container" v-if="currentGraphData" @dblclick="openGraphPreview">
+          <div class="graph-summary-card">
+            <div class="graph-summary-top">
+              <div class="graph-focus-block">
+                <div class="graph-summary-label">焦点实体</div>
+                <div class="graph-focus-name">{{ getGraphFocusEntity() }}</div>
+              </div>
+              <div class="graph-stats">
+                <div class="graph-stat-item">
+                  <span class="graph-stat-value">{{ getGraphPreviewNodes().length }}</span>
+                  <span class="graph-stat-label">节点</span>
+                </div>
+                <div class="graph-stat-item">
+                  <span class="graph-stat-value">{{ getGraphPreviewEdges().length }}</span>
+                  <span class="graph-stat-label">关系</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="graph-summary-text">
+              {{ currentGraphData.summary || '当前展示的是围绕问题焦点实体生成的局部知识图谱预览。' }}
+            </div>
+
+            <div v-if="getGraphPreviewNodes().length" class="graph-node-tags">
+              <span
+                v-for="node in getGraphPreviewNodes()"
+                :key="node.id || node.label"
+                class="graph-node-tag"
+              >
+                <span class="graph-node-dot" :style="{ backgroundColor: getNodeColor(node) }"></span>
+                {{ formatNodeLabel(node.label || node.name, false) }}
+              </span>
+            </div>
+
+            <div v-if="getGraphPreviewEdges().length" class="graph-relation-list">
+              <div
+                v-for="edge in getGraphPreviewEdges()"
+                :key="edge.id || `${edge.source}-${edge.relation}-${edge.target}`"
+                class="graph-relation-item"
+              >
+                <span class="graph-relation-entity">{{ edge.source_label || edge.source }}</span>
+                <span class="graph-relation-arrow">→</span>
+                <span class="graph-relation-name">{{ edge.relation || '关联' }}</span>
+                <span class="graph-relation-arrow">→</span>
+                <span class="graph-relation-entity">{{ edge.target_label || edge.target }}</span>
+              </div>
+            </div>
+
+            <div class="graph-compact-hint">
+              <div class="graph-compact-title">当前为图谱预览卡</div>
+              <div class="graph-compact-text">
+                双击或点击按钮可查看完整图谱。
+              </div>
+              <button class="graph-compact-btn" @click.stop="openGraphPreview">展开完整图谱</button>
+            </div>
+          </div>
         </div>
         <div v-else class="empty-graph">
           <span>发送消息后，知识图谱将在此显示</span>
@@ -255,6 +318,18 @@
         </div>
       </div>
     </div>
+
+    <div v-if="graphPreviewVisible" class="graph-preview-mask" @click.self="closeGraphPreview">
+      <div class="graph-preview-dialog">
+        <div class="graph-preview-header">
+          <div class="graph-preview-title">知识图谱预览</div>
+          <button class="graph-preview-close" @click="closeGraphPreview">关闭</button>
+        </div>
+        <div class="graph-preview-body">
+          <div ref="graphPreviewChart" class="graph-preview-chart"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -263,9 +338,13 @@ import * as echarts from 'echarts'
 import axios from 'axios'
 import { API_BASE, API_PATHS } from '@/config/api.js'
 import { adminAuthHeaders } from '@/utils/adminAuth.js'
-import { sendToAgent } from '@/utils/agentApi'
-
-const STORAGE_KEY = 'agent_conversations'
+import {
+  deleteAgentSession,
+  fetchAgentHistory,
+  fetchAgentSessions,
+  saveAgentSession,
+  sendToAgent
+} from '@/utils/agentApi'
 
 function createChatSessionId() {
   return `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
@@ -285,12 +364,15 @@ export default {
       currentEvidence: [],
       currentCalculation: null,
       graphChart: null,
+      graphPreviewChart: null,
+      graphPreviewVisible: false,
       streamTimer: null,
       quickQuestions: [
         '西南地区单季稻甲烷排放因子是多少？',
         '重庆100亩水稻产量5000kg的碳汇量是多少？',
         '秸秆还田为什么能提升农业碳汇？'
       ],
+      meUserKey: '',
       meName: '',
       meTier: '',
       meInitial: '访'
@@ -302,17 +384,71 @@ export default {
       return chat ? chat.messages : []
     }
   },
-  mounted() {
-    this.loadConversations()
+  async mounted() {
+    await this.fetchMe()
+    await this.loadConversations()
     if (this.conversations.length === 0) {
-      this.createNewChat()
+      await this.createNewChat()
     }
-    this.fetchMe()
+    window.addEventListener('resize', this.handleWindowResize)
+    this.scheduleGraphRender()
   },
   beforeUnmount() {
     this.clearStreamTimer()
+    window.removeEventListener('resize', this.handleWindowResize)
+    if (this.graphChart) this.graphChart.dispose()
+    if (this.graphPreviewChart) this.graphPreviewChart.dispose()
   },
   methods: {
+    scheduleGraphRender() {
+      if (!this.currentGraphData) return
+      this.$nextTick(() => {
+        this.renderGraph()
+        window.setTimeout(() => this.handleWindowResize(), 80)
+        window.setTimeout(() => this.renderGraph(), 220)
+      })
+    },
+    buildUserKey(meData = {}) {
+      if (meData.id != null && String(meData.id).trim()) return `uid:${String(meData.id).trim()}`
+      if (meData.account && String(meData.account).trim()) return `account:${String(meData.account).trim()}`
+      if (meData.realname && String(meData.realname).trim()) return `name:${String(meData.realname).trim()}`
+      return ''
+    },
+    dedupeConversations(records = []) {
+      const seen = new Set()
+      return (records || []).filter(item => {
+        const id = String(item && item.id ? item.id : '')
+        if (!id || seen.has(id)) return false
+        seen.add(id)
+        return true
+      })
+    },
+    normalizeSessionRecord(record = {}) {
+      return {
+        id: record.session_id || createChatSessionId(),
+        title: record.title || '新对话',
+        messages: [],
+        createdAt: record.created_at || new Date().toISOString(),
+        updatedAt: record.updated_at || record.created_at || new Date().toISOString(),
+        lastMessage: record.last_message || '',
+        panelState: null,
+        editing: false,
+        hydrated: false
+      }
+    },
+    async hydrateChatFromHistory(chat) {
+      if (!chat || !chat.id) return
+      const messages = await fetchAgentHistory(chat.id)
+      chat.messages = messages
+      chat.hydrated = true
+      const assistant = [...messages].reverse().find(item => item.role === 'assistant' && item.meta)
+      chat.panelState = assistant && assistant.meta ? {
+        graph: assistant.meta.graph || null,
+        reasoningChain: assistant.meta.reasoningChain || [],
+        evidence: assistant.meta.evidence || [],
+        calculation: assistant.meta.calculation || null
+      } : null
+    },
     clearStreamTimer() {
       if (this.streamTimer) {
         clearInterval(this.streamTimer)
@@ -360,7 +496,7 @@ export default {
           this.currentEvidence = finalPayload.evidence || []
           this.currentCalculation = finalPayload.calculation || null
           if (this.currentGraphData) {
-            this.$nextTick(() => this.renderGraph())
+            this.scheduleGraphRender()
           }
         }
 
@@ -390,6 +526,7 @@ export default {
         const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, { headers: adminAuthHeaders() })
         if (resp.code !== 0 || !resp.data) return
         const d = resp.data
+        this.meUserKey = this.buildUserKey(d)
         if (d.realname && String(d.realname).trim()) {
           this.meName = String(d.realname).trim()
           this.meInitial = this.meName.charAt(0)
@@ -405,27 +542,43 @@ export default {
     goBack() {
       this.$router.push('/userhome/welcome')
     },
-    loadConversations() {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        this.conversations = JSON.parse(saved)
-      } else {
-        this.conversations = [{
-          id: createChatSessionId(),
-        title: '新对话',
-        messages: [],
-        createdAt: new Date().toISOString(),
-        panelState: null
-      }]
+    async loadConversations() {
+      if (!this.meUserKey) {
+        this.conversations = []
+        this.currentChatId = null
+        this.applyLatestPanelData(null)
+        return
       }
-      this.currentChatId = this.conversations[0]?.id || null
-      this.applyLatestPanelData(this.conversations[0] || null)
+
+      try {
+        const sessions = await fetchAgentSessions(this.meUserKey)
+        this.conversations = this.dedupeConversations(sessions.map(item => this.normalizeSessionRecord(item)))
+        this.currentChatId = this.conversations[0]?.id || null
+        if (this.conversations[0]) {
+          await this.hydrateChatFromHistory(this.conversations[0])
+        }
+        this.applyLatestPanelData(this.conversations[0] || null)
+      } catch (error) {
+        console.error('加载后端会话失败:', error)
+        this.conversations = []
+        this.currentChatId = null
+        this.applyLatestPanelData(null)
+      }
     },
     saveConversations() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.conversations))
+      this.conversations = this.dedupeConversations(this.conversations)
     },
-    createNewChat() {
+    async createNewChat() {
       this.clearStreamTimer()
+      const existingEmptyChat = this.conversations.find(chat =>
+        (!chat.messages || chat.messages.length === 0) && (chat.title || '').trim() === '新对话'
+      )
+      if (existingEmptyChat) {
+        this.currentChatId = existingEmptyChat.id
+        this.applyLatestPanelData(existingEmptyChat)
+        this.saveConversations()
+        return
+      }
       const newChat = {
         id: createChatSessionId(),
         title: '新对话',
@@ -434,17 +587,32 @@ export default {
         panelState: null
       }
       this.conversations.unshift(newChat)
+      this.conversations = this.dedupeConversations(this.conversations)
       this.currentChatId = newChat.id
       this.currentGraphData = null
       this.currentReasoningChain = null
       this.currentEvidence = []
       this.currentCalculation = null
+      if (this.meUserKey) {
+        try {
+          await saveAgentSession({ sessionId: newChat.id, userKey: this.meUserKey, title: newChat.title })
+        } catch (error) {
+          console.error('创建后端会话失败:', error)
+        }
+      }
       this.saveConversations()
     },
-    switchChat(chatId) {
+    async switchChat(chatId) {
       this.clearStreamTimer()
       this.currentChatId = chatId
       const chat = this.conversations.find(c => c.id === chatId)
+      if (chat && this.meUserKey && !chat.hydrated) {
+        try {
+          await this.hydrateChatFromHistory(chat)
+        } catch (error) {
+          console.error('加载会话历史失败:', error)
+        }
+      }
       this.applyLatestPanelData(chat)
       this.saveConversations()
     },
@@ -452,21 +620,44 @@ export default {
       chat.editing = true
       this.saveConversations()
     },
-    saveEditChat(chat) {
+    async saveEditChat(chat) {
       chat.editing = false
       if (!chat.title.trim()) chat.title = '新对话'
+      if (this.meUserKey) {
+        try {
+          await saveAgentSession({ sessionId: chat.id, userKey: this.meUserKey, title: chat.title })
+        } catch (error) {
+          console.error('保存后端会话失败:', error)
+        }
+      }
       this.saveConversations()
     },
-    deleteChat(chatId) {
+    async deleteChat(chatId) {
       if (this.conversations.length === 1) {
-        this.createNewChat()
+        await this.createNewChat()
       }
       const index = this.conversations.findIndex(c => c.id === chatId)
       if (index !== -1) {
+        if (this.meUserKey) {
+          try {
+            await deleteAgentSession({ sessionId: chatId, userKey: this.meUserKey })
+          } catch (error) {
+            console.error('删除后端会话失败:', error)
+          }
+        }
         this.conversations.splice(index, 1)
         if (this.currentChatId === chatId) {
           this.currentChatId = this.conversations[0]?.id || null
         }
+        const currentChat = this.conversations.find(c => c.id === this.currentChatId)
+        if (currentChat && this.meUserKey && !currentChat.hydrated) {
+          try {
+            await this.hydrateChatFromHistory(currentChat)
+          } catch (error) {
+            console.error('删除后刷新会话历史失败:', error)
+          }
+        }
+        this.applyLatestPanelData(currentChat || null)
         this.saveConversations()
       }
     },
@@ -499,7 +690,15 @@ export default {
       this.$nextTick(() => this.scrollToBottom())
 
       try {
-        const response = await sendToAgent(question, { sessionId: currentChat.id })
+        if (this.meUserKey) {
+          await saveAgentSession({ sessionId: currentChat.id, userKey: this.meUserKey, title: currentChat.title })
+        }
+
+        const response = await sendToAgent(question, {
+          sessionId: currentChat.id,
+          userKey: this.meUserKey,
+          sessionTitle: currentChat.title
+        })
 
         const assistantMsg = {
           role: 'assistant',
@@ -524,15 +723,72 @@ export default {
         this.$nextTick(() => this.scrollToBottom())
       }
     },
-    renderGraph() {
-      if (!this.$refs.graphChart || !this.currentGraphData || !this.currentGraphData.knowledge_graph) return
-      if (this.graphChart) this.graphChart.dispose()
-      
-      const graph = this.currentGraphData.knowledge_graph || {}
-      const nodes = (graph.nodes || []).map(node => ({
+    handleWindowResize() {
+      if (this.graphChart) this.graphChart.resize()
+      if (this.graphPreviewChart) this.graphPreviewChart.resize()
+    },
+    getGraphFocusEntity() {
+      return this.currentGraphData?.focus_entity || '当前问题焦点'
+    },
+    getGraphPreviewNodes(limit = 6) {
+      const graph = (this.currentGraphData && this.currentGraphData.knowledge_graph) || {}
+      const nodes = Array.isArray(graph.nodes) ? graph.nodes : []
+      return nodes.slice(0, limit)
+    },
+    getGraphPreviewEdges(limit = 4) {
+      const graph = (this.currentGraphData && this.currentGraphData.knowledge_graph) || {}
+      const edges = graph.edges || graph.links || []
+      return Array.isArray(edges) ? edges.slice(0, limit) : []
+    },
+    getGraphRenderData(isPreview = false) {
+      const graph = (this.currentGraphData && this.currentGraphData.knowledge_graph) || {}
+      const allNodes = graph.nodes || []
+      const allLinks = graph.links || graph.edges || []
+      if (isPreview || allNodes.length <= 7) {
+        return { nodes: allNodes, links: allLinks }
+      }
+
+      const priorityMap = {
+        '作物': 100,
+        '计算结果': 95,
+        '因子值': 90,
+        '温室气体': 85,
+        '地区': 80,
+        '面积': 70,
+        '产量': 68,
+        '证据来源': 40,
+        '证据卡': 35
+      }
+      const sortedNodes = [...allNodes]
+        .sort((a, b) => {
+          const aType = a.type || a.entity_type || ''
+          const bType = b.type || b.entity_type || ''
+          const aScore = (a.is_focus ? 1000 : 0) + (priorityMap[aType] || 10)
+          const bScore = (b.is_focus ? 1000 : 0) + (priorityMap[bType] || 10)
+          return bScore - aScore
+        })
+        .slice(0, 7)
+
+      const keepIds = new Set(sortedNodes.map(node => node.id))
+      const links = allLinks.filter(link => keepIds.has(link.source) && keepIds.has(link.target))
+      return { nodes: sortedNodes, links }
+    },
+    formatNodeLabel(label, isPreview = false) {
+      if (!label) return ''
+      const text = String(label)
+      const max = isPreview ? 14 : 8
+      return text.length > max ? `${text.slice(0, max)}…` : text
+    },
+    buildGraphOption(isPreview = false) {
+      if (!this.currentGraphData || !this.currentGraphData.knowledge_graph) return null
+
+      const { nodes: sourceNodes, links: sourceLinks } = this.getGraphRenderData(isPreview)
+      const nodes = sourceNodes.map(node => ({
         ...node,
         value: node.type || node.entity_type || '',
-        symbolSize: node.symbolSize || (node.is_focus ? 58 : 34),
+        symbolSize: isPreview
+          ? (node.symbolSize || (node.is_focus ? 64 : 36))
+          : Math.max(22, Math.min(node.symbolSize || (node.is_focus ? 52 : 28), node.is_focus ? 52 : 28)),
         x: undefined,
         y: undefined,
         itemStyle: {
@@ -544,21 +800,28 @@ export default {
         },
         label: {
           show: true,
+          formatter: () => this.formatNodeLabel(node.label || node.name, isPreview),
           color: '#24422e',
-          fontSize: node.is_focus ? 15 : 12,
+          fontSize: isPreview ? (node.is_focus ? 16 : 12) : (node.is_focus ? 13 : 11),
           fontWeight: node.is_focus ? 700 : 500,
-          width: node.is_focus ? 84 : 72,
+          width: isPreview ? (node.is_focus ? 116 : 90) : (node.is_focus ? 76 : 62),
           overflow: 'truncate',
           lineHeight: 16,
           backgroundColor: 'rgba(255,255,255,0.86)',
           padding: [3, 6],
-          borderRadius: 8
+          borderRadius: 8,
+          position: isPreview ? 'right' : 'right',
+          distance: node.is_focus ? 10 : 7
         }
       }))
-      const links = graph.links || graph.edges || []
+      const links = sourceLinks.map(link => ({
+        ...link,
+        label: { show: false },
+      }))
 
-      this.graphChart = echarts.init(this.$refs.graphChart)
-      const option = {
+      return {
+        animationDuration: 350,
+        animationDurationUpdate: 350,
         tooltip: {
           backgroundColor: 'rgba(24, 42, 31, 0.92)',
           borderWidth: 0,
@@ -575,11 +838,15 @@ export default {
         },
         series: [{
           type: 'graph',
-          layout: 'force',
+          layout: isPreview ? 'force' : 'circular',
           data: nodes,
           links,
-          roam: true,
-          draggable: true,
+          roam: isPreview,
+          draggable: isPreview,
+          left: isPreview ? '7%' : '14%',
+          right: isPreview ? '7%' : '14%',
+          top: isPreview ? '8%' : '15%',
+          bottom: isPreview ? '8%' : '15%',
           labelLayout: {
             hideOverlap: true,
             moveOverlap: 'shiftY'
@@ -589,8 +856,13 @@ export default {
             distance: 8
           },
           edgeSymbol: ['none', 'arrow'],
-          edgeSymbolSize: 7,
-          lineStyle: { color: '#a6bca8', curveness: 0.26, width: 1.3, opacity: 0.78 },
+          edgeSymbolSize: isPreview ? 8 : 6,
+          lineStyle: {
+            color: '#a6bca8',
+            curveness: isPreview ? 0.18 : 0.12,
+            width: isPreview ? 1.5 : 1.1,
+            opacity: isPreview ? 0.82 : 0.55
+          },
           edgeLabel: {
             show: false
           },
@@ -599,16 +871,53 @@ export default {
             lineStyle: { width: 2.4, opacity: 0.95 },
             label: { show: true }
           },
+          circular: {
+            rotateLabel: false
+          },
           force: {
-            repulsion: 1080,
-            edgeLength: [130, 210],
-            gravity: 0.04,
+            initLayout: 'circular',
+            repulsion: isPreview ? 980 : 760,
+            edgeLength: isPreview ? [96, 148] : [72, 104],
+            gravity: isPreview ? 0.06 : 0.09,
             friction: 0.18
           },
-          scaleLimit: { min: 0.6, max: 2.2 }
+          scaleLimit: isPreview ? { min: 0.45, max: 2.8 } : { min: 0.9, max: 1.2 }
         }]
       }
+    },
+    renderGraph() {
+      if (!this.$refs.graphChart || !this.currentGraphData || !this.currentGraphData.knowledge_graph) return
+      if (this.graphChart) this.graphChart.dispose()
+      const option = this.buildGraphOption(false)
+      if (!option) return
+      this.graphChart = echarts.init(this.$refs.graphChart)
       this.graphChart.setOption(option)
+      this.graphChart.resize()
+    },
+    renderGraphPreview() {
+      if (!this.$refs.graphPreviewChart || !this.currentGraphData || !this.currentGraphData.knowledge_graph) return
+      if (this.graphPreviewChart) this.graphPreviewChart.dispose()
+      const option = this.buildGraphOption(true)
+      if (!option) return
+      this.graphPreviewChart = echarts.init(this.$refs.graphPreviewChart)
+      this.graphPreviewChart.setOption(option)
+      this.graphPreviewChart.resize()
+    },
+    openGraphPreview() {
+      if (!this.currentGraphData || !this.currentGraphData.knowledge_graph) return
+      this.graphPreviewVisible = true
+      this.$nextTick(() => {
+        this.renderGraphPreview()
+        if (this.graphPreviewChart) this.graphPreviewChart.resize()
+      })
+    },
+    closeGraphPreview() {
+      this.graphPreviewVisible = false
+      if (this.graphPreviewChart) {
+        this.graphPreviewChart.dispose()
+        this.graphPreviewChart = null
+      }
+      this.scheduleGraphRender()
     },
     applyLatestPanelData(chat) {
       const panelState = chat && chat.panelState
@@ -624,11 +933,11 @@ export default {
         this.currentReasoningChain = assistant && assistant.meta ? assistant.meta.reasoningChain || [] : []
         this.currentEvidence = assistant && assistant.meta ? assistant.meta.evidence || [] : []
         this.currentCalculation = assistant && assistant.meta ? assistant.meta.calculation || null : null
-      }
+        }
       if (this.currentGraphData) {
-        this.$nextTick(() => this.renderGraph())
+        this.scheduleGraphRender()
       }
-    },
+      },
     formatPanelValue(value) {
       if (typeof value === 'number') return value.toFixed(2)
       return value
@@ -676,6 +985,7 @@ export default {
   height: 100vh;
   background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
   overflow: hidden;
+  min-width: 0;
 }
 
 /* ========== 左侧对话列表 ========== */
@@ -751,7 +1061,8 @@ export default {
 }
 
 .agent-sidebar {
-  width: 280px;
+  width: clamp(220px, 16vw, 280px);
+  min-width: 220px;
   background: linear-gradient(180deg, #2d5a3b 0%, #1a3a25 100%);
   display: flex;
   flex-direction: column;
@@ -932,6 +1243,7 @@ export default {
 /* ========== 中间对话区 ========== */
 .agent-chat {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: white;
@@ -1216,7 +1528,8 @@ export default {
 
 /* ========== 右侧面板 ========== */
 .agent-sidepanel {
-  width: 380px;
+  width: clamp(300px, 24vw, 380px);
+  min-width: 300px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1234,11 +1547,13 @@ export default {
   box-shadow: 0 2px 12px rgba(0,0,0,0.06);
   overflow: hidden;
   flex: 0 0 auto;
+  min-height: 0;
 }
 
 .section-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 14px 16px;
   background: #f8faf8;
@@ -1249,6 +1564,28 @@ export default {
   font-size: 14px;
   font-weight: 600;
   color: #2d5a3b;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.graph-preview-btn {
+  border: 1px solid #d7e8db;
+  background: #f7fbf7;
+  color: #2d5a3b;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.graph-preview-btn:hover {
+  background: #edf7ef;
 }
 
 .debug-tools {
@@ -1273,21 +1610,238 @@ export default {
 }
 
 .graph-section {
-  min-height: 340px;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
 }
 
 .graph-container {
   flex: 1;
-  padding: 12px;
-  height: 280px;
+  padding: 14px 16px 16px;
   min-height: 280px;
+  cursor: zoom-in;
 }
 
-.graph-chart {
+.graph-summary-card {
+  height: 100%;
+  min-height: 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(245, 250, 246, 0.96), rgba(239, 247, 240, 0.92));
+  border: 1px solid #e0ebe2;
+}
+
+.graph-summary-top {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.graph-focus-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.graph-summary-label {
+  font-size: 12px;
+  color: #6c8572;
+  margin-bottom: 6px;
+}
+
+.graph-focus-name {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #24422e;
+  word-break: break-word;
+}
+
+.graph-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.graph-stat-item {
+  min-width: 68px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.9);
+  border: 1px solid #e0ebe2;
+  text-align: center;
+}
+
+.graph-stat-value {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #24422e;
+}
+
+.graph-stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #6f8674;
+}
+
+.graph-summary-text {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #4d6654;
+}
+
+.graph-node-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.graph-node-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid #dbe8de;
+  font-size: 12px;
+  color: #2f4a37;
+}
+
+.graph-node-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.graph-relation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.graph-relation-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.86);
+  border: 1px solid #e1ece3;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #35503d;
+}
+
+.graph-relation-entity,
+.graph-relation-name {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.graph-relation-name {
+  color: #2d5a3b;
+  font-weight: 600;
+}
+
+.graph-relation-arrow {
+  color: #8aa28f;
+  flex-shrink: 0;
+}
+
+.graph-compact-hint {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.graph-compact-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #24422e;
+}
+
+.graph-compact-text {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #587161;
+}
+
+.graph-compact-btn {
+  align-self: flex-start;
+  border: 1px solid #cfe3d3;
+  background: #eff8f1;
+  color: #2d5a3b;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.graph-preview-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 32, 24, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: 24px;
+}
+
+.graph-preview-dialog {
+  width: min(1100px, 92vw);
+  height: min(760px, 88vh);
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 80px rgba(16, 28, 20, 0.26);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.graph-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid #edf3ed;
+}
+
+.graph-preview-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f3d2a;
+}
+
+.graph-preview-close {
+  border: 1px solid #d8e5db;
+  background: #f7fbf7;
+  color: #2d5a3b;
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.graph-preview-body {
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+}
+
+.graph-preview-chart {
   width: 100%;
   height: 100%;
+  min-height: 420px;
 }
 
 .empty-graph, .empty-reasoning, .empty-evidence, .empty-calculation {
@@ -1529,21 +2083,142 @@ export default {
 }
 
 @media (max-width: 1440px) {
-  .agent-container {
-    min-width: 1380px;
+  .agent-sidepanel {
+    width: 320px;
+    min-width: 320px;
   }
 
-  .agent-sidepanel {
-    width: 360px;
+  .agent-sidebar {
+    width: 240px;
+    min-width: 240px;
   }
 
   .graph-container {
-    height: 260px;
-    min-height: 260px;
+    height: 228px;
+    min-height: 228px;
   }
 
   .reasoning-container {
     max-height: 320px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .agent-sidebar {
+    width: 200px;
+    min-width: 200px;
+  }
+
+  .agent-sidepanel {
+    width: 284px;
+    min-width: 284px;
+    gap: 12px;
+  }
+
+  .agent-chat {
+    margin: 12px;
+    border-radius: 16px;
+  }
+
+  .panel-section {
+    border-radius: 16px;
+  }
+
+  .graph-container {
+    height: 210px;
+    min-height: 210px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .agent-container {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .agent-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: auto;
+    min-width: 0;
+    min-height: 100vh;
+  }
+
+  .agent-chat {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 12px 12px 0;
+    min-height: 0;
+  }
+
+  .agent-sidepanel {
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+    min-width: 0;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .graph-section,
+  .reasoning-section {
+    grid-column: 1 / -1;
+  }
+
+  .reasoning-container {
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 960px) {
+  .agent-container {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .agent-sidebar,
+  .agent-chat,
+  .agent-sidepanel {
+    width: auto;
+    min-width: 0;
+  }
+
+  .agent-sidebar {
+    min-height: auto;
+  }
+
+  .agent-chat {
+    margin: 12px;
+  }
+
+  .agent-sidepanel {
+    display: flex;
+    padding: 0 12px 12px;
+  }
+
+  .graph-container {
+    height: auto;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .graph-chart {
+    display: none;
+  }
+
+  .graph-compact-hint {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 0;
   }
 }
 </style>

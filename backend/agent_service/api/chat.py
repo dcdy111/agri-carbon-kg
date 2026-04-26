@@ -61,12 +61,17 @@ def _should_run_hybrid(user_message: str, norm_result: dict, intent_result: dict
     if not text:
         return False
 
-    calc_keywords = ("计算", "算一下", "算一算", "多少", "碳汇量", "排放量", "总量", "产量")
+    calc_keywords = ("计算", "算一下", "算一算", "碳汇量", "排放量", "总量", "产量", "面积", "亩", "公顷")
     knowledge_keywords = ("因子", "系数", "是什么", "为什么", "解释", "来源", "依据", "顺便", "同时")
 
     has_calc = any(keyword in text for keyword in calc_keywords)
     has_knowledge = any(keyword in text for keyword in knowledge_keywords)
     if not (has_calc and has_knowledge):
+        return False
+
+    if any(keyword in text for keyword in ("因子", "系数", "来源", "依据")) and not any(
+        keyword in text for keyword in ("计算", "算一下", "算一算", "碳汇量", "排放量", "总量")
+    ):
         return False
 
     observed = {
@@ -134,6 +139,116 @@ def _compose_hybrid_response(calc_text: str, qa_text: str) -> str:
     if qa_text:
         parts.append("【知识补充】\n\n" + qa_text.strip())
     return "\n\n".join(parts).strip()
+
+
+def _build_hybrid_graph_payload(
+    extraction_trace: dict,
+    operator_trace: dict,
+    qa_trace: dict,
+) -> Optional[dict]:
+    extraction_graph = (extraction_trace or {}).get("graph") or {}
+    entities = extraction_graph.get("entities") or []
+    params = (extraction_trace or {}).get("operator_parameters") or {}
+    calc = (operator_trace or {}).get("calculation") or {}
+    qa_structured = (qa_trace or {}).get("retrieval_rag_structured") or {}
+    factor_matches = qa_structured.get("factor_matches") or []
+    evidence_items = (qa_trace or {}).get("evidence") or []
+
+    nodes = []
+    edges = []
+    node_map = {}
+
+    def add_node(node_id: str, label: str, node_type: str, labels=None, symbol_size: int = 34, is_focus: bool = False):
+        if not node_id or node_id in node_map:
+            return
+        node = {
+            "id": node_id,
+            "label": label,
+            "name": label,
+            "type": node_type,
+            "entity_type": node_type,
+            "labels": labels or [],
+            "symbolSize": symbol_size,
+            "is_focus": is_focus,
+        }
+        node_map[node_id] = node
+        nodes.append(node)
+
+    def add_edge(edge_id: str, source: str, target: str, relation: str, context: Optional[dict] = None):
+        if not source or not target:
+            return
+        if source not in node_map or target not in node_map:
+            return
+        edges.append(
+            {
+                "id": edge_id,
+                "source": source,
+                "target": target,
+                "source_label": node_map[source]["label"],
+                "target_label": node_map[target]["label"],
+                "relation": relation,
+                "context": context or {},
+            }
+        )
+
+    region = str(params.get("region") or "").strip()
+    crop_type = str(params.get("crop_type") or "").strip()
+    area = params.get("area")
+    area_unit = str(params.get("area_unit") or "亩").strip()
+    yield_value = params.get("yield") or params.get("yield_amount")
+    yield_unit = str(params.get("yield_unit") or "kg").strip()
+    calc_value = calc.get("value")
+    calc_unit = str(calc.get("unit") or "").strip()
+    factor = factor_matches[0] if factor_matches else {}
+    gas = str(factor.get("gas") or qa_structured.get("normalized_query", {}).get("gas") or "").strip()
+    factor_name = str((factor.get("conditions") or {}).get("factor_name") or factor.get("scene") or "排放因子").strip()
+    factor_value = factor.get("factor")
+    factor_unit = str(factor.get("unit") or "").strip()
+    factor_source = str(factor.get("source") or "").strip()
+
+    if region:
+        add_node("region", region, "地区", ["计算参数"], 28)
+    if crop_type:
+        add_node("crop", crop_type, "作物", ["焦点实体"], 52, is_focus=True)
+    if area not in (None, "", []):
+        add_node("area", f"{area}{area_unit}", "面积", ["计算参数"], 30)
+    if yield_value not in (None, "", []):
+        add_node("yield", f"{yield_value}{yield_unit}", "产量", ["计算参数"], 30)
+    if calc_value not in (None, "", []):
+        add_node("calc_result", f"{calc_value}{calc_unit}", "计算结果", ["碳汇结果"], 38)
+    if gas:
+        add_node("gas", gas, "温室气体", ["知识因子"], 30)
+    if factor_value not in (None, "", []):
+        add_node("factor", f"{factor_value}{factor_unit}", "因子值", ["知识结果"], 34)
+    if factor_source:
+        add_node("source", factor_source, "证据来源", ["证据"], 28)
+    if evidence_items:
+        evidence_title = str(evidence_items[0].get("title") or "证据说明").strip()
+        add_node("evidence", evidence_title, "证据卡", ["证据"], 28)
+
+    add_edge("e_region_crop", "region", "crop", "种植地区", {"地区": region})
+    add_edge("e_crop_area", "crop", "area", "种植面积", {"单位": area_unit})
+    add_edge("e_crop_yield", "crop", "yield", "产量", {"单位": yield_unit})
+    add_edge("e_crop_result", "crop", "calc_result", "碳汇计算", {"单位": calc_unit, "公式": calc.get("formula")})
+    add_edge("e_crop_gas", "crop", "gas", "关联气体", {"标签": "知识检索"})
+    add_edge("e_gas_factor", "gas", "factor", factor_name, {"单位": factor_unit})
+    add_edge("e_factor_source", "factor", "source", "来源", {"来源": factor_source})
+    add_edge("e_factor_evidence", "factor", "evidence", "证据说明", {"说明": evidence_items[0].get("text") if evidence_items else ""})
+
+    if not nodes:
+        return _merge_graph_payloads((extraction_trace or {}).get("graph"), (qa_trace or {}).get("graph"))
+
+    return {
+        "mode": "hybrid_graph",
+        "focus_entity": crop_type or (entities[0].get("name") if entities else None),
+        "focus_path": [item for item in [region, crop_type, gas, factor_name] if item],
+        "knowledge_graph": {
+            "nodes": nodes,
+            "edges": edges,
+            "links": edges,
+        },
+        "summary": "融合了计算链与证据链的局部知识图谱",
+    }
 
 
 def _should_force_calculation(user_message: str, norm_result: dict, intent_result: dict) -> bool:
@@ -227,6 +342,8 @@ def chat():
             return jsonify({"success": False, "error": "缺少 message 字段"}), 400
 
         user_message = data["message"]
+        user_key = str(data.get("user_key") or "").strip() or None
+        session_title = str(data.get("session_title") or "").strip() or None
         request_started_at = time.perf_counter()
         stage_timings = {}
         context_docs = data.get("context_docs") or None
@@ -234,6 +351,7 @@ def chat():
         stage_started_at = time.perf_counter()
         svc = get_conversation_service()
         session_id = svc.normalize_session_id(data.get("session_id"))
+        svc.upsert_session(session_id, user_key=user_key, title=session_title)
         session_memory = svc.get_session_memory(session_id)
         preview_memory_context = build_memory_context(session_memory, user_message)
         _mark_stage(stage_timings, "memory", stage_started_at)
@@ -299,7 +417,7 @@ def chat():
         # 获取历史对话（用于主 Agent 推理链）
         stage_started_at = time.perf_counter()
         history_snippets = svc.history_snippets(session_id, limit=12)
-        svc.append_user(session_id, user_message)
+        svc.append_user(session_id, user_message, user_key=user_key, title=session_title)
         _mark_stage(stage_timings, "history", stage_started_at)
 
         sub_traces: list = []
@@ -414,7 +532,7 @@ def chat():
                 "normalizer": norm_result,
                 "memory": merged_memory,
             }
-            svc.append_assistant(session_id, response_text, meta=meta)
+            svc.append_assistant(session_id, response_text, meta=meta, user_key=user_key, title=session_title)
             svc.persist_turn(
                 session_id,
                 intent=intent,
@@ -513,10 +631,10 @@ def chat():
                 "error": operator_trace.get("error"),
             }
 
-            graph_payload = _merge_graph_payloads(extraction.get("graph"), qa_trace.get("graph"))
+            graph_payload = _build_hybrid_graph_payload(extraction, operator_trace, qa_trace)
             evidence_payload = qa_trace.get("evidence") or []
             answer_blocks = [
-                {"type": "summary", "title": "综合回答", "content": response_text},
+                {"type": "summary", "title": "综合结论", "content": response_text},
                 {
                     "type": "calculation",
                     "title": "计算结果",
@@ -527,9 +645,26 @@ def chat():
                     ),
                 },
             ]
-            for block in (qa_trace.get("answer_blocks") or []):
-                if block.get("title") != "回答文本":
-                    answer_blocks.append(block)
+            factor_blocks = qa_trace.get("answer_blocks") or []
+            query_block = next((block for block in factor_blocks if block.get("title") == "归一化查询"), None)
+            factor_block = next((block for block in factor_blocks if block.get("title") == "核心结果"), None)
+            if query_block:
+                answer_blocks.append(dict(query_block))
+            if factor_block:
+                factor_named_block = dict(factor_block)
+                factor_named_block["title"] = "知识因子"
+                answer_blocks.append(factor_named_block)
+            if evidence_payload:
+                answer_blocks.append(
+                    {
+                        "type": "evidence",
+                        "title": "证据说明",
+                        "content": "；".join(
+                            f"{item.get('title') or '证据'}：{item.get('text') or ''}"
+                            for item in evidence_payload[:2]
+                        ),
+                    }
+                )
 
             ontology_payload = build_ontology_payload(
                 user_message=user_message,
@@ -541,6 +676,22 @@ def chat():
                 graph=graph_payload,
                 extraction_notes="混合问题同时执行算子计算与知识检索。",
             )
+            ontology_payload["calculation_branch"] = {
+                "graph": extraction.get("graph"),
+                "operator_parameters": extraction.get("operator_parameters") or {},
+                "calculation": calculation_payload,
+            }
+            ontology_payload["knowledge_branch"] = {
+                "graph": qa_trace.get("graph"),
+                "rag": qa_trace.get("retrieval_rag_structured"),
+                "evidence": evidence_payload,
+                "answer_blocks": factor_blocks,
+            }
+            ontology_payload["merged_response"] = {
+                "response": response_text,
+                "graph_summary": graph_payload.get("summary") if isinstance(graph_payload, dict) else "",
+                "answer_block_titles": [block.get("title") for block in answer_blocks],
+            }
 
             stage_started_at = time.perf_counter()
             reasoning_chain = generate_main_reasoning_chain(
@@ -582,7 +733,7 @@ def chat():
                 "normalizer": norm_result,
                 "memory": merged_memory,
             }
-            svc.append_assistant(session_id, response_text, meta=meta)
+            svc.append_assistant(session_id, response_text, meta=meta, user_key=user_key, title=session_title)
             svc.persist_turn(
                 session_id,
                 intent=intent,
@@ -691,7 +842,7 @@ def chat():
             "normalizer": norm_result,
             "memory": merged_memory,
         }
-        svc.append_assistant(session_id, response_text, meta=meta)
+        svc.append_assistant(session_id, response_text, meta=meta, user_key=user_key, title=session_title)
         svc.persist_turn(
             session_id,
             intent=intent,
@@ -751,6 +902,47 @@ def get_history():
             },
         }
     )
+
+
+@chat_bp.route("/sessions", methods=["GET"])
+def get_sessions():
+    """获取当前用户的会话列表"""
+    user_key = request.args.get("user_key", "").strip()
+    if not user_key:
+        return jsonify({"success": False, "error": "缺少 user_key"}), 400
+
+    svc = get_conversation_service()
+    sessions = svc.list_sessions(user_key, limit=100)
+    return jsonify({"success": True, "data": {"user_key": user_key, "sessions": sessions, "mysql_enabled": svc.mysql.enabled}})
+
+
+@chat_bp.route("/session", methods=["POST"])
+def save_session():
+    """创建/更新会话元信息"""
+    data = request.get_json() or {}
+    session_id = str(data.get("session_id") or "").strip()
+    user_key = str(data.get("user_key") or "").strip()
+    title = str(data.get("title") or "").strip() or None
+    if not session_id or not user_key:
+        return jsonify({"success": False, "error": "缺少 session_id 或 user_key"}), 400
+
+    svc = get_conversation_service()
+    svc.upsert_session(session_id, user_key=user_key, title=title)
+    return jsonify({"success": True, "data": {"session_id": session_id, "user_key": user_key, "title": title}})
+
+
+@chat_bp.route("/session/delete", methods=["POST"])
+def delete_session():
+    """删除会话及其消息"""
+    data = request.get_json() or {}
+    session_id = str(data.get("session_id") or "").strip()
+    user_key = str(data.get("user_key") or "").strip() or None
+    if not session_id:
+        return jsonify({"success": False, "error": "缺少 session_id"}), 400
+
+    svc = get_conversation_service()
+    svc.delete_session(session_id, user_key=user_key)
+    return jsonify({"success": True, "data": {"session_id": session_id}})
 
 
 @chat_bp.route("/operators", methods=["GET"])
