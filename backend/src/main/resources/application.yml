@@ -23,6 +23,10 @@ app:
   jwt:
     secret: ${JWT_SECRET:change_me_in_production_please}
     expires-seconds: ${JWT_EXPIRES_SECONDS:7200}
+  agent:
+    base-url: ${AGENT_SERVICE_BASE_URL:http://127.0.0.1:5001}
+    connect-timeout-ms: ${AGENT_SERVICE_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${AGENT_SERVICE_READ_TIMEOUT_MS:120000}
   # Neo4j：关闭时不创建 Driver；开启后启动时全量同步 kg_edge/kg_fact，关系/路径查询优先走 Neo4j，失败回退 MySQL
   neo4j:
     enabled: ${NEO4J_ENABLED:false}

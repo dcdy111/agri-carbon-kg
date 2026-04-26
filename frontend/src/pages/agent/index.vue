@@ -91,9 +91,15 @@
           <div class="message-avatar">{{ msg.role === 'user' ? meInitial : 'AI' }}</div>
           <div class="message-content">
             <div class="message-text">{{ msg.content }}</div>
-            <div v-if="msg.files && msg.files.length" class="message-files">
-              <div v-for="file in msg.files" :key="file.name" class="file-tag">
-                <span>📎 {{ file.name }}</span>
+            <div v-if="msg.role === 'assistant' && msg.meta && msg.meta.answerBlocks && msg.meta.answerBlocks.length" class="message-blocks">
+              <div
+                v-for="(block, blockIdx) in msg.meta.answerBlocks"
+                :key="`${idx}-${blockIdx}`"
+                class="answer-block"
+                :class="`answer-block-${block.type || 'default'}`"
+              >
+                <div class="answer-block-title">{{ block.title || '结果' }}</div>
+                <div class="answer-block-content">{{ block.content }}</div>
               </div>
             </div>
           </div>
@@ -124,12 +130,6 @@
         </div>
 
         <div class="input-wrapper">
-          <div class="file-preview" v-if="uploadedFiles.length">
-            <div v-for="file in uploadedFiles" :key="file.name" class="preview-item">
-              <span>{{ file.name }}</span>
-              <button @click="removeFile(file)">×</button>
-            </div>
-          </div>
           <div class="input-container">
             <textarea
               v-model="userInput"
@@ -139,13 +139,7 @@
               ref="inputTextarea"
             ></textarea>
             <div class="input-actions">
-              <label class="upload-btn">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-                </svg>
-                <input type="file" multiple @change="handleFileUpload" style="display: none" accept="image/*,.pdf,.doc,.docx,.txt" />
-              </label>
-              <button class="send-btn" @click="sendMessage" :disabled="loading || (!userInput.trim() && uploadedFiles.length === 0)">
+              <button class="send-btn" @click="sendMessage" :disabled="loading || !userInput.trim()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
                 </svg>
@@ -209,9 +203,15 @@
           <span>计算结果</span>
         </div>
         <div class="calculation-container" v-if="currentCalculation && currentCalculation.result">
+          <div class="calculation-kind" v-if="currentCalculation.kind">
+            {{ currentCalculation.kind === 'computed_result' ? '算子计算结果' : '知识库因子结果' }}
+          </div>
           <div class="calculation-value">
             {{ formatPanelValue(currentCalculation.result.value) }}
             <span class="calculation-unit">{{ currentCalculation.result.unit }}</span>
+          </div>
+          <div class="calculation-operator" v-if="currentCalculation.operator">
+            算子：{{ currentCalculation.operator }}
           </div>
           <div class="calculation-formula" v-if="currentCalculation.result.formula">
             公式：{{ currentCalculation.result.formula }}
@@ -219,6 +219,9 @@
           <div class="calculation-description" v-if="currentCalculation.result.description">
             {{ currentCalculation.result.description }}
           </div>
+        </div>
+        <div v-else-if="currentCalculation && currentCalculation.error" class="calculation-container">
+          <div class="calculation-error">{{ currentCalculation.error }}</div>
         </div>
         <div v-else class="empty-calculation">
           <span>当前问答无计算结果</span>
@@ -235,8 +238,15 @@
         </div>
         <div class="reasoning-container" v-if="currentReasoningChain && currentReasoningChain.length">
           <div class="reasoning-step" v-for="(step, idx) in currentReasoningChain" :key="idx">
-            <div class="step-marker">{{ idx + 1 }}</div>
-            <div class="step-content">{{ step }}</div>
+            <div class="step-marker" :class="step.status || 'done'">{{ idx + 1 }}</div>
+            <div class="step-main">
+              <div class="step-head">
+                <span class="step-type">{{ formatStepType(step.type) }}</span>
+                <span class="step-status" :class="step.status || 'done'">{{ formatStepStatus(step.status) }}</span>
+              </div>
+              <div class="step-title">{{ step.title || `步骤 ${idx + 1}` }}</div>
+              <div class="step-content">{{ step.content }}</div>
+            </div>
           </div>
         </div>
         <div v-else class="empty-reasoning">
@@ -264,13 +274,16 @@ export default {
       currentChatId: null,
       userInput: '',
       loading: false,
-      uploadedFiles: [],
       currentGraphData: null,
       currentReasoningChain: null,
       currentEvidence: [],
       currentCalculation: null,
       graphChart: null,
-      quickQuestions: [],
+      quickQuestions: [
+        '西南地区单季稻甲烷排放因子是多少？',
+        '重庆100亩水稻产量5000kg的碳汇量是多少？',
+        '秸秆还田为什么能提升农业碳汇？'
+      ],
       meName: '',
       meTier: '',
       meInitial: '访'
@@ -319,10 +332,11 @@ export default {
       } else {
         this.conversations = [{
           id: Date.now(),
-          title: '新对话',
-          messages: [],
-          createdAt: new Date().toISOString()
-        }]
+        title: '新对话',
+        messages: [],
+        createdAt: new Date().toISOString(),
+        panelState: null
+      }]
       }
       this.currentChatId = this.conversations[0]?.id || null
       this.applyLatestPanelData(this.conversations[0] || null)
@@ -335,7 +349,8 @@ export default {
         id: Date.now(),
         title: '新对话',
         messages: [],
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        panelState: null
       }
       this.conversations.unshift(newChat)
       this.currentChatId = newChat.id
@@ -373,29 +388,19 @@ export default {
         this.saveConversations()
       }
     },
-    handleFileUpload(event) {
-      const files = Array.from(event.target.files)
-      this.uploadedFiles.push(...files)
-      event.target.value = ''
-    },
-    removeFile(file) {
-      const index = this.uploadedFiles.indexOf(file)
-      if (index !== -1) this.uploadedFiles.splice(index, 1)
-    },
     sendQuickQuestion(question) {
       this.userInput = question
       this.sendMessage()
     },
     async sendMessage() {
-      if (!this.userInput.trim() && this.uploadedFiles.length === 0) return
+      if (!this.userInput.trim()) return
 
       const currentChat = this.conversations.find(c => c.id === this.currentChatId)
       if (!currentChat) return
 
       const userMessage = {
         role: 'user',
-        content: this.userInput || '请分析我上传的文件',
-        files: [...this.uploadedFiles],
+        content: this.userInput,
         timestamp: new Date().toISOString()
       }
       currentChat.messages.push(userMessage)
@@ -406,32 +411,38 @@ export default {
       }
 
       const question = this.userInput
-      const files = [...this.uploadedFiles]
-      
       this.userInput = ''
-      this.uploadedFiles = []
       this.loading = true
       this.saveConversations()
       this.$nextTick(() => this.scrollToBottom())
 
       try {
-        const response = await sendToAgent(question, files)
+        const response = await sendToAgent(question, { sessionId: currentChat.id })
         
         const assistantMsg = {
           role: 'assistant',
-          content: response.response || response.content,
+          content: response.response,
           meta: {
-            graph: response.graphData || null,
+            graph: response.graph || null,
             reasoningChain: response.reasoningChain || [],
             evidence: response.evidence || [],
             calculation: response.calculation || null,
-            answerBlocks: response.answerBlocks || []
+            answerBlocks: response.answerBlocks || [],
+            memory: response.memory || null,
+            ontologyPayload: response.ontologyPayload || null
           },
           timestamp: new Date().toISOString()
         }
         currentChat.messages.push(assistantMsg)
 
-        this.currentGraphData = response.graphData || null
+        currentChat.panelState = {
+          graph: response.graph || null,
+          reasoningChain: response.reasoningChain || [],
+          evidence: response.evidence || [],
+          calculation: response.calculation || null
+        }
+
+        this.currentGraphData = response.graph || null
         this.currentReasoningChain = response.reasoningChain || []
         this.currentEvidence = response.evidence || []
         this.currentCalculation = response.calculation || null
@@ -454,33 +465,79 @@ export default {
       }
     },
     renderGraph() {
-      if (!this.$refs.graphChart || !this.currentGraphData) return
+      if (!this.$refs.graphChart || !this.currentGraphData || !this.currentGraphData.knowledge_graph) return
       if (this.graphChart) this.graphChart.dispose()
       
+      const graph = this.currentGraphData.knowledge_graph || {}
+      const nodes = (graph.nodes || []).map(node => ({
+        ...node,
+        value: node.type || node.entity_type || '',
+        symbolSize: node.symbolSize || (node.is_focus ? 56 : 38),
+        itemStyle: {
+          color: this.getNodeColor(node),
+          borderColor: '#ffffff',
+          borderWidth: node.is_focus ? 3 : 1.5,
+          shadowBlur: node.is_focus ? 14 : 6,
+          shadowColor: 'rgba(45, 90, 59, 0.22)'
+        },
+        label: {
+          show: true,
+          color: '#24422e',
+          fontSize: node.is_focus ? 13 : 11,
+          fontWeight: node.is_focus ? 700 : 500
+        }
+      }))
+      const links = graph.links || graph.edges || []
+
       this.graphChart = echarts.init(this.$refs.graphChart)
       const option = {
-        tooltip: { formatter: p => p.dataType === 'edge' ? `${p.data.source} → ${p.data.target}` : p.data.name },
+        tooltip: {
+          backgroundColor: 'rgba(24, 42, 31, 0.92)',
+          borderWidth: 0,
+          textStyle: { color: '#f4fbf4', fontSize: 12 },
+          formatter: (params) => {
+            if (params.dataType === 'edge') {
+              const source = params.data.source_label || params.data.source
+              const target = params.data.target_label || params.data.target
+              const relation = params.data.relation || '关联'
+              return `${source} → ${target}<br/>关系：${relation}`
+            }
+            return `${params.data.label || params.data.name}<br/>类型：${params.data.type || '概念'}`
+          }
+        },
         series: [{
           type: 'graph',
           layout: 'force',
-          data: this.currentGraphData.nodes || [],
-          links: this.currentGraphData.links || [],
+          data: nodes,
+          links,
           roam: true,
-          label: { show: true, position: 'right', fontSize: 11 },
-          lineStyle: { color: '#b0c4b0', curveness: 0.3 },
-          force: { repulsion: 500, edgeLength: [100, 150] },
-          itemStyle: { color: '#2d5a3b', borderColor: '#fff', borderWidth: 1 }
+          draggable: true,
+          label: { position: 'right' },
+          edgeSymbol: ['none', 'arrow'],
+          edgeSymbolSize: 6,
+          lineStyle: { color: '#a6bca8', curveness: 0.18, width: 1.5, opacity: 0.9 },
+          emphasis: { focus: 'adjacency', lineStyle: { width: 2.4 } },
+          force: { repulsion: 760, edgeLength: [90, 150], gravity: 0.06 },
+          scaleLimit: { min: 0.6, max: 2.2 }
         }]
       }
       this.graphChart.setOption(option)
     },
     applyLatestPanelData(chat) {
-      const messages = chat && Array.isArray(chat.messages) ? chat.messages : []
-      const assistant = [...messages].reverse().find(item => item.role === 'assistant' && item.meta)
-      this.currentGraphData = assistant && assistant.meta ? assistant.meta.graph || null : null
-      this.currentReasoningChain = assistant && assistant.meta ? assistant.meta.reasoningChain || [] : []
-      this.currentEvidence = assistant && assistant.meta ? assistant.meta.evidence || [] : []
-      this.currentCalculation = assistant && assistant.meta ? assistant.meta.calculation || null : null
+      const panelState = chat && chat.panelState
+      if (panelState) {
+        this.currentGraphData = panelState.graph || null
+        this.currentReasoningChain = panelState.reasoningChain || []
+        this.currentEvidence = panelState.evidence || []
+        this.currentCalculation = panelState.calculation || null
+      } else {
+        const messages = chat && Array.isArray(chat.messages) ? chat.messages : []
+        const assistant = [...messages].reverse().find(item => item.role === 'assistant' && item.meta)
+        this.currentGraphData = assistant && assistant.meta ? assistant.meta.graph || null : null
+        this.currentReasoningChain = assistant && assistant.meta ? assistant.meta.reasoningChain || [] : []
+        this.currentEvidence = assistant && assistant.meta ? assistant.meta.evidence || [] : []
+        this.currentCalculation = assistant && assistant.meta ? assistant.meta.calculation || null : null
+      }
       if (this.currentGraphData) {
         this.$nextTick(() => this.renderGraph())
       }
@@ -488,6 +545,35 @@ export default {
     formatPanelValue(value) {
       if (typeof value === 'number') return value.toFixed(2)
       return value
+    },
+    formatStepType(type) {
+      const map = {
+        intent: '意图识别',
+        extract: '结构抽取',
+        retrieve: '知识检索',
+        compute: '算子计算',
+        evidence: '证据支撑',
+        answer: '回答生成'
+      }
+      return map[type] || '处理步骤'
+    },
+    formatStepStatus(status) {
+      const map = {
+        done: '完成',
+        success: '完成',
+        running: '处理中',
+        clarification_needed: '待补充',
+        failed: '失败'
+      }
+      return map[status] || '完成'
+    },
+    getNodeColor(node) {
+      const type = node.type || node.entity_type || ''
+      if (type.includes('地区')) return '#7dbb91'
+      if (type.includes('温室气体')) return '#f1a66a'
+      if (type.includes('措施')) return '#77aee6'
+      if (type.includes('作物')) return '#2d5a3b'
+      return '#8ca78f'
     },
     scrollToBottom() {
       const container = this.$refs.messagesContainer
@@ -866,6 +952,7 @@ export default {
 .message-text {
   line-height: 1.5;
   font-size: 14px;
+  white-space: pre-wrap;
 }
 
 .thinking-indicator {
@@ -897,18 +984,31 @@ export default {
   30% { transform: scale(1.2); opacity: 1; }
 }
 
-.message-files {
-  margin-top: 8px;
+.message-blocks {
+  margin-top: 12px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.file-tag {
-  background: rgba(45,90,59,0.15);
-  padding: 4px 8px;
-  border-radius: 16px;
-  font-size: 11px;
+.answer-block {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(45, 90, 59, 0.12);
+}
+
+.answer-block-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2d5a3b;
+  margin-bottom: 4px;
+}
+
+.answer-block-content {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #39503d;
 }
 
 /* 输入区域 */
@@ -955,32 +1055,6 @@ export default {
   box-shadow: 0 0 0 2px rgba(45,90,59,0.1);
 }
 
-.file-preview {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 12px 0;
-  border-bottom: 1px solid #e8ecef;
-}
-
-.preview-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #e8f0e8;
-  padding: 4px 8px;
-  border-radius: 16px;
-  font-size: 12px;
-}
-
-.preview-item button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-  color: #999;
-}
-
 .input-container {
   display: flex;
   align-items: flex-end;
@@ -1001,24 +1075,7 @@ export default {
 
 .input-actions {
   display: flex;
-  gap: 8px;
   margin-left: 8px;
-}
-
-.upload-btn {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e8f0e8;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.upload-btn:hover {
-  background: #d0e0d0;
 }
 
 .send-btn {
@@ -1216,6 +1273,13 @@ export default {
   color: #20492e;
 }
 
+.calculation-kind,
+.calculation-operator {
+  font-size: 12px;
+  color: #708470;
+  margin-bottom: 8px;
+}
+
 .calculation-unit {
   margin-left: 6px;
   font-size: 13px;
@@ -1229,6 +1293,12 @@ export default {
   font-size: 13px;
   line-height: 1.5;
   color: #4a5c4a;
+}
+
+.calculation-error {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a04646;
 }
 
 .reasoning-container {
@@ -1256,12 +1326,65 @@ export default {
   flex-shrink: 0;
 }
 
-.step-content {
+.step-marker.failed {
+  background: #c45d5d;
+}
+
+.step-marker.clarification_needed {
+  background: #d48f2f;
+}
+
+.step-main {
   flex: 1;
+  min-width: 0;
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.step-type,
+.step-status {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.step-type {
+  background: #edf6ee;
+  color: #2d5a3b;
+}
+
+.step-status {
+  background: #eef2ee;
+  color: #5d705d;
+}
+
+.step-status.failed {
+  background: #f8e3e3;
+  color: #a04646;
+}
+
+.step-status.clarification_needed {
+  background: #fff0d7;
+  color: #a76b00;
+}
+
+.step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #24422e;
+  margin-bottom: 4px;
+}
+
+.step-content {
   font-size: 13px;
   line-height: 1.5;
   color: #444;
-  padding-top: 2px;
 }
 
 /* 滚动条 */

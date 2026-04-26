@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "name": "碳源碳汇领域外部扩展知识库",
+    "version": "1.0",
+    "description": "供项目构建者填充的外部知识图谱数据，支持导入本地知识库",
+    "usage": "将此文件放入 backend/data/knowledge_base/ontology.json",
+    "last_updated": "2026-04-08"
+  },
+
+  "custom_entity_types": {
+    "碳汇项目类型": {
+      "examples": ["森林经营碳汇", "造林碳汇", "农业碳汇", "湿地碳汇"],
+      "description": "中国碳市场认可的项目类型"
+    },
+    "认证标准": {
+      "examples": ["CCER", "VCS", "CDM", "GS"],
+      "description": "国际和国内碳信用认证标准"
+    }
+  },
+
+  "custom_relationship_types": {
+    "符合": {
+      "from": "碳汇项目",
+      "to": "认证标准",
+      "label": "认证",
+      "description": "项目通过某种认证标准"
+    },
+    "抵消": {
+      "from": "碳排放主体",
+      "to": "碳汇项目",
+      "label": "碳抵消",
+      "description": "用碳汇减排量抵消自身排放"
+    }
+  },
+
+  "custom_carbon_factors": {
+    "区域碳汇潜力": {
+      "西南丘陵区水稻": {"factor": 4.5, "unit": "tCO2/ha/年", "source": "本地化研究"},
+      "四川盆地玉米": {"factor": 6.2, "unit": "tCO2/ha/年", "source": "本地化研究"},
+      "贵州山区马尾松": {"factor": 8.1, "unit": "tCO2/ha/年", "source": "本地化研究"}
+    },
+    "减排效益": {
+      "秸秆禁烧": {"factor": 0.8, "unit": "tCO2当量/公顷/年", "source": "实地监测"},
+      "有机茶园": {"factor": 2.3, "unit": "tCO2当量/公顷/年", "source": "实地监测"}
+    }
+  },
+
+  "custom_qa_patterns": {
+    "CCER是什么": "CCER是中国核证自愿减排量（Chinese Certified Emission Reduction）的缩写，是我国碳市场中用于抵消碳排放的减排项目产生的经核证的减排量。企业可以通过购买CCER来抵消自己的碳排放配额。",
+    "如何申请碳汇项目": "申请碳汇项目需要：1) 确定项��类型（如造林碳汇、农业碳汇）；2) 编制项目设计文件（PDD）；3) 由第三方机构审定；4) 在国家发改委备案；5) 项目实施并监测；6) 申请减排量签发。",
+    "碳汇多少钱一吨": "碳汇价格随市场波动。根据2024-2025年数据，国内CCER碳汇价格约在60-100元/吨CO2区间，国际VCS碳汇价格约5-20美元/吨CO2。实际价格受项目类型、认证标准、地区等因素影响。"
+  },
+
+  "data_source_references": [
+    {
+      "title": "中国碳市场年度报告 2025",
+      "organization": "北京绿色金融与可持续发展研究院",
+      "url": "https://example.com"
+    },
+    {
+      "title": "西南地区农业碳汇核算指南",
+      "organization": "四川省农业科学院",
+      "url": "https://example.com"
+    }
+  ]
+}

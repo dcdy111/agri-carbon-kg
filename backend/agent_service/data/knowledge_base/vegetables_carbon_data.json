@@ -1,0 +1,364 @@
+{
+  "metadata": {
+    "title": "西南地区蔬菜作物碳源碳汇数据集",
+    "version": "1.0",
+    "generated_at": "2026-04-09",
+    "data_sources": [
+      "IPCC气候变化与土地特别报告",
+      "IPCC农业温室气体清单编制指南",
+      "中华人民共和国气候变化第四次两年更新报告",
+      "中国种植业碳补偿率测算及空间收敛性",
+      "中国农业碳排放测算研究综述",
+      "中国农业净碳汇再测算",
+      "设施蔬菜生产系统碳足迹研究",
+      "2025中国农业农村低碳发展报告",
+      "农小蜂2024/2026年中国蔬菜产业数据分析报告",
+      "云南省农食系统碳排放测算",
+      "广东省农田生态系统碳源汇效应时空分异",
+      "陕西省农田生态系统碳汇核算方法对比研究"
+    ]
+  },
+
+  "vegetables": [
+    {
+      "crop_name": "白菜",
+      "latin_name": "Brassica rapa subsp. pekinensis",
+      "carbon_type": "碳汇",
+      "carbon_factor": {
+        "carbon_absorption_rate": 0.45,
+        "economic_coefficient": 0.83,
+        "dry_weight_ratio": 0.15,
+        "moisture_content": 0.9,
+        "root_shoot_ratio": 0.25
+      },
+      "unit": "t C/hm²/年（基于产量计算）",
+      "southwest_regions": ["四川", "重庆", "贵州", "云南"],
+      "southwest_planting_notes": "西南地区是南菜北运主要产区，白菜种植面积大，四季均可栽培，以冬春白菜和夏白菜为主。四川盆地和云贵高原是重要产区。",
+      "morphology": "十字花科二年生草本植物。叶片薄，通常有毛，卵形或长圆形，深绿至浅绿色；叶柄宽阔、扁平、带翼；叶球扁圆至长筒形；总状花序，黄色花；种子近圆形，红褐色或黄褐色。",
+      "cultivation_notes": "土壤：富含有机质的粘壤土，中性或微碱性pH。密度：2000-3500株/亩。施肥：需氮钾量大，基肥至少5000kg/亩有机肥，分3次追肥。水分：发芽期和幼苗期保持湿润，莲座期控水蹲苗，结球期需水量大。温度：10-22°C为最适生长温度。生育期：早春85-90天，夏季40-50天。",
+      "pest_diseases": "软腐病、霜霉病、病毒病（三大主要病害）；菜青虫、小菜蛾、蚜虫（主要虫害）；防治策略：与非十字花科作物轮作3年以上，选用抗病品种，合理密植，加强田间通风透光。",
+      "fertilizer_data": {
+        "nitrogen_kg_per_ha": 424.5,
+        "phosphorus_p2o5_kg_per_ha": 199.5,
+        "potassium_k2o_kg_per_ha": 163.5,
+        "chemical_fertilizer_reduction_potential": 0.531
+      },
+      "sources": ["IPCC农业温室气体清单指南", "中国种植业碳补偿率测算及空间收敛性", "农小蜂2026年中国蔬菜产业数据分析报告"]
+    },
+
+    {
+      "crop_name": "萝卜",
+      "latin_name": "Raphanus sativus",
+      "carbon_type": "碳汇",
+      "carbon_factor": {
+        "carbon_absorption_rate": 0.45,
+        "economic_coefficient": 0.6,
+        "dry_weight_ratio": 0.15,
+        "moisture_content": 0.9,
+        "root_shoot_ratio": 0.25
+      },
+      "unit": "t C/hm²/年（基于产量计算）",
+      "southwest_regions": ["四川", "重庆", "贵州", "云南"],
+      "southwest_planting_notes": "西南地区萝卜种植面积广，以冬春萝卜和夏萝卜为主。四川盆地的白萝卜、云贵高原的特色萝卜品种在市场上具有较高知名度。四川和贵州是重要产区，年生育期可种2-3茬。",
+      "morphology": "十字花科一至二年生草本植物。直根肉质，形态多样（直根形、圆形、短圆锥形等），皮色有白、绿、红、紫等；叶片簇生，羽状裂叶；花白色或淡紫色，总状花序；种子球形。根肉白色或淡绿色，质脆多汁。",
+      "cultivation_notes": "温度：半耐寒性作物，喜凉爽气候，生长适温5-25°C，种子发芽适温20-25°C。土壤：疏松深厚的沙壤土或壤土，pH 6.0-7.0为宜。密度：依据品种特性调整，一般株距20-30cm，行距40-60cm。施肥：以基肥为主，追肥为辅，注意钾肥促进肉质根膨大。水分：保持土壤湿润，避免积水。生育期：90-120天。",
+      "pest_diseases": "黑腐病、软腐病、霜霉病（主要病害）；蚜虫、菜青虫、小菜蛾、黄条跳甲（主要虫害）；防治策略：与非十字花科作物轮作3年以上，起垄栽培，防治田间积水。",
+      "fertilizer_data": {
+        "nitrogen_kg_per_ha": 300,
+        "phosphorus_p2o5_kg_per_ha": 150,
+        "potassium_k2o_kg_per_ha": 200,
+        "note": "依据土壤肥力和目标产量调整"
+      },
+      "sources": ["IPCC农业温室气体清单指南", "中国农业碳排放测算研究综述", "农小蜂2026年中国蔬菜产业数据分析报告"]
+    },
+
+    {
+      "crop_name": "番茄",
+      "latin_name": "Solanum lycopersicum",
+      "carbon_type": "碳汇",
+      "carbon_factor": {
+        "carbon_absorption_rate": 0.45,
+        "economic_coefficient": 0.6,
+        "dry_weight_ratio": 0.15,
+        "moisture_content": 0.9,
+        "root_shoot_ratio": 0.05
+      },
+      "unit": "t C/hm²/年（基于产量计算）",
+      "southwest_regions": ["四川", "重庆", "贵州", "云南"],
+      "southwest_planting_notes": "西南地区番茄种植以设施栽培和露地栽培并重。四川盆地早春番茄、云贵高原夏秋番茄和四川攀西地区的冬番茄构成周年供应格局。云南是南方重要的番茄出口基地，贵州山区利用立体气候发展反季节番茄。",
+      "morphology": "茄科一年生或多年生草本植物。茎半蔓生或直立，分枝能力强；叶为奇数羽状复叶，互生；花序为总状花序或假总状花序，黄色；果实为多汁浆果，形状多样（圆形、扁圆形、梨形等），颜色有红、粉、黄等；种子扁圆形，有短毛。",
+      "cultivation_notes": "温度：喜温作物，生长适温18-26°C，开花结果期白天25-28°C、夜间15-17°C为宜。育苗标准：株高22cm，茎粗0.6cm，真叶8-9片，苗龄45-60天。整枝：单秆或双秆整枝，及时摘除侧枝。施肥：重基肥，早追肥，增施磷钾肥，设施栽培氮磷钾推荐量分别为N 514.5kg/ha、P₂O₅ 381kg/ha、K₂O 570kg/ha。嫁接栽培：利用野生茄子砧木对青枯病、黄萎病等土传病害具有高度抗性。",
+      "pest_diseases": "早疫病、晚疫病、叶霉病、灰霉病、溃疡病（主要病害）；白粉虱、棉铃虫、蚜虫、潜叶蝇（主要虫害）；防治策略：嫁接育苗预防土传病害，设施栽培加强通风降湿，悬挂黄板诱杀白粉虱，使用防虫网，银黑双色地膜覆盖驱蚜。",
+      "fertilizer_data": {
+        "greenhouse_nitrogen_kg_per_ha": 514.5,
+        "greenhouse_phosphorus_p2o5_kg_per_ha": 381,
+        "greenhouse_potassium_k2o_kg_per_ha": 570,
+        "chemical_fertilizer_reduction_potential": 0.509
+      },
+      "sources": ["IPCC农业温室气体清单指南", "设施蔬菜生产系统碳足迹研究", "2025中国农业农村低碳发展报告", "农小蜂2026年中国蔬菜产业数据分析报告"]
+    },
+
+    {
+      "crop_name": "辣椒",
+      "latin_name": "Capsicum annuum",
+      "carbon_type": "碳汇",
+      "carbon_factor": {
+        "carbon_absorption_rate": 0.45,
+        "economic_coefficient": 0.6,
+        "dry_weight_ratio": 0.15,
+        "moisture_content": 0.9,
+        "root_shoot_ratio": 0.05
+      },
+      "unit": "t C/hm²/年（基于产量计算）",
+      "southwest_regions": ["四川", "重庆", "贵州", "云南"],
+      "southwest_planting_notes": "西南地区是中国辣椒最重要的产区，素有'辣椒之乡'之称。四川的泡椒、辣椒酱享誉全国，贵州遵义的朝天椒和小米椒是地理标志产品，云南丘北的辣椒和重庆的火锅底料用辣椒均有规模化种植。西南地区利用立体气候实现了辣椒的周年生产与供应。",
+      "morphology": "茄科一年生或有限多年生草本植物。茎直立，多分枝，株高60-150cm（品种间差异大）；叶互生，卵状披针形；花单生或簇生，白色或淡紫色；果实为浆果，形状多样（长指形、灯笼形、簇生朝天形等），颜色有绿、红、黄、紫等；种子扁平，肾形，淡黄色。",
+      "cultivation_notes": "温度：喜温怕寒，生长适温20-30°C，低于15°C或高于35°C授粉不良。育苗标准：株高25cm，苗龄45-60天。定植密度：露地栽培3000-5000株/亩，设施栽培2500-3500株/亩。施肥：重基肥，早追肥，N-P₂O₅-K₂O比例约为1:0.6:0.8；设施栽培氮磷钾推荐量分别为N 384kg/ha、P₂O₅ 270kg/ha、K₂O 354kg/ha；露地栽培分别为N 430.5kg/ha、P₂O₅ 274.5kg/ha、K₂O 273kg/ha。化肥减施潜力：设施59.8%-60.8%，露地76.8%。",
+      "pest_diseases": "疫病、炭疽病、病毒病（CMV、TMV）、白粉病（主要病害）；蚜虫、茶黄螨、烟青虫、斜纹夜蛾（主要虫害）；防治策略：与非茄科作物轮作3年以上，银黑地膜覆盖驱蚜防草，设施栽培加强通风，使用防虫网，生物农药与化学农药交替使用。",
+      "fertilizer_data": {
+        "greenhouse_nitrogen_kg_per_ha": 384,
+        "greenhouse_phosphorus_p2o5_kg_per_ha": 270,
+        "greenhouse_potassium_k2o_kg_per_ha": 354,
+        "field_nitrogen_kg_per_ha": 430.5,
+        "field_phosphorus_p2o5_kg_per_ha": 274.5,
+        "field_potassium_k2o_kg_per_ha": 273,
+        "greenhouse_chemical_fertilizer_reduction_potential": 0.608,
+        "field_chemical_fertilizer_reduction_potential": 0.768
+      },
+      "sources": ["IPCC农业温室气体清单指南", "设施蔬菜生产系统碳足迹研究", "我国蔬菜化肥减施潜力与科学施用对策", "农小蜂2026年中国蔬菜产业数据分析报告"]
+    },
+
+    {
+      "crop_name": "黄瓜",
+      "latin_name": "Cucumis sativus",
+      "carbon_type": "碳汇",
+      "carbon_factor": {
+        "carbon_absorption_rate": 0.45,
+        "economic_coefficient": 0.6,
+        "dry_weight_ratio": 0.1,
+        "moisture_content": 0.9,
+        "root_shoot_ratio": 0.05
+      },
+      "unit": "t C/hm²/年（基于产量计算）",
+      "southwest_regions": ["四川", "重庆", "贵州", "云南"],
+      "southwest_planting_notes": "西南地区黄瓜设施栽培面积大，四川盆地和云贵高原的冬春茬黄瓜是南菜北运的重要品种。云南利用低纬度优势发展早春黄瓜和越冬黄瓜，贵州山区利用立体气候发展夏秋露地黄瓜，实现了周年均衡供应。",
+      "morphology": "葫芦科一年生蔓生草本植物。茎蔓生，五棱形，具刚毛，节间伸长；叶片互生，掌状五角形，3-5裂，叶缘具锯齿；卷须侧生，单叶互生；雌雄同株异花，花黄色；果实为瓠果，圆柱形或棒形，表面有刺瘤（品种间差异大），嫩果绿色或黄白色；种子扁平，卵形，白色或淡褐色。",
+      "cultivation_notes": "温度：喜温作物，生长适温15-30°C，低于10°C或高于35°C生长受阻。种子处理：浸种1-2小时，催芽温度25-30°C。育苗：穴盘或营养钵育苗，苗龄30-35天。整枝：主蔓结瓜为主，及时摘除侧枝和卷须。施肥：设施栽培氮磷钾推荐量分别为N 684kg/ha、P₂O₅ 504kg/ha、K₂O 751.5kg/ha；化肥减施潜力约67.1%。生长期需水量大，保持土壤湿润但忌积水。",
+      "pest_diseases": "霜霉病、白粉病、靶斑病、灰霉病、枯萎病（主要病害）；瓜蚜、黄守瓜、瓜绢螟、美洲斑潜蝇（主要虫害）；防治策略：与非瓜类作物轮作3年以上，银灰地膜覆盖驱蚜，设施栽培加强通风换气，使用防虫网隔离，膜下滴灌控制湿度。",
+      "fertilizer_data": {
+        "greenhouse_nitrogen_kg_per_ha": 684,
+        "greenhouse_phosphorus_p2o5_kg_per_ha": 504,
+        "greenhouse_potassium_k2o_kg_per_ha": 751.5,
+        "chemical_fertilizer_reduction_potential": 0.671
+      },
+      "sources": ["IPCC农业温室气体清单指南", "设施蔬菜生产系统碳足迹研究", "我国蔬菜化肥减施潜力与科学施用对策", "农小蜂2026年中国蔬菜产业数据分析报告"]
+    },
+
+    {
+      "crop_name": "茄子",
+      "latin_name": "Solanum melongena",
+      "carbon_type": "碳汇",
+      "carbon_factor": {
+        "carbon_absorption_rate": 0.45,
+        "economic_coefficient": 0.6,
+        "dry_weight_ratio": 0.15,
+        "moisture_content": 0.9,
+        "root_shoot_ratio": 0.05
+      },
+      "unit": "t C/hm²/年（基于产量计算）",
+      "southwest_regions": ["四川", "重庆", "贵州", "云南"],
+      "southwest_planting_notes": "西南地区茄子种植以露地栽培为主，设施栽培为辅。四川盆地的紫长茄、云贵高原的特色茄子品种在市场上具有竞争力。云南利用低纬度优势发展早熟茄子，贵州山区利用立体气候发展夏秋茄子，实现了5-10月的持续上市。",
+      "morphology": "茄科一年生直立草本至亚灌木植物。茎直立，基部木质化，高60-150cm；叶互生，卵形至椭圆状披针形，叶缘波状，叶面具星状毛（部分品种）；花单生或簇生，紫色或白色，直径2.5-4cm；果实为浆果，形状多样（圆形、长形、倒卵形等），颜色有紫、黑、紫红、绿、白等；种子扁圆形，黄色。",
+      "cultivation_notes": "温度：喜温耐热，生长适温20-30°C，低于15°C或高于40°C生长受阻。育苗：穴盘育苗，苗龄60-80天（气温较低时），壮苗标准为株高15-20cm，茎粗0.4-0.6cm，具5-6片真叶。定植密度：露地栽培1500-2500株/亩，设施栽培1200-1800株/亩。施肥：设施栽培氮磷钾推荐量分别为N 504kg/ha、P₂O₅ 274.5kg/ha、K₂O 339kg/ha；化肥减施潜力约34.8%。嫁接栽培：利用野生茄子砧木防止黄萎病、根结线虫等土传病害。整枝：双秆整枝或三秆整枝，及时摘除门茄以下侧枝。",
+      "pest_diseases": "黄萎病、枯萎病、青枯病、绵疫病、褐纹病（主要病害）；茄二十八星瓢虫、茶黄螨、红蜘蛛、蚜虫（主要虫害）；防治策略：嫁接育苗预防土传病害，与非茄科作物轮作4年以上，使用银灰色地膜覆盖，科学配方施肥增强抗病性。",
+      "fertilizer_data": {
+        "greenhouse_nitrogen_kg_per_ha": 504,
+        "greenhouse_phosphorus_p2o5_kg_per_ha": 274.5,
+        "greenhouse_potassium_k2o_kg_per_ha": 339,
+        "chemical_fertilizer_reduction_potential": 0.348
+      },
+      "sources": ["IPCC农业温室气体清单指南", "设施蔬菜生产系统碳足迹研究", "我国蔬菜化肥减施潜力与科学施用对策", "农小蜂2026年中国蔬菜产业数据分析报告"]
+    }
+  ],
+
+  "regional_summary": {
+    "southwest_total": {
+      "description": "西南四省（直辖市）蔬菜种植概况",
+      "four_provinces_combined_area_mu": "约7347万亩（2023年）",
+      "four_provinces_combined_production_tons": "约1.3亿吨（2023年）",
+      "share_of_national_production": "约17.8%",
+      "national_position": "南菜北运和夏秋蔬菜优势区域"
+    },
+    "provincial_details": {
+      "sichuan": {
+        "province": "四川省",
+        "planting_area_mu": 20000000,
+        "production_tons": 36000000,
+        "national_ranking_area": 4,
+        "national_ranking_production": 5,
+        "status": "南菜北运主要生产区，国家重要冬春蔬菜基地",
+        "key_vegetables": ["白菜", "萝卜", "番茄", "辣椒", "黄瓜", "茄子", "莴笋", "芹菜"]
+      },
+      "chongqing": {
+        "province": "重庆市",
+        "planting_area_mu": 12470000,
+        "production_tons": 24360000,
+        "per_capita_kg": 760,
+        "status": "山地面积超九成，年人均蔬菜占有量高出全国平均水平30%",
+        "key_vegetables": ["辣椒", "萝卜", "白菜", "茄子", "番茄"]
+      },
+      "guizhou": {
+        "province": "贵州省",
+        "planting_area_mu": 21000000,
+        "production_tons": 36000000,
+        "unit_yield_kg_per_mu": 1600,
+        "national_ranking_area": 8,
+        "national_ranking_production": 10,
+        "status": "南菜北运主要生产区，夏秋反季节蔬菜重要产区",
+        "key_vegetables": ["白菜", "萝卜", "辣椒", "番茄", "茄子", "食用菌"]
+      },
+      "yunnan": {
+        "province": "云南省",
+        "planting_area_mu": 20000000,
+        "national_ranking_area": 10,
+        "national_ranking_production": 11,
+        "status": "南菜北运主要生产区，有机蔬菜面积及西南地区出口量全国第一",
+        "specific_data_2021": {
+          "planting_area_mu": 20630000,
+          "production_tons": 30940000
+        },
+        "key_vegetables": ["菜心", "白菜", "番茄", "辣椒", "黄瓜", "茄子", "食用菌", "叶菜类"]
+      }
+    }
+  },
+
+  "carbon_methodology": {
+    "calculation_formula": "碳汇量 = 作物经济产量 × (1+谷草比) × 干物质比重 × 碳吸收率 × 种植面积",
+    "default_parameters": {
+      "carbon_absorption_rate": 0.45,
+      "dry_weight_ratio_vegetables": "0.10-0.15（依据品种特性）",
+      "economic_coefficient": "0.60-0.83（茄果类0.6，叶菜类0.83）",
+      "moisture_content": 0.9,
+      "co2_to_carbon_ratio": 3.667,
+      "note": "干物质重 = 经济产量 × (1+谷草比)，碳汇量 = 干物质重 × 碳吸收率"
+    },
+    "ipcc_methodology_reference": "IPCC 2019清单指南 Vol.4 AFOLU",
+    "tier_level": "Tier 1（通用）/ Tier 2（区域化参数）"
+  },
+
+  "key_factors_impacting_carbon_balance": {
+    "carbon_source_factors": [
+      {
+        "factor": "氮肥施用",
+        "contribution": "占蔬菜生产碳排放的58.0%-82.4%",
+        "mechanism": "N₂O直接排放和间接排放（淋溶、挥发）",
+        "emission_coefficient": "0.0062 kg N₂O/kg N（IPCC默认排放因子）"
+      },
+      {
+        "factor": "磷肥施用",
+        "contribution": "部分碳排放",
+        "mechanism": "磷肥生产过程的CO₂排放",
+        "emission_coefficient": "0.0029 kg CO₂/kg P₂O₅"
+      },
+      {
+        "factor": "农药使用",
+        "contribution": "18.5 kg CO₂/kg有效成分",
+        "mechanism": "农药生产过程的碳排放"
+      },
+      {
+        "factor": "农膜使用",
+        "contribution": "22.0 kg CO₂/kg",
+        "mechanism": "塑料薄膜生产过程的碳排放"
+      },
+      {
+        "factor": "农业机械燃油",
+        "contribution": "2.67 kg CO₂/L柴油",
+        "mechanism": "农机作业消耗柴油的碳排放"
+      }
+    ],
+    "carbon_sink_factors": [
+      {
+        "factor": "作物光合作用固碳",
+        "mechanism": "通过光合作用吸收大气中的CO₂，转化为有机物质"
+      },
+      {
+        "factor": "根系生物量",
+        "mechanism": "根系固定的有机碳对土壤碳库的贡献"
+      },
+      {
+        "factor": "秸秆还田",
+        "mechanism": "将有机碳归还土壤，增加土壤有机碳储量"
+      }
+    ]
+  },
+
+  "emission_factors_summary": {
+    "nitrogen_fertilizer": {
+      "n2o_direct_emission": "0.0062 kg N₂O/kg N",
+      "gwp_n2o": 298,
+      "contribution_to_vegetable_emissions": "58.0%-82.4%"
+    },
+    "phosphorus_fertilizer": {
+      "co2_emission": "0.0029 kg CO₂/kg P₂O₅"
+    },
+    "pesticide": {
+      "co2_emission": "18.5 kg CO₂/kg active ingredient"
+    },
+    "plastic_film": {
+      "co2_emission": "22.0 kg CO₂/kg"
+    },
+    "diesel": {
+      "co2_emission": "2.67 kg CO₂/L"
+    }
+  },
+
+  "reduction_potential_by_vegetable": {
+    "description": "西南地区设施蔬菜化肥减施潜力",
+    "vegetables": [
+      {"crop": "白菜", "reduction_potential": "53.1%"},
+      {"crop": "番茄", "reduction_potential": "50.9%"},
+      {"crop": "辣椒（设施）", "reduction_potential": "60.8%"},
+      {"crop": "辣椒（露地）", "reduction_potential": "76.8%"},
+      {"crop": "黄瓜", "reduction_potential": "67.1%"},
+      {"crop": "茄子", "reduction_potential": "34.8%"}
+    ],
+    "note": "减施潜力指在保证产量前提下，通过优化施肥技术可减少的化肥用量比例"
+  },
+
+  "references": [
+    {
+      "title": "IPCC农业、林业和其他土地利用（AFOLU）温室气体清单指南",
+      "year": 2019,
+      "organization": "IPCC"
+    },
+    {
+      "title": "中华人民共和国气候变化第四次两年更新报告",
+      "year": 2018,
+      "organization": "中华人民共和国生态环境部"
+    },
+    {
+      "title": "中国种植业碳补偿率测算及空间收敛性",
+      "journal": "Journal"
+    },
+    {
+      "title": "中国农业碳排放测算研究综述",
+      "journal": "多个中国学术期刊"
+    },
+    {
+      "title": "设施蔬菜生产系统碳足迹研究",
+      "journal": "北京地区数据"
+    },
+    {
+      "title": "2025中国农业农村低碳发展报告",
+      "organization": "中国农业科学院"
+    },
+    {
+      "title": "我国蔬菜化肥减施潜力与科学施用对策",
+      "journal": "中国农业科学"
+    },
+    {
+      "title": "农小蜂2026年中国蔬菜产业数据分析报告",
+      "organization": "农小蜂数据平台"
+    }
+  ]
+}

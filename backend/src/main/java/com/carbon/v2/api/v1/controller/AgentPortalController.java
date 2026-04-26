@@ -4,8 +4,6 @@ import com.carbon.v2.api.v1.service.AgentChatService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -22,12 +20,16 @@ public class AgentPortalController {
 
     @PostMapping(value = {"/api/v1/agent/chat", "/agent/chat"}, consumes = MediaType.APPLICATION_JSON_VALUE)
     public Map<String, Object> chat(@RequestBody Map<String, Object> body) {
-        String question = body.get("question") == null ? "" : String.valueOf(body.get("question"));
-        @SuppressWarnings("unchecked")
-        List<String> fileNames = (List<String>) body.get("fileNames");
-        if (fileNames == null) {
-            fileNames = Collections.emptyList();
-        }
-        return agentChatService.chat(question, fileNames);
+        return agentChatService.chat(body);
+    }
+
+    @GetMapping(value = {"/api/v1/agent/history", "/agent/history"})
+    public Map<String, Object> history(@RequestParam("session_id") String sessionId) {
+        return agentChatService.history(sessionId);
+    }
+
+    @GetMapping(value = {"/api/v1/agent/operators", "/agent/operators"})
+    public Map<String, Object> operators() {
+        return agentChatService.operators();
     }
 }

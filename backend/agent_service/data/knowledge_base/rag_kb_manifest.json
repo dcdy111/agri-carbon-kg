@@ -1,0 +1,68 @@
+{
+  "name": "rag_kb",
+  "version": "1.0.0",
+  "generated_at": "2026-04-26T00:02:49",
+  "source_files": {
+    "national_factor_table": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\国家温室气体排放因子数据库\\农业相关归一化总表.json",
+    "national_factor_detail": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\国家温室气体排放因子数据库\\农业相关因子详情.json",
+    "ipcc_efdb": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\IPCC_EFDB农业农田碳源碳汇数据\\IPCC_EFDB农业农田碳源碳汇数据.json",
+    "agrikg_graph": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\Agriculture_KnowledgeGraph-master\\high_quality_graph_refined.json",
+    "agrikg_triples": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\Agriculture_KnowledgeGraph-master\\carbon_triples_refined.json",
+    "ownthink_core": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\ownthink_v2\\carbon_knowledge_core_refined.json"
+  },
+  "record_counts": {
+    "entity_index": 5382,
+    "factor_index": 3362,
+    "evidence_cards": 3400,
+    "triple_index": 1397
+  },
+  "field_schema_summary": {
+    "entity_index": [
+      "canonical_name",
+      "entity_type",
+      "aliases",
+      "labels",
+      "validation_enabled",
+      "sources"
+    ],
+    "factor_index": [
+      "id",
+      "entity",
+      "entity_type",
+      "scene",
+      "region",
+      "gas",
+      "factor",
+      "unit",
+      "conditions",
+      "source",
+      "source_id",
+      "source_priority"
+    ],
+    "evidence_cards": [
+      "evidence_id",
+      "source_id",
+      "source",
+      "title",
+      "text",
+      "formula",
+      "updated_at",
+      "applicable_conditions",
+      "reference"
+    ],
+    "triple_index": [
+      "subject",
+      "predicate",
+      "object",
+      "subject_type",
+      "object_type",
+      "source"
+    ]
+  },
+  "notes": [
+    "首版索引优先服务 Agent 问答，不追求知识图谱全量覆盖。",
+    "国家因子库与 IPCC EFDB 共同构成 factor_index 主数据源。",
+    "AgriKG 与 ownthink 仅作为实体和关系补充，不作为首版主因子来源。",
+    "首版允许存在 null 字段，但不伪造值。"
+  ]
+}

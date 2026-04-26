@@ -1,0 +1,561 @@
+{
+  "metadata": {
+    "title": "西南地区碳源碳汇碳效数据库",
+    "version": "1.1",
+    "generated_date": "2026-04-09",
+    "description": "服务于「碳汇/农业碳排放系统平台」知识科普模块",
+    "source": "IPCC官方报告、中国农业科学院、省级农业部门统计、学术期刊论文",
+    "regions": ["四川", "重庆", "贵州", "云南"]
+  },
+
+  "carbon_source": {
+    "description": "碳源：向大气排放温室气体的过程",
+    "categories": {
+      "grain_crops": {
+        "name": "粮食作物",
+        "items": [
+          {
+            "name": "水稻",
+            "latin_name": "Oryza sativa L.",
+            "carbon_type": "carbon_source",
+            "primary_emission": "CH4",
+            "emission_factor": {
+              "value": "1.30-1.32",
+              "unit": "kg CH4/ha/d",
+              "condition": "持续淹水条件",
+              "note": "间歇灌溉可降至0.72，减排30-50%"
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "morphology": "一年生草本，C3植物。须根系，分蘖性强，光呼吸约25%有机碳以CO2流失",
+            "cultivation": "单季稻为主。关键碳效技术：间歇灌溉减排、秸秆还田增碳、合理施肥",
+            "pest_disease": ["稻瘟病", "纹枯病", "白叶枯病", "稻飞虱", "二化螟", "稻纵卷叶螟"]
+          },
+          {
+            "name": "小麦",
+            "latin_name": "Triticum aestivum L.",
+            "carbon_type": "carbon_source",
+            "primary_emission": "N2O",
+            "emission_factor": {
+              "value": "71-81%",
+              "unit": "占施肥排放比例",
+              "note": "碳足迹约1.62 kg CO2-eq/kg产量"
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "morphology": "一年生或二年生草本，C3植物。茎中空有节，穗状花序。植硅体可长期封存碳",
+            "cultivation": "关键碳效技术：优化施肥减20%、秸秆还田、免耕+秸秆还田固碳速率最高",
+            "pest_disease": ["赤霉病", "白粉病", "锈病", "纹枯病", "蚜虫", "吸浆虫"]
+          },
+          {
+            "name": "玉米",
+            "latin_name": "Zea mays L.",
+            "carbon_type": "carbon_source",
+            "primary_emission": "N2O",
+            "emission_factor": {
+              "value": "71-81%",
+              "unit": "占施肥排放比例",
+              "note": "碳足迹约1.62 kg CO2-eq/kg产量"
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "morphology": "一年生高大草本，C4植物。具有高效花环结构(Kranz anatomy)，光呼吸极低",
+            "cultivation": "多与大豆带状复合种植。关键碳效技术：测土配方施肥、秸秆还田、缓控释肥",
+            "pest_disease": ["大斑病", "小斑病", "灰斑病", "纹枯病", "茎腐病", "玉米螟", "草地贪夜蛾"]
+          },
+          {
+            "name": "大豆",
+            "latin_name": "Glycine max (L.) Merr.",
+            "carbon_type": "carbon_sink",
+            "primary_emission": "固氮减排",
+            "emission_factor": {
+              "value": "1.7",
+              "unit": "kg CO2-eq/kg N",
+              "note": "替代化肥减排"
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "morphology": "一年生草本，C3植物。与根瘤菌共生形成根瘤，肾形气孔",
+            "cultivation": "玉米-大豆带状复合种植占全国1/3。根瘤菌固氮50-150 kg N/ha/季",
+            "pest_disease": ["根腐病", "霜霉病", "灰斑病", "病毒病", "豆荚螟", "食心虫"]
+          }
+        ]
+      },
+      "cash_crops": {
+        "name": "经济作物",
+        "items": [
+          {
+            "name": "油菜",
+            "latin_name": "Brassica napus L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.25,
+              "moisture_content": 0.10
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "morphology": "一年生或越年生草本，株高30-150cm。花黄色，四强雄蕊，角果细长",
+            "cultivation": "9-10月播种。关键碳效技术：选用低芥酸品种、合理密植、科学施肥",
+            "pest_disease": ["菌核病", "霜霉病", "软腐病", "蚜虫", "菜青虫", "小菜蛾"]
+          },
+          {
+            "name": "茶叶",
+            "latin_name": "Camellia sinensis (L.) Kuntze",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.40,
+              "moisture_content": 0.12
+            },
+            "regions": ["云南", "贵州", "四川"],
+            "morphology": "灌木或小乔木，高1-6m。叶互生椭圆形，根系发达，多年生",
+            "cultivation": "海拔800-1500m，pH值4.5-6.0。有机栽培提升土壤有机碳",
+            "pest_disease": ["茶饼病", "茶炭疽病", "茶云纹叶枯病", "茶小绿叶蝉", "茶尺蠖"]
+          },
+          {
+            "name": "烟草",
+            "latin_name": "Nicotiana tabacum L.",
+            "carbon_type": "neutral",
+            "emission_factor": {
+              "value": "-0.28",
+              "unit": "kg CO2当量/kg产量",
+              "note": "加工过程碳排放"
+            },
+            "regions": ["云南", "贵州", "四川", "重庆"],
+            "morphology": "一年生草本，高0.7-2m。茎直立粗壮，叶长圆状披针形",
+            "cultivation": "红壤、水稻土。关键碳效技术：控氮稳磷增钾，无人机喷施叶面肥",
+            "pest_disease": ["黑胫病", "根黑腐病", "赤星病", "根结线虫", "烟青虫"]
+          },
+          {
+            "name": "甘蔗",
+            "latin_name": "Saccharum officinarum L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.50,
+              "moisture_content": 0.50
+            },
+            "regions": ["四川", "贵州", "云南"],
+            "morphology": "多年生高大草本，茎粗壮高2-5m，有节外被蜡粉",
+            "cultivation": "土层深厚排水良好地块。甘蔗缓释肥及生物有机肥，宿根管理培土",
+            "pest_disease": ["黑穗病", "凤梨病", "赤腐病", "螟虫", "蓟马", "绵蚜"]
+          },
+          {
+            "name": "花生",
+            "latin_name": "Arachis hypogaea L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.43,
+              "moisture_content": 0.10
+            },
+            "regions": ["四川", "贵州", "云南", "重庆"],
+            "morphology": "一年生草本，株高30-80cm。偶数羽状复叶，花黄色，荚果长圆形",
+            "cultivation": "砂壤土，pH值6.0-7.0。增施磷肥(90kg/hm2)，中耕培土迎针",
+            "pest_disease": ["叶斑病", "锈病", "根腐病", "青枯病", "蛴螬", "豆荚螟"]
+          }
+        ]
+      },
+      "vegetable_crops": {
+        "name": "蔬菜作物",
+        "items": [
+          {
+            "name": "白菜",
+            "latin_name": "Brassica rapa subsp. pekinensis",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.83,
+              "dry_weight_ratio": 0.15,
+              "moisture_content": 0.90
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "fertilizer_data": {
+              "nitrogen": 424.5,
+              "phosphorus": 199.5,
+              "potassium": 163.5,
+              "unit": "kg/ha",
+              "reduction_potential": 0.531
+            },
+            "morphology": "一年生或二年生草本。叶片宽，倒卵状椭圆形至倒卵形，两面具毛",
+            "cultivation": "周年可种。测土配方施肥，减施潜力53.1%",
+            "pest_disease": ["软腐病", "霜霉病", "病毒病", "菜青虫", "蚜虫", "小菜蛾"]
+          },
+          {
+            "name": "萝卜",
+            "latin_name": "Raphanus sativus L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.60
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "morphology": "二年生或一年生草本。肉质根圆柱形或球形，颜色白、红或绿",
+            "cultivation": "喜凉爽气候，生育期90-120天。与非十字花科轮作3年以上",
+            "pest_disease": ["软腐病", "黑腐病", "病毒病", "蚜虫", "菜螟"]
+          },
+          {
+            "name": "番茄",
+            "latin_name": "Solanum lycopersicum L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.60
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "fertilizer_data": {
+              "nitrogen": 514.5,
+              "phosphorus": 381,
+              "potassium": 570,
+              "unit": "kg/ha",
+              "reduction_potential": 0.509
+            },
+            "morphology": "一年生或多年生草本。茎直立，羽状复叶，黄色花，浆果红色或黄色",
+            "cultivation": "设施栽培为主。水肥一体化技术，减施潜力50.9%",
+            "pest_disease": ["晚疫病", "早疫病", "叶霉病", "灰霉病", "白粉虱", "棉铃虫"]
+          },
+          {
+            "name": "辣椒",
+            "latin_name": "Capsicum annuum L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.60
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "fertilizer_data": {
+              "field_nitrogen": 430.5,
+              "unit": "kg/ha",
+              "reduction_potential_field": 0.768,
+              "reduction_potential_greenhouse": 0.608
+            },
+            "morphology": "一年生或多年生草本。茎直立多分枝，卵形叶，浆果呈锥形或圆形",
+            "cultivation": "喜温热气候。露地减施潜力76.8%（最高），设施60.8%",
+            "pest_disease": ["疫病", "炭疽病", "病毒病", "蚜虫", "烟青虫", "茶黄螨"]
+          },
+          {
+            "name": "黄瓜",
+            "latin_name": "Cucumis sativus L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.60,
+              "dry_weight_ratio": 0.10
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "fertilizer_data": {
+              "nitrogen": 684,
+              "phosphorus": 504,
+              "potassium": 751.5,
+              "unit": "kg/ha",
+              "reduction_potential": 0.671
+            },
+            "morphology": "一年生蔓生草本。茎四棱被糙硬毛，叶片宽心状卵形，瓠果圆柱形有刺",
+            "cultivation": "设施栽培为主。设施施氮较高(684kg/ha)，减施潜力67.1%",
+            "pest_disease": ["霜霉病", "白粉病", "灰霉病", "靶斑病", "瓜蚜", "白粉虱"]
+          },
+          {
+            "name": "茄子",
+            "latin_name": "Solanum melongena L.",
+            "carbon_type": "carbon_sink",
+            "emission_factor": {
+              "carbon_absorption_rate": 0.45,
+              "economic_coefficient": 0.60
+            },
+            "regions": ["四川", "重庆", "贵州", "云南"],
+            "fertilizer_data": {
+              "nitrogen": 504,
+              "phosphorus": 274.5,
+              "potassium": 339,
+              "unit": "kg/ha",
+              "reduction_potential": 0.348
+            },
+            "morphology": "一年生直立草本至亚灌木。茎紫色或绿色，叶片卵形至长圆形，花紫色",
+            "cultivation": "设施栽培为主。减施潜力34.8%，合理轮作，增施有机肥",
+            "pest_disease": ["黄萎病", "枯萎病", "绵疫病", "褐纹病", "红蜘蛛", "白粉虱"]
+          }
+        ]
+      },
+      "livestock": {
+        "name": "畜牧养殖",
+        "items": [
+          {
+            "name": "肉牛",
+            "latin_name": "Bos taurus",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 47.0,
+              "manure_management": 2.0,
+              "total_co2_equivalent": 1.372,
+              "unit": "t CO2当量/头/年"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约950万头"},
+              {"province": "贵州", "inventory": "469万头"},
+              {"province": "云南", "inventory": "约420万头"},
+              {"province": "重庆", "inventory": "约100万头"}
+            ],
+            "morphology": "体型中等偏大，体躯紧凑，四肢健壮。毛色以黄、棕、黑为主，活体重300-800kg",
+            "breeding": "放牧与舍饲结合，冬春季补饲精料，18-24月龄出栏",
+            "diseases": ["口蹄疫", "牛支原体肺炎", "牛结核病", "布鲁氏菌病"]
+          },
+          {
+            "name": "奶牛",
+            "latin_name": "Bos taurus",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 68.0,
+              "manure_management": 29.0,
+              "total_co2_equivalent": 2.716,
+              "unit": "t CO2当量/头/年",
+              "note": "排放最高"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约84.3万头"},
+              {"province": "云南", "inventory": "约38万头"},
+              {"province": "贵州", "inventory": "约12万头"},
+              {"province": "重庆", "inventory": "约8万头"}
+            ],
+            "morphology": "荷斯坦奶牛体型高大，黑白花斑，乳房发达。活体重500-650kg",
+            "breeding": "精准饲喂，提高饲料转化率。加强乳房护理，科学挤奶",
+            "diseases": ["乳房炎", "蹄病", "口蹄疫", "布鲁氏菌病", "酮病"]
+          },
+          {
+            "name": "水牛",
+            "latin_name": "Bubalus bubalis",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 55.0,
+              "manure_management": 6.0,
+              "total_co2_equivalent": 1.708,
+              "unit": "t CO2当量/头/年"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约280万头"},
+              {"province": "贵州", "inventory": "约150万头"},
+              {"province": "云南", "inventory": "约120万头"},
+              {"province": "重庆", "inventory": "约30万头"}
+            ],
+            "morphology": "体躯粗重，皮肤瓦灰色或青黑色，角呈弯曲状。体长240-300cm，肩高150-190cm",
+            "breeding": "喜水性好，多放牧或半放牧。提供充足水源和泥浴场所",
+            "diseases": ["血吸虫病", "肝片吸虫病", "焦虫病", "口蹄疫"]
+          },
+          {
+            "name": "牦牛",
+            "latin_name": "Bos grunniens",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 30.0,
+              "manure_management": 5.0,
+              "total_co2_equivalent": 0.98,
+              "unit": "t CO2当量/头/年",
+              "note": "高海拔放牧条件，排放相对较低"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "甘孜州163.5万头，占省41%"},
+              {"province": "云南", "inventory": "迪庆州约60万头"}
+            ],
+            "morphology": "体型大小适中，全身被毛长而密，尾毛蓬松。体重公牛300-500kg，母牛200-300kg",
+            "breeding": "适应高海拔放牧管理。冬季补饲，加强疫病防控",
+            "diseases": ["牦牛呼吸综合征", "犊牛腹泻", "口蹄疫"]
+          },
+          {
+            "name": "山羊",
+            "latin_name": "Capra hircus",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 5.0,
+              "manure_management": 0.22,
+              "total_co2_equivalent": 0.146,
+              "unit": "t CO2当量/只/年"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约1800万只"},
+              {"province": "云南", "inventory": "约850万只"},
+              {"province": "贵州", "inventory": "约380万只"},
+              {"province": "重庆", "inventory": "约420万只"}
+            ],
+            "morphology": "体型中小型，额有角一对，角尖向后呈三角形，四肢强壮善于跳跃。体重40-80kg",
+            "breeding": "利用山地草场放牧，补饲精料，加强疫病防控",
+            "diseases": ["口蹄疫", "羊痘", "羊快疫", "肝片吸虫病"]
+          },
+          {
+            "name": "绵羊",
+            "latin_name": "Ovis aries",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 5.0,
+              "manure_management": 0.20,
+              "total_co2_equivalent": 0.146,
+              "unit": "t CO2当量/只/年"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约1168万只"},
+              {"province": "云南", "inventory": "约280万只"},
+              {"province": "贵州", "inventory": "约180万只"},
+              {"province": "重庆", "inventory": "约45万只"}
+            ],
+            "morphology": "体型较山羊宽厚，头短颈细，公羊多有螺旋状角。全身被毛密集卷曲",
+            "breeding": "放牧与舍饲相结合，定期剪毛，保持圈舍干燥通风",
+            "diseases": ["口蹄疫", "羊痘", "羊快疫", "羊肠毒血症"]
+          },
+          {
+            "name": "猪",
+            "latin_name": "Sus scrofa domesticus",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 1.0,
+              "manure_management": 3.0,
+              "total_co2_equivalent": 0.112,
+              "unit": "t CO2当量/头/年"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约5100万头，全国第一"},
+              {"province": "云南", "inventory": "约3100万头"},
+              {"province": "贵州", "inventory": "约1400万头"},
+              {"province": "重庆", "inventory": "约1200万头"}
+            ],
+            "morphology": "体型中等偏大，品种多样。毛色有白、黑、花等。耐粗饲，繁殖力强",
+            "breeding": "规模化全进全出养殖，标准化饲料配方，180日龄出栏",
+            "diseases": ["猪瘟", "非洲猪瘟", "蓝耳病", "口蹄疫"]
+          },
+          {
+            "name": "鸡",
+            "latin_name": "Gallus gallus domesticus",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 0,
+              "manure_management": 0.02,
+              "total_co2_equivalent": 0.00056,
+              "unit": "t CO2当量/只/年",
+              "note": "排放最低"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "出栏约10亿只"},
+              {"province": "云南", "inventory": "约5.5亿只"},
+              {"province": "贵州", "inventory": "约2.8亿只"},
+              {"province": "重庆", "inventory": "���2.5亿只"}
+            ],
+            "morphology": "体型小巧，羽毛颜色多样。肉鸡体型宽深，蛋鸡体型清秀",
+            "breeding": "规模化笼养或地面平养。肉鸡42日龄出栏，蛋鸡72周产蛋期约300枚",
+            "diseases": ["禽流感", "新城疫", "传染性支气管炎", "球虫病"]
+          },
+          {
+            "name": "马",
+            "latin_name": "Equus ferus caballus",
+            "carbon_type": "carbon_source",
+            "emission_factor": {
+              "enteric_fermentation": 18.0,
+              "manure_management": 2.19,
+              "total_co2_equivalent": 0.551,
+              "unit": "t CO2当量/匹/年"
+            },
+            "regions": [
+              {"province": "四川", "inventory": "约60万匹"},
+              {"province": "云南", "inventory": "约45万匹"},
+              {"province": "贵州", "inventory": "约35万匹"},
+              {"province": "重庆", "inventory": "约8万匹"}
+            ],
+            "morphology": "体型矫健，四肢有力，蹄质坚硬。毛色多样（骝、栗、黑、青等）",
+            "breeding": "放牧与补饲结合，运动马定期训练，役用马日工作4-6小时",
+            "diseases": ["马腺疫", "马鼻疽", "马流感", "蹄叶炎"]
+          }
+        ]
+      }
+    }
+  },
+
+  "carbon_sink": {
+    "description": "碳汇：吸收并储存CO2的过程",
+    "key_mechanisms": [
+      {
+        "type": "光合固碳",
+        "crops": ["水稻", "小麦", "玉米", "大豆", "油菜", "茶叶", "甘蔗", "蔬菜"],
+        "coefficient": 0.45,
+        "unit": "碳吸收率"
+      },
+      {
+        "type": "土壤固碳",
+        "mechanism": "秸秆还田、有机肥施用",
+        "rate": "0.5-2.0",
+        "unit": "t C/ha/年"
+      },
+      {
+        "type": "生物固氮",
+        "crops": ["大豆"],
+        "rate": "50-150",
+        "unit": "kg N/ha/季"
+      },
+      {
+        "type": "植硅体碳",
+        "crops": ["小麦", "水稻", "玉米"],
+        "mechanism": "禾本科植物碳封存，长期封存效益"
+      }
+    ]
+  },
+
+  "carbon_efficiency": {
+    "description": "碳效：以最小碳排放获得最大产出的能力",
+    "concepts": {
+      "carbon_productivity": "农业碳生产率 = 农业增加值 / 农业碳排放总量",
+      "carbon_efficiency": "碳效率 = 实际产出 / 投入要素",
+      "carbon_compensation_rate": "碳补偿率 = 作物碳吸收量 / 农业碳排放量",
+      "carbon_footprint": "碳足迹 = 单位产品碳排放量(kg CO2-eq/kg)",
+      "net_carbon_sink": "净碳汇 = 碳汇量 - 碳源量"
+    },
+    "crop_efficiency": {
+      "水稻": {"efficiency_range": "0.30-0.85", "carbon_footprint": "0.95", "unit": "kg CO2-eq/kg", "notes": "高排放作物，间歇灌溉可提升碳效15%-25%"},
+      "小麦": {"efficiency_range": "0.35-1.10", "carbon_footprint": "0.20-0.40", "unit": "kg CO2-eq/kg", "notes": "灌溉电力消耗为主"},
+      "玉米": {"efficiency_range": "0.45-1.20", "carbon_footprint": "0.21-0.45", "unit": "kg CO2-eq/kg", "notes": "施肥和灌溉影响大"},
+      "大豆": {"efficiency_range": "0.80-1.50", "carbon_footprint": "0.15-0.30", "unit": "kg CO2-eq/kg", "notes": "相对最高碳效率，生物固氮减排"},
+      "油菜": {"efficiency_range": "0.40-1.00", "carbon_footprint": "0.25-0.50", "unit": "kg CO2-eq/kg", "notes": "秸秆还田可提升土壤碳汇"},
+      "茶叶": {"efficiency_range": "0.60-1.30", "carbon_footprint": "生态附加值高", "unit": "kg CO2-eq/kg", "notes": "多年生，长期碳汇能力强"},
+      "烟草": {"efficiency_range": "0.35-0.90", "carbon_footprint": "0.40-0.80", "unit": "kg CO2-eq/kg", "notes": "烘烤阶段能源消耗是主要碳源"},
+      "甘蔗": {"efficiency_range": "0.50-1.10", "carbon_footprint": "经济系数0.50", "unit": "kg CO2-eq/kg", "notes": "C4植物，光合效率高"},
+      "花生": {"efficiency_range": "0.55-1.15", "carbon_footprint": "经济系数0.43", "unit": "kg CO2-eq/kg", "notes": "固氮减少化肥使用"},
+      "白菜": {"efficiency_range": "0.30-0.70", "carbon_footprint": "高含水量", "unit": "kg CO2-eq/kg", "notes": "减施潜力53.1%"},
+      "萝卜": {"efficiency_range": "0.28-0.65", "carbon_footprint": "根茎类", "unit": "kg CO2-eq/kg", "notes": "碳效率较低"},
+      "番茄": {"efficiency_range": "0.35-0.80", "carbon_footprint": "设施高于露地", "unit": "kg CO2-eq/kg", "notes": "设施栽培能源消耗高"},
+      "辣椒": {"efficiency_range": "0.40-0.90", "carbon_footprint": "干椒>鲜椒", "unit": "kg CO2-eq/kg", "notes": "露地减施潜力76.8%"},
+      "黄瓜": {"efficiency_range": "0.32-0.75", "carbon_footprint": "设施高", "unit": "kg CO2-eq/kg", "notes": "设施施氮较高(684kg/ha)"},
+      "茄子": {"efficiency_range": "0.30-0.70", "carbon_footprint": "与番茄相近", "unit": "kg CO2-eq/kg", "notes": "减施潜力34.8%"}
+    },
+    "livestock_efficiency": {
+      "牦牛": {"efficiency_level": "低-中等", "emission_per_head": "40-60", "unit": "kg CO2-eq/年", "reduction_potential": "舍饲可降低30%-50%"},
+      "肉牛": {"efficiency_level": "中等", "emission_per_head": "60-80", "unit": "kg CO2-eq/年", "reduction_potential": "精准饲喂、优良品种选育"},
+      "奶牛": {"efficiency_level": "中等-高", "emission_per_head": "80-120", "unit": "kg CO2-eq/年", "reduction_potential": "提高单产改善单位产品碳效"},
+      "水牛": {"efficiency_level": "中等", "emission_per_head": "50-70", "unit": "kg CO2-eq/年", "reduction_potential": "粪便资源化利用"},
+      "山羊": {"efficiency_level": "中等", "emission_per_head": "15-25", "unit": "kg CO2-eq/年", "reduction_potential": "适合山地放牧"},
+      "绵羊": {"efficiency_level": "中等", "emission_per_head": "18-28", "unit": "kg CO2-eq/年", "reduction_potential": "高海拔地区特色"},
+      "猪": {"efficiency_level": "中等", "emission_per_head": "30-50", "unit": "kg CO2-eq/年", "reduction_potential": "规模化养殖效率高于散养"},
+      "鸡": {"efficiency_level": "较高", "emission_per_head": "5-10", "unit": "kg CO2-eq/年", "reduction_potential": "饲料转化效率高"},
+      "马": {"efficiency_level": "低排放", "emission_per_head": "20-35", "unit": "kg CO2-eq/年", "reduction_potential": "非反刍动物"}
+    },
+    "regional_comparison": {
+      "四川": {"main_sources": ["稻田CH4", "化肥"], "advantages": "盆地农业规模化程度高", "potential": "间歇灌溉可提升碳效15%-25%"},
+      "云南": {"main_sources": ["化肥", "农膜"], "advantages": "绿色种养循环、低碳农业", "potential": "有机栽培、化肥农药减量增效"},
+      "贵州": {"main_sources": ["化肥", "农药"], "advantages": "减排空间大", "potential": "技术提升潜力广阔"},
+      "重庆": {"main_sources": ["化肥", "农膜"], "advantages": "碳普惠机制创新领先", "potential": "碳交易市场机制完善"}
+    },
+    "spatial_characteristics": {
+      "clustering": "农业碳效率呈现'高-高'集聚和'低-低'集聚的双重格局",
+      "spillover": "存在正向空间溢出效应，相邻省份间互动演进特征明显",
+      "trend": "部分省份从低效率集聚区向高效率集聚区演变",
+      "emission_structure": "农作物生产系统排放约占西南农业总排放的75%，畜牧业约占25%"
+    }
+  },
+
+  "calculation_formula": {
+    "crop_carbon_sink": "碳汇量 = 经济产量 × (1-含水率) / 经济系数 × 碳吸收率",
+    "livestock_carbon_source": "年碳排放量 = Σ(存栏量 × (肠道发酵排放因子 + 粪便管理排放因子) × GWP)",
+    "carbon_productivity": "农业碳生产率 = 农业增加值 / 农业碳排放总量",
+    "carbon_efficiency": "碳效率 = 实际产出 / 投入要素",
+    "gwp_ch4": 28,
+    "gwp_n2o": 265
+  },
+
+  "data_sources": [
+    "IPCC 2006/2019 Guidelines Vol.4",
+    "生态环境部《省级温室气体清单编制指南》",
+    "中国产品全生命周期温室气体排放系数集（2022）",
+    "中国农业科学院农业环境与可持续发展研究所",
+    "《资源科学》《中国农业科学》等学术期刊(DEA-SBM模型测算)",
+    "各省统计年鉴2023-2024"
+  ]
+}

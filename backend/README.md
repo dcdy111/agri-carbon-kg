@@ -20,3 +20,27 @@ gradle bootRun
 
 默认端口：`8888`，健康检查：`GET /api/v1/health`
 
+### Agent 统一接入
+
+当前大系统中的 Agent 能力来自 `backend/agent_service/` 目录下的 Flask 服务。
+
+统一调用链路如下：
+
+1. 前端请求 Spring Boot：`POST /api/v1/agent/chat`
+2. Spring Boot `AgentChatService` 代理到 Flask Agent：默认 `http://127.0.0.1:5001/api/chat`
+3. Flask Agent 返回结构化结果，Spring Boot 原样透传给前端
+
+可通过环境变量覆盖代理地址与超时：
+
+```env
+AGENT_SERVICE_BASE_URL=http://127.0.0.1:5001
+AGENT_SERVICE_CONNECT_TIMEOUT_MS=5000
+AGENT_SERVICE_READ_TIMEOUT_MS=120000
+```
+
+单独启动 Agent：
+
+```bat
+cd backend\agent_service
+start_agent.bat
+```
