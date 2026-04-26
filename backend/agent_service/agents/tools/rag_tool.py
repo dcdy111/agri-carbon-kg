@@ -13,10 +13,12 @@ import json
 import logging
 import os
 import re
+import time
 from functools import lru_cache
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+_RAG_QUERY_CACHE: Dict[str, Dict[str, Any]] = {}
 
 
 KB_DIR = os.path.join(
@@ -186,6 +188,38 @@ def _load_rag_kb() -> Dict[str, Any]:
 
 def _normalize_text(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip())
+
+
+def _rag_cache_ttl_seconds() -> int:
+    raw = os.getenv("RAG_QUERY_CACHE_TTL_SECONDS", "1800")
+    try:
+        return max(60, int(raw))
+    except ValueError:
+        return 1800
+
+
+def _rag_cache_get(query: str) -> Optional[Dict[str, Any]]:
+    key = _normalize_text(query).lower()
+    item = _RAG_QUERY_CACHE.get(key)
+    if not item:
+        return None
+    if time.time() - item["cached_at"] > _rag_cache_ttl_seconds():
+        _RAG_QUERY_CACHE.pop(key, None)
+        return None
+    result = dict(item["result"])
+    result["cache_hit"] = True
+    return result
+
+
+def _rag_cache_set(query: str, result: Dict[str, Any]) -> Dict[str, Any]:
+    key = _normalize_text(query).lower()
+    cached = dict(result)
+    cached["cache_hit"] = False
+    _RAG_QUERY_CACHE[key] = {
+        "cached_at": time.time(),
+        "result": cached,
+    }
+    return cached
 
 
 def _find_query_type(query: str) -> str:
@@ -471,6 +505,31 @@ def _lookup_definition(query: str, normalized_query: Dict[str, Any], matched_ent
     return None
 
 
+def _build_relation_summary(triples: List[Dict[str, Any]], entity_name: Optional[str] = None) -> str:
+    if not triples:
+        return ""
+    parts: List[str] = []
+    focus = entity_name or _normalize_text(triples[0].get("subject"))
+    type_triples = [item for item in triples if item.get("subject") == focus and item.get("predicate") == "类型"]
+    role_triples = [item for item in triples if item.get("subject") == focus and item.get("predicate") == "碳角色"]
+    desc_triples = [item for item in triples if item.get("subject") == focus and item.get("predicate") in {"定义", "描述", "释义"}]
+    relation_triples = [
+        item for item in triples
+        if item.get("predicate") not in {"类型", "碳角色", "定义", "描述", "释义"}
+    ]
+
+    if type_triples:
+        parts.append(f"{focus}属于{type_triples[0].get('object')}。")
+    if role_triples:
+        parts.append(f"其碳角色偏向{role_triples[0].get('object')}。")
+    if desc_triples:
+        parts.append(_normalize_text(desc_triples[0].get("object")))
+    if relation_triples and len(parts) < 2:
+        top = relation_triples[0]
+        parts.append(f"{_normalize_text(top.get('subject'))}与{_normalize_text(top.get('object'))}之间的关系是“{_normalize_text(top.get('predicate'))}”。")
+    return "".join(part for part in parts if part)
+
+
 def _build_ontology_from_indexes(kb: Dict[str, Any]) -> Dict[str, Any]:
     entity_types: Dict[str, Dict[str, Any]] = {}
     for entity_type, names in kb["entities_by_type"].items():
@@ -527,6 +586,9 @@ class RagTool:
 
     def search(self, query: str) -> Dict[str, Any]:
         query = _normalize_text(query)
+        cached = _rag_cache_get(query)
+        if cached:
+            return cached
         matched_entities = _match_entities(query, self.kb)
         normalized_query = _extract_normalized_query(query, self.kb, matched_entities)
         query_type = _find_query_type(query)
@@ -548,7 +610,11 @@ class RagTool:
                 result["hit"] = True
                 result["message"] = answer
             result["triple_matches"] = _lookup_relation_triples(normalized_query, matched_entities, self.kb)
-            return result
+            if not result["message"] and result["triple_matches"]:
+                result["message"] = _build_relation_summary(result["triple_matches"], normalized_query.get("entity"))
+                if result["message"]:
+                    result["hit"] = True
+            return _rag_cache_set(query, result)
 
         if query_type in {"factor_lookup", "source_explain", "general_qa"}:
             factor_matches = _lookup_factors(query, normalized_query, self.kb)
@@ -565,11 +631,13 @@ class RagTool:
             result["triple_matches"] = triple_matches
             if triple_matches:
                 result["hit"] = True
+                if not result["message"]:
+                    result["message"] = _build_relation_summary(triple_matches, normalized_query.get("entity"))
 
         if query_type == "validation":
             result["message"] = "已完成参数校验候选查询。"
 
-        return result
+        return _rag_cache_set(query, result)
 
     def run(self, query: str) -> str:
         logger.info("执行知识库检索: %s", query)
@@ -657,6 +725,7 @@ def create_rag_tool() -> RagTool:
 
 def rebuild_knowledge_base():
     _load_rag_kb.cache_clear()
+    _RAG_QUERY_CACHE.clear()
     logger.info("rag_kb 索引已重新加载")
 
 

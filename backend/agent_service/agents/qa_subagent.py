@@ -83,7 +83,7 @@ def _is_direct_rag_answerable(rag_structured: Optional[Dict[str, Any]], force_we
     message = _safe_text(rag_structured.get("message"))
     return bool(
         (query_type in {"definition", "factor_lookup", "source_explain"} and (factor_matches or message))
-        or (query_type == "relation_lookup" and triple_matches)
+        or (query_type in {"relation_lookup", "general_qa"} and (triple_matches or message))
     )
 
 
@@ -96,6 +96,9 @@ def _build_direct_rag_answer(rag_structured: Dict[str, Any]) -> str:
     message = _safe_text(rag_structured.get("message"))
 
     if query_type == "definition" and message:
+        return message
+
+    if query_type in {"relation_lookup", "general_qa"} and message:
         return message
 
     if factor_matches:

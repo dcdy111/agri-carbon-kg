@@ -5,7 +5,8 @@ Agent 配置和定义
 使用 LangChain + 通义千问实现
 """
 
-from typing import List, Dict, Any, Optional
+from threading import Lock
+from typing import List, Dict, Any, Optional, Tuple
 import json
 import logging
 import os
@@ -22,6 +23,8 @@ from llm.qwen_adapter import (
 )
 
 logger = logging.getLogger(__name__)
+_LLM_SINGLETONS: Dict[Tuple[str, str], Any] = {}
+_LLM_SINGLETON_LOCK = Lock()
 
 
 INTENT_RULES = {
@@ -120,6 +123,23 @@ def _rule_based_intent(user_input: str, normalizer_hint: Optional[Dict[str, Any]
     }
 
 
+def _build_llm(model_choice: str, api_key: str):
+    if model_choice == "qwen_flash":
+        logger.info("初始化通义千问 qwen3.5-flash 模型实例")
+        return create_qwen_flash_llm(api_key=api_key, temperature=0.7, max_tokens=4096)
+
+    if model_choice == "qwen_plus":
+        logger.info("初始化通义千问 qwen-plus 模型实例")
+        return create_qwen_plus_llm(api_key=api_key, temperature=0.7, max_tokens=4096)
+
+    if model_choice in {"deepseek_flash", "deepseek-v4-flash", "deepseek"}:
+        logger.info("初始化阿里云百炼 deepseek-v4-flash 模型实例")
+        return create_deepseek_flash_llm(api_key=api_key, temperature=0.7, max_tokens=4096, enable_thinking=True)
+
+    logger.info("未识别的 LLM_MODEL=%s，初始化默认 qwen3.5-flash 模型实例", model_choice)
+    return create_qwen_flash_llm(api_key=api_key, temperature=0.7, max_tokens=4096)
+
+
 def get_llm():
     """
     获取 LLM 实例
@@ -137,22 +157,18 @@ def get_llm():
 
     api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY", "")
 
-    if model_choice == "qwen_flash":
-        logger.info("使用通义千问 qwen3.5-flash 模型")
-        return create_qwen_flash_llm(api_key=api_key, temperature=0.7, max_tokens=4096)
+    logger.info("使用模型: %s（单例复用）", model_choice)
+    cache_key = (model_choice, api_key)
+    cached = _LLM_SINGLETONS.get(cache_key)
+    if cached is not None:
+        return cached
 
-    elif model_choice == "qwen_plus":
-        logger.info("使用通义千问 qwen-plus 模型")
-        return create_qwen_plus_llm(api_key=api_key, temperature=0.7, max_tokens=4096)
-
-    elif model_choice in {"deepseek_flash", "deepseek-v4-flash", "deepseek"}:
-        logger.info("使用阿里云百炼 deepseek-v4-flash 模型")
-        return create_deepseek_flash_llm(api_key=api_key, temperature=0.7, max_tokens=4096, enable_thinking=True)
-
-    else:
-        # 默认使用通义千问 qwen3.5-flash
-        logger.info("未识别的 LLM_MODEL=%s，默认使用通义千问 qwen3.5-flash 模型", model_choice)
-        return create_qwen_flash_llm(api_key=api_key, temperature=0.7, max_tokens=4096)
+    with _LLM_SINGLETON_LOCK:
+        cached = _LLM_SINGLETONS.get(cache_key)
+        if cached is None:
+            cached = _build_llm(model_choice, api_key)
+            _LLM_SINGLETONS[cache_key] = cached
+        return cached
 
 
 class AgentConfig:
