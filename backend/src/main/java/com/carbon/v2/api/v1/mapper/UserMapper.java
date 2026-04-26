@@ -12,11 +12,4 @@ public interface UserMapper {
     User findById(@Param("id") Long id);
     int insert(User user);
     int update(User user);
-
-    List<User> findAll();
-
-    int deleteById(@Param("id") long id);
-
-    int updateAdminFields(User user);
 }
-

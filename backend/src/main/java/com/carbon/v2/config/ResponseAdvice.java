@@ -54,7 +54,7 @@ public class ResponseAdvice implements ResponseBodyAdvice<Object> {
                 "/api/v1/crop/", "/api/v1/crops/", "/api/v1/carbon/", "/api/v1/knowledge/",
                 "/api/v1/relation/", "/api/v1/path/", "/api/v1/qa/", "/api/v1/prediction/",
                 "/api/v1/agent/", "/api/v1/knowledge/graph/",
-                "/api/v1/portal/", "/api/v1/admin/",
+                "/api/v1/portal/",
                 "/api/v1/operators/"
         };
         for (String p : prefixes) {

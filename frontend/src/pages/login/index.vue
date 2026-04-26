@@ -179,18 +179,11 @@ export default {
 
         const serverRole = Number(u.role);
         const role = (serverRole === 0 || serverRole === 2) ? 0 : 1;
-        
         sessionStorage.setItem("user_role", role);
 
         console.log("登录返回的 role =", u.role, "映射后的 =", role);
-
-        if (role === 0) {
-          console.log("即将跳转到管理员首页");
-          window.location.href = '/#/adminhome';
-        } else {
-          console.log("即将跳转到用户首页: /userhome/welcome");
-          window.location.href = '/#/userhome/welcome';
-        }
+        console.log("即将跳转到用户首页: /userhome/welcome");
+        window.location.href = '/#/userhome/welcome';
 
       } catch (error) {
         console.error("登录错误:", error);

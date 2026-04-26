@@ -17,8 +17,6 @@
  * - 知识图谱生成：POST /api/v1/knowledge/graph/generate，体 { text, fileName? }；返回 { success, data:{ nodes, links } }
  * - 门户聚合 GET /api/v1/portal/welcome-stats | carbon-map | carbon-sink | catalogue-tree | carbon-knowledge
  * - 碳交易演示 POST /api/v1/portal/carbon-trade/estimate，体 { measureType, areaMu, years, carbonPrice }
- * - 管理端（需 Header: Authorization: Bearer <access_token>，且账号 role=ADMIN）：/api/v1/admin/catalogue、kg-facts、users
- *
  * 开发联调：.env.development 中 VUE_APP_API_BASE 留空 + vue.config.js devServer.proxy 转发到后端，可避免 CORS。
  * 打包预览 dist：.env.production 填完整后端地址，如 http://localhost:8888
  */
@@ -107,11 +105,6 @@ export const API_PATHS = {
   PORTAL_CATALOGUE_TREE: '/api/v1/portal/catalogue-tree',
   PORTAL_CARBON_KNOWLEDGE: '/api/v1/portal/carbon-knowledge',
   PORTAL_CARBON_TRADE_ESTIMATE: '/api/v1/portal/carbon-trade/estimate',
-
-  ADMIN_CATALOGUE_LIST: '/api/v1/admin/catalogue/list',
-  ADMIN_CATALOGUE: '/api/v1/admin/catalogue',
-  ADMIN_USERS_LIST: '/api/v1/admin/users/list',
-  ADMIN_USERS: '/api/v1/admin/users',
 
   // 兼容旧路径（等价于上面带 /api/v1 的接口）
   LEGACY_CROP_PAGES: '/crop/pages'

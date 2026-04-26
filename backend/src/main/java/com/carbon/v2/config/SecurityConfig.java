@@ -29,7 +29,6 @@ public class SecurityConfig {
                 .antMatchers(HttpMethod.GET, "/api/v1/users/check").permitAll()
                 .antMatchers("/api/v1/portal/**").permitAll()
                 .antMatchers("/operator-records/**", "/api/v1/operator-records/**").authenticated()
-                .antMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
                 // 门户业务接口：前端未统一带 JWT，匿名可访问（后续可按模块收紧）
                 .antMatchers("/crop/**", "/crops/**", "/carbon/**", "/knowledge/**",
                         "/relation/**", "/path/**", "/qa/**", "/prediction/**",

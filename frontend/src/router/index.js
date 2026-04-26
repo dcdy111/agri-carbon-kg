@@ -14,10 +14,9 @@ const routes = [
   {
     path: '/',
     redirect: () => {
-      const role = sessionStorage.getItem('user_role');
       const hasLogin = !!sessionStorage.getItem('user_id');
       if (hasLogin) {
-        return Number(role) === 0 ? '/adminhome' : '/userhome/welcome';
+        return '/userhome/welcome';
       }
       return '/login';
     }
@@ -71,19 +70,6 @@ const routes = [
 
   // ⭐ Agent 智能对话系统
   { path: '/agent', name: 'agent', component: () => import('@/pages/agent/index.vue') },
-
-  {
-    path: '/adminhome',
-    component: () => import('@/pages/adminPages/index.vue'),
-    children: [
-      { path: '', redirect: 'catalogue' },
-      { path: 'catalogue', component: () => import('@/components/adminComponent/catalogue/index.vue') },
-      { path: 'crops', component: () => import('@/components/adminComponent/crops/index.vue') },
-      { path: 'knowledge', component: () => import('@/components/adminComponent/knowledge/index.vue') },
-      { path: 'carbon', component: () => import('@/components/adminComponent/carbon/index.vue') },
-      { path: 'user', component: () => import('@/components/adminComponent/userlist/index.vue') }
-    ]
-  }
 ];
 
 const router = new VueRouter({
@@ -94,14 +80,13 @@ const whiteList = ['/login', '/register'];
 
 router.beforeEach((to, _from, next) => {
   const userId = sessionStorage.getItem('user_id');
-  const role = Number(sessionStorage.getItem('user_role'));
 
   if (!userId && !whiteList.includes(to.path)) {
     return next('/login');
   }
 
   if (userId && to.path === '/login') {
-    return next(role === 0 ? '/adminhome' : '/userhome/welcome');
+    return next('/userhome/welcome');
   }
 
   next();

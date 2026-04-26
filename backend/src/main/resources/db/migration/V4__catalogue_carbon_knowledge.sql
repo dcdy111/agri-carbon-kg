@@ -1,4 +1,4 @@
--- 农业目录（用户端 xtree + 管理端扁平维护）
+-- 农业目录（用户端 xtree 与门户目录树）
 CREATE TABLE IF NOT EXISTS catalogue_node (
   id BIGINT PRIMARY KEY,
   pid BIGINT NOT NULL DEFAULT 0,

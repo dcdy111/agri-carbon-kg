@@ -15,35 +15,12 @@
     <select id="count" resultType="long">
         SELECT COUNT(*) FROM catalogue_node
     </select>
-
-    <select id="selectMaxId" resultType="long">
-        SELECT MAX(id) FROM catalogue_node
-    </select>
-
     <select id="findAll" resultMap="CatMap">
         SELECT id, pid, title, url, content_html, sort_order FROM catalogue_node ORDER BY pid, sort_order, id
-    </select>
-
-    <select id="findById" resultMap="CatMap">
-        SELECT id, pid, title, url, content_html, sort_order FROM catalogue_node WHERE id = #{id}
     </select>
 
     <insert id="insert">
         INSERT INTO catalogue_node (id, pid, title, url, content_html, sort_order)
         VALUES (#{id}, #{pid}, #{title}, #{url}, #{contentHtml}, #{sortOrder})
     </insert>
-
-    <update id="update">
-        UPDATE catalogue_node
-        SET pid = #{pid},
-            title = #{title},
-            url = #{url},
-            content_html = #{contentHtml},
-            sort_order = #{sortOrder}
-        WHERE id = #{id}
-    </update>
-
-    <delete id="deleteById">
-        DELETE FROM catalogue_node WHERE id = #{id}
-    </delete>
 </mapper>

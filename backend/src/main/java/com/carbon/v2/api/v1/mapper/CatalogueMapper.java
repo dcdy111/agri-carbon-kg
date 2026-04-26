@@ -11,15 +11,7 @@ public interface CatalogueMapper {
 
     long count();
 
-    Long selectMaxId();
-
     List<CatalogueNode> findAll();
 
-    CatalogueNode findById(@Param("id") long id);
-
     int insert(CatalogueNode row);
-
-    int update(CatalogueNode row);
-
-    int deleteById(@Param("id") long id);
 }
