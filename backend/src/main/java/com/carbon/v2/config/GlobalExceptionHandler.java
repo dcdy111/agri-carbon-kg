@@ -1,6 +1,8 @@
 package com.carbon.v2.config;
 
 import com.carbon.v2.api.v1.dto.BaseResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -14,6 +16,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public BaseResponse<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
@@ -45,7 +49,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public BaseResponse<Void> handleAny(Exception ex) {
+        log.error("未处理异常", ex);
         return BaseResponse.error(5000, "internal error");
     }
 }
-

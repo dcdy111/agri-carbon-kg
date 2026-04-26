@@ -2,10 +2,10 @@
   <div class="operator-page">
     <section class="hero-panel">
       <div>
-        <div class="hero-eyebrow">算子计算中心</div>
-        <h1>集中调用平台算子，完成手动参数计算</h1>
+        <div class="hero-eyebrow">农业碳效算子服务</div>
+        <h1>平台算子计算与记录管理</h1>
         <p>
-          左侧切换算子，中间填写参数，右侧查看结果；每次计算会自动写入当前登录用户的 MySQL 计算记录，不影响现有 AI Agent 对话模块。
+          提供算子选择、参数录入、结果输出与计算记录管理能力。
         </p>
       </div>
       <div class="hero-stats">
@@ -66,8 +66,8 @@
               <div>
                 <div class="panel-title">参数输入</div>
                 <div class="panel-subtitle">
-                  {{ selectedOperator ? selectedOperator.description : '请选择左侧算子' }}
-                  <span v-if="editingRecordId" class="editing-inline">当前正在更新第 {{ editingRecordId }} 条记录</span>
+                  {{ selectedOperator ? selectedOperator.description : '请选择算子' }}
+                  <span v-if="editingRecordId" class="editing-inline">当前记录：{{ editingRecordId }}</span>
                 </div>
               </div>
               <el-tag v-if="selectedOperator" size="small" type="success">{{ selectedOperator.category }}</el-tag>
@@ -136,17 +136,17 @@
               </el-form>
 
               <div class="form-actions">
-                <el-button v-if="editingRecordId" @click="cancelEditingRecord">退出记录编辑</el-button>
+                <el-button v-if="editingRecordId" @click="cancelEditingRecord">退出编辑</el-button>
                 <el-button @click="resetCurrentForm">重置参数</el-button>
                 <el-button type="primary" :loading="calculating" @click="calculateOperator">
-                  {{ calculating ? '计算中...' : (editingRecordId ? '重算并更新记录' : '执行计算并写入记录') }}
+                  {{ calculating ? '计算中...' : (editingRecordId ? '更新记录' : '执行计算') }}
                 </el-button>
               </div>
             </div>
 
             <el-empty
               v-else
-              description="等待加载算子"
+              description="请选择算子"
               :image-size="88"
             />
           </el-card>
@@ -155,7 +155,7 @@
             <div slot="header" class="card-header">
               <div>
                 <div class="panel-title">结果面板</div>
-                <div class="panel-subtitle">显示本次算子执行结果、公式与解释</div>
+                <div class="panel-subtitle">展示本次算子执行结果、公式与依据</div>
               </div>
               <el-tag v-if="resultData" size="small" type="warning">已自动入库</el-tag>
             </div>
@@ -180,7 +180,7 @@
 
             <el-empty
               v-else
-              description="执行算子后将在这里展示结果"
+              description="执行算子后显示结果"
               :image-size="88"
             />
           </el-card>
@@ -190,7 +190,7 @@
           <div slot="header" class="card-header">
             <div>
               <div class="panel-title">我的计算记录</div>
-              <div class="panel-subtitle">仅展示当前登录用户的手动算子计算记录</div>
+              <div class="panel-subtitle">当前登录用户的算子计算记录</div>
             </div>
             <div class="history-actions">
               <el-input
@@ -229,7 +229,7 @@
             <el-table-column label="操作" min-width="128">
               <template slot-scope="scope">
                 <el-button type="text" @click="showRecordDetail(scope.row)">查看详情</el-button>
-                <el-button type="text" @click="loadRecordForEdit(scope.row)">载入重算</el-button>
+                <el-button type="text" @click="loadRecordForEdit(scope.row)">载入编辑</el-button>
                 <el-button type="text" class="danger-text" @click="deleteRecord(scope.row)">删除记录</el-button>
               </template>
             </el-table-column>
@@ -291,6 +291,7 @@
 <script>
 import axios from 'axios'
 import { API_BASE, API_PATHS } from '@/config/api.js'
+import { authHeaders, clearAuthSession, hasActiveSession, isAuthError } from '@/utils/sessionAuth'
 
 const FIELD_LABELS = {
   crop_type: '作物类型',
@@ -347,8 +348,7 @@ export default {
       historyKeyword: '',
       detailDialogVisible: false,
       detailRecord: null,
-      editingRecordId: null,
-      accessToken: sessionStorage.getItem('access_token') || ''
+      editingRecordId: null
     }
   },
   computed: {
@@ -382,8 +382,9 @@ export default {
   },
   methods: {
     async bootstrap() {
-      if (!this.accessToken) {
-        this.$message.error('未识别到当前登录用户，请重新登录后再使用算子计算')
+      if (!hasActiveSession()) {
+        this.$message.error('当前登录状态无效，请重新登录')
+        this.redirectToLogin()
         return
       }
       await this.loadOperators()
@@ -400,7 +401,7 @@ export default {
           this.selectOperator(this.operators[0])
         }
       } catch (error) {
-        this.$message.error(`加载算子失败：${this.extractError(error, '请确认 agent_service 已启动')}`)
+        this.$message.error(`加载算子失败：${this.extractError(error, '请确认服务状态')}`)
       } finally {
         this.loadingOperators = false
       }
@@ -514,7 +515,7 @@ export default {
     },
     async calculateOperator() {
       if (!this.selectedOperator) {
-        this.$message.warning('请先选择算子')
+        this.$message.warning('请选择算子')
         return
       }
       let parameters = null
@@ -540,7 +541,7 @@ export default {
           this.$message.success('计算完成，记录已更新')
         } else {
           await this.saveRecord(parameters, this.resultData)
-          this.$message.success('计算完成，已写入我的计算记录')
+          this.$message.success('计算完成，记录已写入')
         }
       } catch (error) {
         this.$message.error(`执行失败：${this.extractError(error, '请检查参数或服务状态')}`)
@@ -562,9 +563,15 @@ export default {
         ...extra,
         headers: {
           ...(extra.headers || {}),
-          Authorization: `Bearer ${this.accessToken}`
+          ...authHeaders()
         }
       }
+    },
+    redirectToLogin() {
+      clearAuthSession()
+      this.$router.replace('/login').catch(() => {
+        window.location.href = '/#/login'
+      })
     },
     async saveRecord(parameters, result) {
       const payload = this.buildRecordPayload(parameters, result)
@@ -597,7 +604,7 @@ export default {
       this.editingRecordId = null
     },
     async loadHistory(page) {
-      if (!this.accessToken) return
+      if (!hasActiveSession()) return
       this.loadingHistory = true
       if (page) this.historyPage = page
       try {
@@ -612,6 +619,11 @@ export default {
         this.historyList = Array.isArray(body.records) ? body.records : []
         this.historyTotal = Number(body.total) || 0
       } catch (error) {
+        if (isAuthError(error)) {
+          this.$message.error('登录已失效，请重新登录')
+          this.redirectToLogin()
+          return
+        }
         this.$message.error(`加载记录失败：${this.extractError(error, '网络异常')}`)
       } finally {
         this.loadingHistory = false
@@ -638,6 +650,11 @@ export default {
         this.$message.success('记录已删除')
         await this.loadHistory(this.historyPage)
       } catch (error) {
+        if (isAuthError(error)) {
+          this.$message.error('登录已失效，请重新登录')
+          this.redirectToLogin()
+          return
+        }
         this.$message.error(`删除失败：${this.extractError(error, '网络异常')}`)
       }
     },
@@ -649,7 +666,7 @@ export default {
       if (!row) return
       const operator = this.operators.find(item => item.name === row.operatorKey || item.name === row.operatorName)
       if (!operator) {
-        this.$message.warning('当前记录对应的算子已不可用')
+        this.$message.warning('当前记录对应算子不可用')
         return
       }
       const inputParams = this.parseInputParams(row.inputParamsJson)
@@ -677,7 +694,7 @@ export default {
         description: row.resultDescription,
         reasoning: row.resultReasoning
       }
-      this.$message.info(`已载入记录 #${row.id}，修改参数后可直接更新`)
+      this.$message.info(`记录 #${row.id} 已载入`)
     },
     parseInputParams(value) {
       if (!value) return {}

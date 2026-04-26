@@ -46,7 +46,7 @@ public class UserController {
         data.setRole(user.getRole());
         data.setTier(user.getTier());
         data.setStatus(user.getStatus());
-        data.setQuota(buildQuota(user.getTier()));
+        data.setQuota(buildQuota());
         return BaseResponse.ok(data);
     }
 
@@ -78,37 +78,16 @@ public class UserController {
         data.setRole(user.getRole());
         data.setTier(user.getTier());
         data.setStatus(user.getStatus());
-        data.setQuota(buildQuota(user.getTier()));
+        data.setQuota(buildQuota());
         return BaseResponse.ok(data);
     }
 
-    private MeResponseData.Quota buildQuota(String tier) {
-        String normalized = tier == null ? "FREE" : tier.trim().toUpperCase();
+    private MeResponseData.Quota buildQuota() {
         MeResponseData.Quota q = new MeResponseData.Quota();
-        switch (normalized) {
-            case "PRO":
-                q.setDailyReportLimit(30);
-                q.setDailyReportUsed(0);
-                q.setLlmTokensLeft(600000);
-                break;
-            case "ENTERPRISE":
-            case "ENT":
-                q.setDailyReportLimit(200);
-                q.setDailyReportUsed(0);
-                q.setLlmTokensLeft(2400000);
-                break;
-            case "GOV":
-                q.setDailyReportLimit(999);
-                q.setDailyReportUsed(0);
-                q.setLlmTokensLeft(5000000);
-                break;
-            case "FREE":
-            default:
-                q.setDailyReportLimit(5);
-                q.setDailyReportUsed(0);
-                q.setLlmTokensLeft(120000);
-                break;
-        }
+        // 当前比赛演示阶段不区分会员档位，登录用户统一按“不限次”返回额度。
+        q.setDailyReportLimit(999999);
+        q.setDailyReportUsed(0);
+        q.setLlmTokensLeft(999999999);
         return q;
     }
 }

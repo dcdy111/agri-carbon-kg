@@ -2,6 +2,7 @@
 
 import Vue from 'vue';
 import VueRouter from 'vue-router';
+import { clearAuthSession, hasActiveSession } from '@/utils/sessionAuth';
 
 const originalPush = VueRouter.prototype.push;
 VueRouter.prototype.push = function push(location) {
@@ -14,7 +15,7 @@ const routes = [
   {
     path: '/',
     redirect: () => {
-      const hasLogin = !!sessionStorage.getItem('user_id');
+      const hasLogin = hasActiveSession();
       if (hasLogin) {
         return '/userhome/welcome';
       }
@@ -79,13 +80,14 @@ const router = new VueRouter({
 const whiteList = ['/login', '/register'];
 
 router.beforeEach((to, _from, next) => {
-  const userId = sessionStorage.getItem('user_id');
+  const hasLogin = hasActiveSession();
 
-  if (!userId && !whiteList.includes(to.path)) {
+  if (!hasLogin && !whiteList.includes(to.path)) {
+    clearAuthSession();
     return next('/login');
   }
 
-  if (userId && to.path === '/login') {
+  if (hasLogin && to.path === '/login') {
     return next('/userhome/welcome');
   }
 

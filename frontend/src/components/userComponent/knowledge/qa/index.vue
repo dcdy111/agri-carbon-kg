@@ -2,14 +2,14 @@
   <div class="qa-container">
     <!-- 左侧提问区 -->
     <div class="ask-panel">
-      <h3>农知问答</h3>
+      <h3>农业知识问答</h3>
 
       <!-- 输入框 -->
       <el-input
         v-model="question"
         type="textarea"
         :rows="4"
-        placeholder="请输入农业相关问题，如‘阜阳市太和县适合种什么’"
+        placeholder="请输入农业知识问题"
       />
 
       <!-- 热门问题 -->
@@ -22,7 +22,7 @@
         >{{ t }}</span>
       </div>
 
-      <el-button type="primary" style="width: 100%; margin-top: 12px" @click="submitQ">提交</el-button>
+      <el-button type="primary" style="width: 100%; margin-top: 12px" @click="submitQ">提交问题</el-button>
     </div>
 
     <!-- 右侧答案+图谱 -->
@@ -39,7 +39,7 @@
       </div>
 
       <!-- 空态 -->
-      <div v-if="!answer && !loading" class="empty">请先提问…</div>
+      <div v-if="!answer && !loading" class="empty">提交问题后显示问答结果</div>
     </div>
   </div>
 </template>
@@ -104,13 +104,13 @@ export default {
             this.$nextTick(() => this.drawGraph());
           }
         } else {
-          this.answer = response.data.message || '抱歉，无法回答您的问题。';
+          this.answer = response.data.message || '当前未返回可用答案。';
           this.graph = null;
         }
 
       } catch (error) {
         console.error('问答请求失败:', error);
-        this.answer = '网络错误，请稍后重试。';
+        this.answer = '问答服务异常，请稍后重试。';
         this.graph = null;
       }
 
@@ -230,7 +230,7 @@ export default {
     /* 复制答案 */
     copyAns() {
       navigator.clipboard.writeText(this.answer)
-      this.$message.success('已复制')
+      this.$message.success('答案已复制')
     }
   }
 }

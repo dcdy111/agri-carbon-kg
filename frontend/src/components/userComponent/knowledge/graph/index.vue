@@ -50,7 +50,7 @@
         <div ref="graphChart" class="graph-canvas"></div>
       </div>
 
-      <div v-if="!graphData.nodes.length" class="empty-tip">暂无图谱数据，请先在上方输入内容或上传文件后生成。</div>
+      <div v-if="!graphData.nodes.length" class="empty-tip">输入文本或上传文件后生成图谱结果。</div>
       </div>
     </div>
   </div>
@@ -107,7 +107,7 @@ export default {
     },
     async generateGraph() {
       if (!this.textContent.trim() && !this.selectedFile) {
-        this.$message && this.$message.warning('请先输入段落文字或上传 Word 文件');
+      this.$message && this.$message.warning('请输入文本内容或上传 Word 文件');
         return;
       }
 
@@ -136,7 +136,7 @@ export default {
     },
     refreshGraph() {
       if (!this.graphData.nodes.length) {
-        this.$message && this.$message.warning('请先在上方生成图谱');
+      this.$message && this.$message.warning('请先生成图谱结果');
         return;
       }
       this.renderChart();

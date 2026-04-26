@@ -1,55 +1,64 @@
 # Agri-Carbon-KG Environment Setup
 # 智禾碳枢 - 农业碳汇智能分析平台
 
-## 环境要求
+## 当前统一端口
 
-### Python 环境
-- Python >= 3.8
-- 虚拟环境: `venv/`
+- 前端开发服务：`http://127.0.0.1:8080`
+- Spring Boot 后端：`http://127.0.0.1:8888`
+- Python Agent 服务：`http://127.0.0.1:5001`
+- Neo4j Browser：`http://127.0.0.1:7474`
+- Neo4j Bolt：`bolt://127.0.0.1:7687`
 
-### Node.js 环境 (通过 Volta 管理)
-- Node.js 18.20.8
-- npm >= 8.0.0
+## 本地快速启动
 
-## 快速启动
+### Windows
 
-### 1. 激活虚拟环境 (Windows)
-```bash
-.\venv\Scripts\activate
+```powershell
+.\start.bat
 ```
 
-### 2. 前端启动
+### Linux / macOS
+
 ```bash
+chmod +x start.sh
+./start.sh
+```
+
+## 推荐手动启动方式
+
+### 1. 前端
+
+```powershell
 cd frontend
 npm install
-npm run serve
+npm run serve -- --host 127.0.0.1 --port 8080
 ```
 
-### 3. 后端启动 (需要 JDK 21)
-```bash
+### 2. Spring Boot 后端
+
+```powershell
 cd backend
-gradlew bootRun
+.\gradlew.bat bootJar
+java -jar .\build\libs\carbon-v2-backend-0.1.0-SNAPSHOT.jar --server.port=8888
 ```
 
-默认后端端口为 `8888`。
+### 3. Python Agent 服务
 
-### 4. ML 模块
-```bash
-cd backend/ml/regional-co2-prediction
-..\..\..\venv\Scripts\python train.py
+```powershell
+cd backend\agent_service
+set AGENT_SERVICE_PORT=5001
+set PORT=5001
+set FLASK_DEBUG=false
+start_agent.bat
 ```
 
-## 镜像源配置
+## 部署与数据导出说明
 
-### PyPI (腾讯云)
-- 配置文件: `C:\Users\LEGION\AppData\Roaming\pip\pip.ini`
+完整的本地联调、阿里云新服务器部署、MySQL 导入、Neo4j 数据导入说明已统一整理到：
 
-### npm (阿里镜像)
-```bash
-npm config set registry https://registry.npmmirror.com
-```
+- `SERVER_DEPLOY_GUIDE.md`
 
-## Volta Node.js 版本
+部署所需导出资产位于：
 
-项目使用 Volta 管理 Node.js 版本，自动切换到 package.json 中指定的版本:
-- Node.js: 18.20.8
+- `deployment_assets/mysql/`
+- `deployment_assets/neo4j/`

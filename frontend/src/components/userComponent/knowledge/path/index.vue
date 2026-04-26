@@ -2,9 +2,9 @@
   <div class="path-container">
     <section class="page-hero">
       <div class="hero-copy">
-        <p class="eyebrow">Path Query</p>
+        <p class="eyebrow">Path Retrieval</p>
         <h2>最短路径发现</h2>
-        <p>在图谱中查找两个实体之间的最短连接路径，查看它们之间的关联链路。</p>
+        <p>面向实体间最短关联路径提供结构化检索与链路展示。</p>
       </div>
       <div class="hero-stats">
         <div class="stat-card">
@@ -22,7 +22,7 @@
       <div class="query-panel">
         <div class="panel-head">
           <h3>查询条件</h3>
-          <span>输入起点、终点，可选限制关系类型</span>
+          <span>支持起点、终点与关系类型联合检索</span>
         </div>
 
         <div class="field-grid">
@@ -49,7 +49,7 @@
         </div>
 
         <div class="query-actions">
-          <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">执行路径查询</el-button>
+          <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">执行检索</el-button>
           <div class="quick-actions">
             <button type="button" @click="applyPreset('水稻', '稻田', '')">水稻 → 稻田</button>
             <button type="button" @click="applyPreset('奶牛', 'CH4', '')">奶牛 → CH4</button>
@@ -60,20 +60,20 @@
         <div class="path-card">
           <div class="panel-head compact">
             <h4>路径说明</h4>
-            <span>{{ pathData.length ? '已生成最短路径' : '等待查询' }}</span>
+            <span>{{ pathData.length ? '已生成结果' : '等待查询' }}</span>
           </div>
           <div v-if="pathDesc" class="path-txt">{{ pathDesc }}</div>
-          <div v-else class="empty-block">{{ loading ? '查询中...' : '暂无路径结果' }}</div>
+          <div v-else class="empty-block">{{ loading ? '检索中...' : '暂无结果' }}</div>
         </div>
       </div>
 
       <div class="graph-panel">
         <div class="panel-head">
           <h3>路径图谱</h3>
-          <span>高亮展示从起点到终点的最短链路</span>
+          <span>最短路径链路图谱展示</span>
         </div>
         <div id="spGraph" class="graph-canvas"></div>
-        <div v-if="!loading && !graph" class="empty-overlay">请先查询路径</div>
+        <div v-if="!loading && !graph" class="empty-overlay">执行检索后生成路径图谱</div>
       </div>
     </section>
   </div>
@@ -153,7 +153,7 @@ export default {
     },
     async doSearch() {
       if (!this.start || !this.end) {
-        this.$message.warning('请选择起点和终点');
+        this.$message.warning('请选择起点与终点实体');
         return;
       }
       if (this.start === this.end) {
@@ -181,7 +181,7 @@ export default {
         }
       } catch (error) {
         console.error('查询失败:', error);
-        this.$message.error('查询失败，请检查网络连接');
+        this.$message.error('检索失败，请稍后重试');
         this.clearResult();
       } finally {
         this.loading = false;

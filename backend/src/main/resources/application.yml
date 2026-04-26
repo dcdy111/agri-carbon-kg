@@ -27,9 +27,9 @@ app:
     base-url: ${AGENT_SERVICE_BASE_URL:http://127.0.0.1:5001}
     connect-timeout-ms: ${AGENT_SERVICE_CONNECT_TIMEOUT_MS:5000}
     read-timeout-ms: ${AGENT_SERVICE_READ_TIMEOUT_MS:120000}
-  # Neo4j：开启后会把 resources/graph_portal 下的数据同步进 Neo4j，知识图谱相关查询统一走图数据库
+  # Neo4j：默认开启；启动后会把 resources/graph_portal 下的数据同步进 Neo4j，知识图谱相关查询优先走图数据库
   neo4j:
-    enabled: ${NEO4J_ENABLED:false}
+    enabled: ${NEO4J_ENABLED:true}
     uri: ${NEO4J_URI:bolt://localhost:7687}
     username: ${NEO4J_USERNAME:neo4j}
     password: ${NEO4J_PASSWORD:password}

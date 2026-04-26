@@ -2,9 +2,9 @@
   <div class="relation-container">
     <section class="page-hero">
       <div class="hero-copy">
-        <p class="eyebrow">Relation Query</p>
+        <p class="eyebrow">Relation Retrieval</p>
         <h2>关系三元组检索</h2>
-        <p>按实体、关系或实体组合检索图谱边，结果同时输出表格与关系图。</p>
+        <p>面向实体关系三元组提供结构化检索与关系网络展示。</p>
       </div>
       <div class="hero-stats">
         <div class="stat-card">
@@ -22,7 +22,7 @@
       <div class="query-panel">
         <div class="panel-head">
           <h3>查询条件</h3>
-          <span>支持单实体检索或三元组组合检索</span>
+          <span>支持实体、关系与三元组组合检索</span>
         </div>
 
         <div class="field-grid">
@@ -49,7 +49,7 @@
         </div>
 
         <div class="query-actions">
-          <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">执行关系查询</el-button>
+          <el-button type="primary" class="search-btn" :loading="loading" @click="doSearch">执行检索</el-button>
           <div class="quick-actions">
             <button type="button" @click="applyPreset('奶牛', '', '')">奶牛</button>
             <button type="button" @click="applyPreset('水稻', '种植于', '')">水稻 + 种植于</button>
@@ -60,7 +60,7 @@
         <div class="table-card">
           <div class="panel-head compact">
             <h4>关系结果</h4>
-            <span>{{ tableData.length ? '已生成关系结果' : '等待查询' }}</span>
+            <span>{{ tableData.length ? '已生成结果' : '等待查询' }}</span>
           </div>
 
           <div v-if="tableData.length" class="table-shell">
@@ -86,20 +86,20 @@
           </div>
           <div v-if="tableData.length && selectedRow" class="detail-strip">
             <div class="detail-pill">{{ selectedRow.entity1 }} - {{ selectedRow.relation }} - {{ selectedRow.entity2 }}</div>
-            <p>当前关系可用于继续查看实体之间的连接路径与上下游关联。</p>
+            <p>当前结果可用于继续开展路径关系检索。</p>
           </div>
-          <div v-else class="empty-block">{{ loading ? '查询中...' : '暂无关系结果' }}</div>
+          <div v-else class="empty-block">{{ loading ? '检索中...' : '暂无结果' }}</div>
         </div>
       </div>
 
       <div class="graph-panel">
         <div class="panel-head">
           <h3>关系图谱</h3>
-          <span>拖拽、缩放、悬停查看关系</span>
+          <span>关系网络图谱展示</span>
         </div>
         <div id="rqGraph" class="graph-canvas"></div>
         <div v-if="!loading && (!graph || !graph.nodes || graph.nodes.length === 0)" class="empty-overlay">
-          请先执行查询以生成关系图
+          执行检索后生成关系图谱
         </div>
       </div>
     </section>
@@ -180,7 +180,7 @@ export default {
     async doSearch() {
       if (this.loading) return;
       if (!this.entity1 && !this.relation && !this.entity2) {
-        this.$message.warning('请至少填写一项查询条件');
+        this.$message.warning('请至少填写一项检索条件');
         return;
       }
       this.loading = true;
@@ -210,14 +210,14 @@ export default {
             this.$nextTick(() => this.drawGraph());
           }
         } else {
-          this.$message.error(response.data.message || '查询失败');
+          this.$message.error(response.data.message || '检索失败');
           this.tableData = [];
           this.selectedRow = null;
           this.graph = null;
         }
       } catch (error) {
         console.error('查询失败:', error);
-        this.$message.error('查询失败，请检查网络连接');
+        this.$message.error('检索失败，请稍后重试');
         this.tableData = [];
         this.selectedRow = null;
         this.graph = null;

@@ -18,14 +18,4 @@ public class RegisterRequest {
     @NotBlank
     @Pattern(regexp = "^\\w{6,12}$", message = "password must be 6-12 chars of letters/numbers/_")
     private String password;
-
-    @NotBlank
-    private String realname;
-
-    @NotBlank
-    private String phone;
-
-    @NotBlank
-    private String address;
 }
-

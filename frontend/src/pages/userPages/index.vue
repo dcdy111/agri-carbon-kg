@@ -3,15 +3,13 @@
     <!-- 左侧边栏导航 -->
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
       <div class="logo-area">
-        <div class="logo-icon">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <path d="M16 2L4 10L16 18L28 10L16 2Z" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M4 16L16 24L28 16" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M4 22L16 30L28 22" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <circle cx="16" cy="10" r="2" fill="#ffffff" opacity="0.8"/>
-          </svg>
+        <div class="logo-lockup">
+          <img class="logo-icon" src="@/assets/image/brand-logo.png" alt="智禾碳枢 Logo" />
+          <div class="logo-copy" v-if="!sidebarCollapsed">
+            <span class="logo-text">智禾碳枢</span>
+            <span class="logo-subtext">Carbon Intelligence</span>
+          </div>
         </div>
-        <span class="logo-text" v-if="!sidebarCollapsed">智禾碳枢</span>
         <button class="collapse-btn" @click="toggleSidebar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
             <path d="M15 18L9 12L15 6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -148,6 +146,8 @@ import "@/assets/css/index.css";
 import "@/assets/css/indextext.less";
 import axios from "axios";
 import { API_BASE, API_PATHS } from "@/config/api.js";
+import { buildUserMembershipViewModel, formatQuotaTokenHint } from "@/utils/membership.js";
+import { authHeaders, clearAuthSession, hasActiveSession, isAuthError } from "@/utils/sessionAuth.js";
 
 export default {
   name: "usersPages",
@@ -160,6 +160,7 @@ export default {
       userCard: {
         displayName: "加载中…",
         tierLabel: "",
+        tierHint: "",
         quotaLimit: 0,
         quotaUsed: 0,
         llmTokensLeft: null,
@@ -179,21 +180,11 @@ export default {
       return Math.min(100, ((this.userCard.quotaUsed || 0) / lim) * 100);
     },
     llmTokensHint() {
-      const n = this.userCard.llmTokensLeft;
-      if (n == null) return "—";
-      if (n >= 10000) return `${Math.round(n / 10000)} 万`;
-      return String(n);
+      if (this.userCard.llmTokensLeft == null) return "—";
+      return formatQuotaTokenHint(this.userCard.llmTokensLeft);
     },
     userPlanHint() {
-      const tier = (this.userCard.tierKey || "FREE").toUpperCase();
-      const m = {
-        FREE: "基础试用与项目初筛",
-        PRO: "增强问答与知识检索",
-        ENTERPRISE: "企业咨询与项目支持",
-        ENT: "企业咨询与项目支持",
-        GOV: "区域咨询与合作支持",
-      };
-      return m[tier] || "农业碳资产服务";
+      return this.userCard.tierHint || "农业碳资产服务";
     },
   },
   mounted() {
@@ -202,61 +193,33 @@ export default {
   },
   watch: { '$route'() { this.checkActiveRoute(); } },
   methods: {
-    mapTierLabel(tier) {
-      const m = { FREE: "免费版", PRO: "专业版", ENTERPRISE: "企业合作方案", ENT: "企业合作方案", GOV: "政务合作方案" };
-      return (tier && m[tier]) || tier || "会员";
-    },
     async fetchUserMe() {
-      const token = sessionStorage.getItem("access_token");
       const fallbackName =
         sessionStorage.getItem("user_name") ||
         sessionStorage.getItem("user_account") ||
         "用户";
-      if (!token) {
-        this.userCard = {
-          displayName: fallbackName,
-          tierLabel: this.mapTierLabel("FREE"),
-          quotaLimit: 0,
-          quotaUsed: 0,
-          llmTokensLeft: null,
-          tierKey: "FREE",
-        };
+      if (!hasActiveSession()) {
+        this.userCard = buildUserMembershipViewModel({}, fallbackName);
         return;
       }
       try {
         const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: authHeaders(),
         });
         if (resp.code !== 0 || !resp.data) {
-          this.userCard = {
-            displayName: fallbackName,
-            tierLabel: this.mapTierLabel("FREE"),
-            quotaLimit: 0,
-            quotaUsed: 0,
-            llmTokensLeft: null,
-            tierKey: "FREE",
-          };
+          this.userCard = buildUserMembershipViewModel({}, fallbackName);
           return;
         }
-        const d = resp.data;
-        const q = d.quota || {};
-        this.userCard = {
-          displayName: (d.realname && d.realname.trim()) || d.account || fallbackName,
-          tierLabel: this.mapTierLabel(d.tier),
-          quotaLimit: Number(q.dailyReportLimit) || 0,
-          quotaUsed: Number(q.dailyReportUsed) || 0,
-          llmTokensLeft: q.llmTokensLeft != null ? Number(q.llmTokensLeft) : null,
-          tierKey: d.tier || "FREE",
-        };
-      } catch (_) {
-        this.userCard = {
-          displayName: fallbackName,
-          tierLabel: this.mapTierLabel("FREE"),
-          quotaLimit: 0,
-          quotaUsed: 0,
-          llmTokensLeft: null,
-          tierKey: "FREE",
-        };
+        this.userCard = buildUserMembershipViewModel(resp.data, fallbackName);
+      } catch (error) {
+        if (isAuthError(error)) {
+          clearAuthSession();
+          this.$router.replace("/login").catch(() => {
+            window.location.href = "/#/login";
+          });
+          return;
+        }
+        this.userCard = buildUserMembershipViewModel({}, fallbackName);
       }
     },
     checkActiveRoute() {
@@ -280,9 +243,8 @@ export default {
     toggleGroup(group) { this.expandedGroups[group] = !this.expandedGroups[group]; this.activeGroup = this.expandedGroups[group] ? group : null; },
     navigateTo(path) { this.$router.push(path); },
     logout() {
-      sessionStorage.removeItem("user_id"); sessionStorage.removeItem("token");
-      sessionStorage.removeItem("access_token");
-      sessionStorage.removeItem("username"); sessionStorage.removeItem("welcome-need-refresh");
+      clearAuthSession();
+      sessionStorage.removeItem("welcome-need-refresh");
       sessionStorage.removeItem("carbonSink-need-refresh"); sessionStorage.removeItem("carbonMap-need-refresh");
       sessionStorage.removeItem("xtree-need-refresh");
       this.$router.replace("/login").catch(() => { window.location.href = "/#/login"; });
@@ -319,6 +281,7 @@ export default {
 }
 
 .logo-area {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -326,12 +289,42 @@ export default {
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.logo-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .logo-text {
   font-size: 18px;
   line-height: 1;
-  font-weight: 600;
+  font-weight: 700;
   color: #ffffff;
   letter-spacing: 1px;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(7, 18, 11, 0.22));
+}
+
+.logo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.logo-subtext {
+  font-size: 10px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.66);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .collapse-btn {
@@ -349,6 +342,23 @@ export default {
 
 .collapse-btn:hover {
   background: rgba(255, 255, 255, 0.25);
+}
+
+.sidebar.collapsed .logo-area {
+  justify-content: center;
+  padding: 16px 10px 52px;
+}
+
+.sidebar.collapsed .logo-lockup {
+  width: 100%;
+  justify-content: center;
+}
+
+.sidebar.collapsed .collapse-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%) rotate(180deg);
 }
 
 .user-card {
@@ -653,7 +663,7 @@ export default {
     padding: 18px 10px;
   }
 
-  .logo-text,
+  .logo-copy,
   .user-card,
   .nav-text,
   .badge,

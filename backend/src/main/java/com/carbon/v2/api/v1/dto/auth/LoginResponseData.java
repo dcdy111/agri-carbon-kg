@@ -14,10 +14,9 @@ public class LoginResponseData {
         private String account;
         private String realname;
         /**
-         * 与登录页 sessionStorage 约定一致：0=管理员，1=普通用户，2=政务（与旧版扁平字段 role 相同）
+         * 与登录页 sessionStorage 约定一致：0=管理员，1=普通用户。
          */
         private Integer role;
         private String tier;
     }
 }
-

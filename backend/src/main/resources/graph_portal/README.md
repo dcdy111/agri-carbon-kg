@@ -82,10 +82,11 @@ python backend\scripts\build_graph_portal_dataset.py
 当前项目已改为：
 
 1. `graph_portal` 数据集放在 `backend/src/main/resources/graph_portal`
-2. Spring Boot 启动且 `app.neo4j.enabled=true` 时
+2. Spring Boot 默认按 `app.neo4j.enabled=true` 启动
    - 优先把 `kg_fact_import.json`
    - `kg_edge_import.json`
    自动导入本地 Neo4j
+   - 如需临时关闭图数据库链路，可显式设置 `NEO4J_ENABLED=false`
 3. 前端三个页面继续走原有后端接口：
    - 实体查询页走 `KG_FACT`
    - 关系查询 / 最短路径页走 `KG_EDGE`

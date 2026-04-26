@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.Collections;
@@ -22,6 +24,8 @@ import java.util.Map;
  */
 @Service
 public class AgentChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(AgentChatService.class);
 
     private final RestTemplate restTemplate;
     private final String agentBaseUrl;
@@ -53,6 +57,9 @@ public class AgentChatService {
             return buildProxyError("获取 Agent 历史失败", ex.getResponseBodyAsString(), ex.getStatusCode());
         } catch (ResourceAccessException ex) {
             return buildUnavailableError(ex);
+        } catch (Exception ex) {
+            log.error("读取 Agent 历史异常: sessionId={}, url={}", sessionId, url, ex);
+            return buildUnexpectedError("获取 Agent 历史失败", ex);
         }
     }
 
@@ -65,6 +72,9 @@ public class AgentChatService {
             return buildProxyError("获取 Agent 会话列表失败", ex.getResponseBodyAsString(), ex.getStatusCode());
         } catch (ResourceAccessException ex) {
             return buildUnavailableError(ex);
+        } catch (Exception ex) {
+            log.error("读取 Agent 会话列表异常: userKey={}, url={}", userKey, url, ex);
+            return buildUnexpectedError("获取 Agent 会话列表失败", ex);
         }
     }
 
@@ -84,6 +94,9 @@ public class AgentChatService {
             return buildProxyError("获取 Agent 算子列表失败", ex.getResponseBodyAsString(), ex.getStatusCode());
         } catch (ResourceAccessException ex) {
             return buildUnavailableError(ex);
+        } catch (Exception ex) {
+            log.error("读取 Agent 算子列表异常", ex);
+            return buildUnexpectedError("获取 Agent 算子列表失败", ex);
         }
     }
 
@@ -102,6 +115,9 @@ public class AgentChatService {
             return buildProxyError("调用 Agent 服务失败", ex.getResponseBodyAsString(), ex.getStatusCode());
         } catch (ResourceAccessException ex) {
             return buildUnavailableError(ex);
+        } catch (Exception ex) {
+            log.error("调用 Agent 服务异常: path={}, payload={}", path, payload, ex);
+            return buildUnexpectedError("调用 Agent 服务失败", ex);
         }
     }
 
@@ -189,10 +205,19 @@ public class AgentChatService {
         return result;
     }
 
+    private Map<String, Object> buildUnexpectedError(String message, Exception ex) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("success", false);
+        result.put("error", message);
+        result.put("details", ex.getClass().getSimpleName() + ": " + ex.getMessage());
+        return result;
+    }
+
     private String stripTrailingSlash(String value) {
         if (value == null) {
             return "http://127.0.0.1:5000";
         }
-        return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
+        String normalized = value.trim();
+        return normalized.endsWith("/") ? normalized.substring(0, normalized.length() - 1) : normalized;
     }
 }

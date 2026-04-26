@@ -10,12 +10,11 @@
               <path d="M9 22V12h6v10"/>
             </svg>
           </button>
-          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-            <path d="M16 2L4 10L16 18L28 10L16 2Z" stroke="#fff" stroke-width="1.5" fill="none"/>
-            <path d="M4 16L16 24L28 16" stroke="#fff" stroke-width="1.5" fill="none"/>
-            <path d="M4 22L16 30L28 22" stroke="#fff" stroke-width="1.5" fill="none"/>
-          </svg>
-          <span class="logo-text">智禾碳枢</span>
+          <img class="agent-logo" src="@/assets/image/brand-logo.png" alt="智禾碳枢 Logo" />
+          <div class="logo-copy">
+            <span class="logo-text">智禾碳枢</span>
+            <span class="logo-subtext">Carbon Intelligence</span>
+          </div>
         </div>
         <button class="new-chat-btn" @click="createNewChat">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -77,15 +76,15 @@
     <!-- 中间对话区 -->
     <div class="agent-chat">
       <div class="chat-header">
-        <h2>AI 智能助手</h2>
-        <p>支持碳汇计算、碳排放分析、农业知识问答</p>
+        <h2>农业碳汇智能问答</h2>
+        <p>提供农业碳汇计算、碳排放分析与知识问答服务</p>
       </div>
 
       <div class="chat-messages" ref="messagesContainer">
         <div v-if="currentMessages.length === 0" class="empty-chat">
           <div class="empty-icon">💬</div>
-          <div class="empty-title">开始对话</div>
-          <div class="empty-desc">输入问题，AI 智能助手为您解答</div>
+          <div class="empty-title">智能问答服务</div>
+          <div class="empty-desc">输入问题后生成问答结果</div>
         </div>
         <div v-for="(msg, idx) in currentMessages" :key="idx" class="message" :class="msg.role">
           <div class="message-avatar">{{ msg.role === 'user' ? meInitial : 'AI' }}</div>
@@ -115,7 +114,7 @@
               <span class="dot"></span>
               <span class="dot"></span>
               <span class="dot"></span>
-              <span class="thinking-text">正在思考...</span>
+              <span class="thinking-text">结果生成中...</span>
             </div>
           </div>
         </div>
@@ -123,7 +122,7 @@
 
       <div class="chat-input-area">
         <div class="quick-questions" v-if="displayQuickQuestions.length">
-          <div class="quick-questions-label">推荐提问</div>
+          <div class="quick-questions-label">问题建议</div>
           <button 
             v-for="q in displayQuickQuestions" 
             :key="q.text"
@@ -140,7 +139,7 @@
               <textarea
                 v-model="userInput"
                 @keydown.enter.prevent="sendMessage"
-                placeholder="输入您的问题... (按 Enter 发送)"
+                placeholder="请输入问题"
                 rows="2"
                 ref="inputTextarea"
                 :disabled="loading || isStreaming"
@@ -197,7 +196,7 @@
             </div>
 
             <div class="graph-summary-text">
-              {{ currentGraphData.summary || '当前展示的是围绕问题焦点实体生成的局部知识图谱预览。' }}
+              {{ currentGraphData.summary || '当前显示问题焦点实体对应的局部知识图谱。' }}
             </div>
 
             <div v-if="getGraphPreviewNodes().length" class="graph-node-tags">
@@ -226,16 +225,16 @@
             </div>
 
             <div class="graph-compact-hint">
-              <div class="graph-compact-title">当前为图谱预览卡</div>
+              <div class="graph-compact-title">知识图谱预览</div>
               <div class="graph-compact-text">
-                双击或点击按钮可查看完整图谱。
+                可切换查看完整图谱。
               </div>
-              <button class="graph-compact-btn" @click.stop="openGraphPreview">展开完整图谱</button>
+              <button class="graph-compact-btn" @click.stop="openGraphPreview">查看完整图谱</button>
             </div>
           </div>
         </div>
         <div v-else class="empty-graph">
-          <span>发送消息后，知识图谱将在此显示</span>
+          <span>问答结果返回后显示知识图谱</span>
         </div>
       </div>
 
@@ -371,8 +370,8 @@
           </div>
         </div>
         <div v-else class="empty-evidence">
-          <span v-if="currentMessages.length">当前回答暂未返回可展示证据</span>
-          <span v-else>发送消息后，证据支撑将在此显示</span>
+          <span v-if="currentMessages.length">当前结果未返回可展示证据</span>
+          <span v-else>问答结果返回后显示证据链</span>
         </div>
       </div>
 
@@ -407,7 +406,7 @@
           <div class="calculation-error">{{ currentCalculation.error }}</div>
         </div>
         <div v-else class="empty-calculation">
-          <span>当前问答无计算结果</span>
+          <span>当前结果未包含计算信息</span>
         </div>
       </div>
 
@@ -433,7 +432,7 @@
           </div>
         </div>
         <div v-else class="empty-reasoning">
-          <span>发送消息后，推理过程将在此显示</span>
+          <span>问答结果返回后显示推理过程</span>
         </div>
       </div>
     </div>
@@ -457,6 +456,7 @@ import * as echarts from 'echarts'
 import axios from 'axios'
 import { API_BASE, API_PATHS } from '@/config/api.js'
 import { authHeaders } from '@/utils/authHeaders.js'
+import { clearAuthSession, hasActiveSession, isAuthError } from '@/utils/sessionAuth'
 import {
   deleteAgentSession,
   fetchAgentHistory,
@@ -709,8 +709,7 @@ export default {
     },
     async fetchMe() {
       try {
-        const token = sessionStorage.getItem('access_token')
-        if (!token) return
+        if (!hasActiveSession()) return
         const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, { headers: authHeaders() })
         if (resp.code !== 0 || !resp.data) return
         const d = resp.data
@@ -722,14 +721,14 @@ export default {
           this.meName = d.account
           this.meInitial = String(d.account).charAt(0) || '访'
         }
-        const tier = d.tier
-        if (tier === 'FREE' || tier === 'free') this.meTier = '免费版'
-        else if (tier === 'PRO') this.meTier = '专业版'
-        else if (tier === 'ENTERPRISE' || tier === 'ENT') this.meTier = '企业版'
-        else if (tier === 'GOV') this.meTier = '政务版'
-        else if (tier) this.meTier = String(tier)
-      } catch (_) { /* 未登录 */ }
-    },
+        const role = String(d.role || '').toUpperCase()
+        this.meTier = role === 'ADMIN' ? '管理员' : '普通用户'
+      } catch (error) {
+        if (isAuthError(error)) {
+          clearAuthSession()
+        }
+      }
+      },
     goBack() {
       this.$router.push('/userhome/welcome')
     },
@@ -905,7 +904,7 @@ export default {
         console.error('Agent 请求失败:', error)
         currentChat.messages.push({
           role: 'assistant',
-          content: '抱歉，处理请求时出现错误，请稍后重试。'
+          content: '请求处理异常，请稍后重试。'
         })
         this.saveConversations()
       } finally {
@@ -1367,10 +1366,31 @@ export default {
   background: rgba(255,255,255,0.25);
 }
 
+.agent-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.logo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .logo-text {
   font-size: 18px;
   font-weight: 600;
   color: white;
+}
+
+.logo-subtext {
+  font-size: 10px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.64);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .new-chat-btn {

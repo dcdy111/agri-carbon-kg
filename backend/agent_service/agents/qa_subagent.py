@@ -21,6 +21,7 @@ from langchain.schema import HumanMessage, SystemMessage
 
 from agents.ontology_payload_builder import build_context_graph_from_rag, normalize_operator_parameters
 from llm.qwen_adapter import parse_qwen_response
+from operators.carbon_operators import CropPhotosynthesisCarbonSinkOperator
 
 logger = logging.getLogger(__name__)
 _REGION_HINTS = ("西南", "四川", "重庆", "贵州", "云南", "西南地区", "重庆市", "四川省", "贵州省", "云南省")
@@ -30,6 +31,7 @@ _OFFICIAL_SOURCE_LINKS = {
     "国家温室气体排放因子数据库": "https://data.ncsc.org.cn/factories/index",
     "IPCC EFDB": "https://www.ipcc-nggip.iges.or.jp/EFDB/find_ef_main.php",
     "中国农业科学院农业环境与可持续发展研究所": "https://ieda.caas.cn/",
+    "杨皓然2015研究 / ecoagri.ac.cn": "https://www.ecoagri.ac.cn/",
 }
 
 
@@ -347,6 +349,179 @@ def _contains_any(text: str, candidates: tuple[str, ...]) -> bool:
     return any(candidate in text for candidate in candidates)
 
 
+def _build_crop_sink_comparison_trace(user_message: str) -> Optional[Dict[str, Any]]:
+    text = _safe_text(user_message)
+    if not text:
+        return None
+
+    compare_keywords = ("对比", "比较", "差异", "哪个更", "谁更", "高于", "低于")
+    sink_keywords = ("碳汇能力", "固碳能力", "碳吸收率", "固碳系数", "碳汇系数", "碳效")
+    negative_keywords = ("甲烷", "CH4", "氧化亚氮", "N2O", "排放")
+    if not any(keyword in text for keyword in compare_keywords):
+        return None
+    if not any(keyword in text for keyword in sink_keywords):
+        return None
+    if any(keyword in text for keyword in negative_keywords):
+        return None
+
+    crop_rates = CropPhotosynthesisCarbonSinkOperator.CARBON_RATES
+    crops = [crop for crop in crop_rates if crop in text]
+    if len(crops) < 2:
+        return None
+
+    crop1, crop2 = crops[:2]
+    rate1 = crop_rates[crop1]
+    rate2 = crop_rates[crop2]
+    higher_crop, higher_rate, lower_crop, lower_rate = (
+        (crop1, rate1, crop2, rate2) if rate1 >= rate2 else (crop2, rate2, crop1, rate1)
+    )
+
+    answer = (
+        f"若只比较单位产量对应的固碳能力，{higher_crop}更高。"
+        f"{higher_crop}的碳吸收率约为 {higher_rate} kg C/kg，"
+        f"{lower_crop}约为 {lower_rate} kg C/kg。"
+        "这表示在相同产量下，前者对应的固碳量更大。"
+    )
+    if "同面积" in text or "同样面积" in text:
+        answer += " 但如果要比较同面积总碳汇，还需要结合两种作物的单位面积产量。"
+    answer += " 该比较基于杨皓然2015研究中作物碳吸收率参数。"
+
+    pseudo_rag = {
+        "hit": True,
+        "query_type": "relation_lookup",
+        "normalized_query": {
+            "entity": crop1,
+            "comparison_entity": crop2,
+            "indicator": "碳汇能力",
+        },
+        "entity_matches": [
+            {"canonical_name": crop1, "entity_type": "作物", "labels": ["碳汇"]},
+            {"canonical_name": crop2, "entity_type": "作物", "labels": ["碳汇"]},
+        ],
+        "factor_matches": [
+            {
+                "id": f"crop_sink_rate_{crop1}",
+                "entity": crop1,
+                "entity_type": "作物",
+                "scene": "农作物光合作用固碳计算",
+                "region": None,
+                "gas": "CO2",
+                "factor": rate1,
+                "unit": "kg C/kg",
+                "conditions": {"factor_name": "碳吸收率"},
+                "source": "杨皓然2015研究 / ecoagri.ac.cn",
+                "source_id": f"crop_sink_rate_{crop1}",
+                "source_priority": 1,
+            },
+            {
+                "id": f"crop_sink_rate_{crop2}",
+                "entity": crop2,
+                "entity_type": "作物",
+                "scene": "农作物光合作用固碳计算",
+                "region": None,
+                "gas": "CO2",
+                "factor": rate2,
+                "unit": "kg C/kg",
+                "conditions": {"factor_name": "碳吸收率"},
+                "source": "杨皓然2015研究 / ecoagri.ac.cn",
+                "source_id": f"crop_sink_rate_{crop2}",
+                "source_priority": 1,
+            },
+        ],
+        "triple_matches": [
+            {
+                "id": f"{higher_crop}_higher_than_{lower_crop}",
+                "subject": higher_crop,
+                "predicate": "碳吸收率高于",
+                "object": lower_crop,
+                "subject_type": "作物",
+                "object_type": "作物",
+                "source": "杨皓然2015研究 / ecoagri.ac.cn",
+            }
+        ],
+        "evidence_cards": [],
+        "message": answer,
+    }
+
+    evidence = [
+        _make_evidence_item(
+            title=f"{crop1}碳吸收率",
+            text=f"{crop1}碳吸收率约为 {rate1} kg C/kg。",
+            evidence_type="factor",
+            level="strong",
+            source="杨皓然2015研究 / ecoagri.ac.cn",
+            source_id=f"crop_sink_rate_{crop1}",
+            link=_resolve_evidence_link(source="杨皓然2015研究 / ecoagri.ac.cn"),
+            priority=1,
+            tag="factor",
+        ),
+        _make_evidence_item(
+            title=f"{crop2}碳吸收率",
+            text=f"{crop2}碳吸收率约为 {rate2} kg C/kg。",
+            evidence_type="factor",
+            level="strong",
+            source="杨皓然2015研究 / ecoagri.ac.cn",
+            source_id=f"crop_sink_rate_{crop2}",
+            link=_resolve_evidence_link(source="杨皓然2015研究 / ecoagri.ac.cn"),
+            priority=1,
+            tag="factor",
+        ),
+        _make_evidence_item(
+            title="比较依据",
+            text=f"当前比较基于作物单位产量碳吸收率：{higher_crop}高于{lower_crop}。",
+            evidence_type="operator_rule",
+            level="medium",
+            source="system",
+            source_id="crop_sink_compare_rule",
+            priority=10,
+            tag="rule",
+        ),
+    ]
+
+    answer_blocks = [
+        {"type": "summary", "title": "回答文本", "content": answer},
+        {"type": "query", "title": "归一化查询", "content": f"entity: {crop1}；comparison_entity: {crop2}；indicator: 碳汇能力"},
+        {"type": "factor", "title": "核心结果", "content": f"{higher_crop}({higher_rate}) > {lower_crop}({lower_rate}) kg C/kg"},
+    ]
+
+    graph = {
+        "mode": "comparison_graph",
+        "focus_entity": crop1,
+        "focus_path": [crop1, crop2, "碳吸收率"],
+        "summary": "围绕作物碳吸收率差异构建的局部比较图谱",
+        "knowledge_graph": {
+            "nodes": [
+                {"id": "crop1", "label": crop1, "name": crop1, "type": "作物", "entity_type": "作物", "labels": ["碳汇"], "symbolSize": 44, "is_focus": True},
+                {"id": "crop2", "label": crop2, "name": crop2, "type": "作物", "entity_type": "作物", "labels": ["碳汇"], "symbolSize": 44, "is_focus": False},
+                {"id": "rate1", "label": f"{rate1} kg C/kg", "name": f"{rate1} kg C/kg", "type": "因子值", "entity_type": "因子值", "labels": ["碳吸收率"], "symbolSize": 32},
+                {"id": "rate2", "label": f"{rate2} kg C/kg", "name": f"{rate2} kg C/kg", "type": "因子值", "entity_type": "因子值", "labels": ["碳吸收率"], "symbolSize": 32},
+            ],
+            "edges": [
+                {"id": "e1", "source": "crop1", "target": "rate1", "source_label": crop1, "target_label": f"{rate1} kg C/kg", "relation": "碳吸收率", "context": {"source": "杨皓然2015研究 / ecoagri.ac.cn"}},
+                {"id": "e2", "source": "crop2", "target": "rate2", "source_label": crop2, "target_label": f"{rate2} kg C/kg", "relation": "碳吸收率", "context": {"source": "杨皓然2015研究 / ecoagri.ac.cn"}},
+                {"id": "e3", "source": "crop1" if rate1 >= rate2 else "crop2", "target": "crop2" if rate1 >= rate2 else "crop1", "source_label": higher_crop, "target_label": lower_crop, "relation": "碳吸收率高于", "context": {"source": "杨皓然2015研究 / ecoagri.ac.cn"}},
+            ],
+        },
+    }
+    graph["knowledge_graph"]["links"] = list(graph["knowledge_graph"]["edges"])
+
+    return {
+        "role": "subagent_1_qa",
+        "retrieval_rag": answer,
+        "retrieval_rag_structured": pseudo_rag,
+        "retrieval_web": None,
+        "context_docs": None,
+        "answer": answer,
+        "llm_reasoning": "",
+        "sources": ["本地规则比较", "杨皓然2015研究 / ecoagri.ac.cn"],
+        "graph": graph,
+        "evidence": evidence,
+        "answer_blocks": answer_blocks,
+        "calculation": {"kind": None, "result": None, "operator": None, "error": None},
+        "timings": {},
+    }
+
+
 def _build_retrieval_query(user_message: str, memory_context: Optional[Dict[str, Any]]) -> str:
     text = _safe_text(user_message)
     params = (memory_context or {}).get("operator_parameters") or {}
@@ -416,6 +591,10 @@ def run_qa_subagent(
         "calculation": {"result": None},
         "timings": {},
     }
+
+    direct_compare_trace = _build_crop_sink_comparison_trace(user_message)
+    if direct_compare_trace:
+        return direct_compare_trace
 
     # ── Step 1: 本地知识库检索（RAG） ──────────────────────────────
     rag_content: Optional[str] = None

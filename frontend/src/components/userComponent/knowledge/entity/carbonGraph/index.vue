@@ -2,9 +2,9 @@
   <div class="kg-panel-page">
     <section class="query-strip">
       <div class="query-copy">
-        <p class="eyebrow">Carbon Query</p>
+        <p class="eyebrow">Carbon Knowledge</p>
         <h3>碳汇语义实体检索</h3>
-        <p>围绕稻田、种植、排放因子等碳汇概念，查看实体关系与说明字段。</p>
+        <p>面向碳汇语义实体、关联关系与属性信息提供结构化检索。</p>
       </div>
 
       <div class="query-form">
@@ -40,7 +40,7 @@
       <div class="kg-table-area">
         <div class="panel-head">
           <h4>碳汇结果</h4>
-          <span>用于作物碳汇页面的结构化事实</span>
+          <span>碳汇语义事实与属性信息</span>
         </div>
 
         <div v-if="searched && result.length" class="table-shell">
@@ -72,20 +72,20 @@
         </div>
 
         <div v-if="searched && !result.length" class="empty-tip">
-          暂无匹配碳汇结果，请更换检索词。
+          未检索到匹配结果。
         </div>
         <div v-if="!searched" class="empty-tip">
-          输入碳汇相关关键字后，这里会展示图谱事实。
+          输入检索词后显示碳汇事实结果。
         </div>
       </div>
 
       <div class="kg-chart-area">
         <div class="panel-head">
           <h4>碳汇图谱</h4>
-          <span>用于展示场景、作物与因子关系</span>
+          <span>碳汇场景、作物与因子关系网络</span>
         </div>
         <div id="carbonGraphChart" v-show="showChart" class="chart-host"></div>
-        <div v-show="!showChart" class="no-chart">查询后自动生成图谱</div>
+        <div v-show="!showChart" class="no-chart">检索完成后生成图谱</div>
       </div>
     </section>
   </div>
@@ -127,7 +127,7 @@ export default {
     },
     async search() {
       if (!this.keyword.trim()) {
-        this.$message.warning("请输入查询关键字");
+        this.$message.warning("请输入检索词");
         return;
       }
 
@@ -141,7 +141,7 @@ export default {
         const rows = this.normalizeRows(response.data);
 
         if (!rows.length) {
-          this.$message.error(`无数据，请尝试：${this.quickKeywords.join(" / ")}`);
+          this.$message.error(`未检索到结果，可参考：${this.quickKeywords.join(" / ")}`);
           this.result = [];
           this.selectedRow = null;
           this.showChart = false;
@@ -160,7 +160,7 @@ export default {
         this.$nextTick(() => this.renderGraph(searchKey, rows));
       } catch (error) {
         console.error("查询失败:", error);
-        this.$message.error("查询失败，请检查网络连接");
+        this.$message.error("检索失败，请稍后重试");
         this.result = [];
         this.selectedRow = null;
         this.showChart = false;

@@ -1,60 +1,12 @@
 <template>
-  <div class="box" style="margin-bottom: 150px; margin-right: 200px;">
+  <div class="box">
     <form @submit.prevent="login2">
-      <!-- 替换原来的 img 为 SVG Logo -->
       <div class="logo-container">
-        <svg class="login-logo" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- 背景光晕 -->
-          <defs>
-            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" style="stop-color:#065f46;stop-opacity:1" />
-              <stop offset="50%" style="stop-color:#047857;stop-opacity:1" />
-              <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
-            </linearGradient>
-            <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style="stop-color:#10b981" />
-              <stop offset="100%" style="stop-color:#059669" />
-            </linearGradient>
-            <filter id="glow">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-              <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-          
-          <!-- 图标部分：叶子 + 碳原子结构 -->
-          <g transform="translate(5, 8)">
-            <!-- 外圈光环 -->
-            <circle cx="22" cy="22" r="20" stroke="url(#iconGrad)" stroke-width="1.5" fill="none" opacity="0.4"/>
-            <circle cx="22" cy="22" r="16" stroke="url(#iconGrad)" stroke-width="1" fill="none" opacity="0.3"/>
-            
-            <!-- 中心碳原子六边形结构 -->
-            <polygon points="22,10 29,14 29,22 22,26 15,22 15,14" stroke="#10b981" stroke-width="1.5" fill="rgba(16,185,129,0.15)" />
-            
-            <!-- 内部电子轨道 -->
-            <ellipse cx="22" cy="18" rx="6" ry="3" stroke="#34d399" stroke-width="1" fill="none" transform="rotate(-30,22,18)"/>
-            <ellipse cx="22" cy="18" rx="6" ry="3" stroke="#34d399" stroke-width="1" fill="none" transform="rotate(30,22,18)"/>
-            
-            <!-- 叶子 -->
-            <path d="M22 26C18 30 12 32 10 28C8 24 14 22 18 20" stroke="#10b981" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            <path d="M22 26C26 30 32 32 34 28C36 24 30 22 26 20" stroke="#10b981" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-            
-            <!-- 中心发光点 -->
-            <circle cx="22" cy="18" r="2.5" fill="#6ee7b7" filter="url(#glow)"/>
-          </g>
-          
-          <!-- 文字部分：智禾碳枢 - 加深颜色 -->
-          <g transform="translate(55, 15)">
-            <text x="0" y="22" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="26" font-weight="800" fill="#065f46" letter-spacing="4">
-              智禾碳枢
-            </text>
-            <text x="0" y="40" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="10" fill="#047857" opacity="0.9" letter-spacing="6">
-              AGRI CARBON HUB
-            </text>
-          </g>
-        </svg>
+        <img class="login-logo" src="@/assets/image/brand-logo.png" alt="智禾碳枢 Logo" />
+        <div class="brand-copy">
+          <div class="brand-title">智禾碳枢</div>
+          <div class="brand-subtitle">Agricultural Carbon Intelligence Platform</div>
+        </div>
       </div>
 
       <div class="inputBox">
@@ -65,7 +17,7 @@
           name="account"
           v-model="login.account"
         />
-        <span>UserName</span>
+        <span>账号</span>
         <i></i>
       </div>
       <div class="inputBox">
@@ -76,7 +28,7 @@
           required="required"
           v-model="login.password"
         />
-        <span>Password</span>
+        <span>密码</span>
         <i></i>
       </div>
       <div class="inputBox">
@@ -104,11 +56,11 @@
       </div>
       <div class="links">
         <a href="#">忘记密码?</a>
-        <a @click.prevent="navigate_register()">进入注册界面</a>
+        <a @click.prevent="navigate_register()">用户注册</a>
       </div>
       <input
         type="submit"
-        value="Login"
+        value="登录"
         class="submitBtn"
       />
     </form>
@@ -136,12 +88,12 @@ export default {
 
   methods: {
     async login2() {
-      if (!this.login.account) return alert("账号为空！");
-      if (!this.login.password) return alert("密码为空！");
-      if (!this.login.code) return alert("验证码为空！");
+      if (!this.login.account) return alert("请输入账号");
+      if (!this.login.password) return alert("请输入密码");
+      if (!this.login.code) return alert("请输入验证码");
 
       if (!this.verificationInstance || !this.verificationInstance.code) {
-        alert("验证码未加载，请点击验证码区域刷新后重试");
+        alert("验证码未加载，请刷新验证码后重试");
         return;
       }
 
@@ -149,7 +101,7 @@ export default {
         this.login.code.toLowerCase() !==
         this.verificationInstance.code.toLowerCase()
       ) {
-        alert("验证码错误！");
+        alert("验证码错误");
         return;
       }
 
@@ -160,7 +112,7 @@ export default {
         });
 
         if (resp.code !== 0 || !resp.data || !resp.data.user || !resp.data.user.id) {
-          alert(resp.message || "账号或密码错误！");
+          alert(resp.message || "账号或密码错误");
           return;
         }
 
@@ -187,7 +139,7 @@ export default {
           (typeof error.response?.data === "string"
             ? error.response.data
             : null);
-        alert("登录失败：" + (msg || "服务器连接失败"));
+        alert("登录失败：" + (msg || "服务连接失败"));
       }
     },
 
@@ -232,14 +184,41 @@ export default {
 <style lang="less" scoped>
 /* 组件私有样式 */
 .logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   text-align: center;
   margin-bottom: 30px;
   margin-top: 10px;
 }
 
 .login-logo {
-  width: 200px;
-  height: auto;
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-copy {
+  text-align: left;
+}
+
+.brand-title {
+  color: #0f5d36;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand-subtitle {
+  margin-top: 8px;
+  color: #3e8a4a;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
 .captcha-canvas {

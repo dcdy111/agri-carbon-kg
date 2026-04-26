@@ -3,24 +3,30 @@
     <section class="hero-shell">
       <div class="hero-copy">
         <div class="hero-kicker">农业碳资产服务</div>
-        <h1>农业碳资产开发，让低碳耕作变成可衡量收益</h1>
+        <h1>农业碳资产开发与收益测算服务</h1>
         <p class="hero-lead">
-          提供项目识别、收益测算、智能问答与规则参考，服务农业碳资产开发前期判断。
+          提供项目识别、收益测算、规则参考与智能问答能力，服务农业碳资产开发研判。
         </p>
         <div class="hero-actions">
-          <button class="solid-btn" @click="scrollToSection('estimateSection')">开始收益测算</button>
+          <button class="solid-btn" @click="scrollToSection('estimateSection')">进入收益测算</button>
           <button class="ghost-btn" @click="openOverviewTab('membership')">查看使用额度</button>
-          <button class="ghost-btn" @click="scrollToSection('flowSection')">了解参与路径</button>
+          <button class="ghost-btn" @click="scrollToSection('flowSection')">查看参与路径</button>
         </div>
         <div class="hero-note">
-          当前结果仅作前期参考，不构成收益承诺。
+          当前为平台开放阶段，基础功能面向注册用户开放。
         </div>
       </div>
 
       <aside class="hero-side">
         <div class="plan-panel">
+          <div class="account-pill">
+            <span>当前账号</span>
+            <strong>{{ currentMembership.displayName }}</strong>
+          </div>
           <div class="panel-label">当前使用额度</div>
           <div class="panel-title">{{ activePlan.label }}</div>
+          <div class="panel-subtitle">{{ currentMembership.tierHint }}</div>
+          <div class="stage-note">当前阶段：基础能力开放</div>
           <div class="panel-meta">
             <div>
               <span class="meta-name">今日问答额度</span>
@@ -106,7 +112,7 @@
               <h3>{{ project.name }}</h3>
             </div>
             <span :class="['support-tag', project.calcSupported ? 'support-on' : 'support-off']">
-              {{ project.calcSupported ? '在线测算支持' : '项目开发展示' }}
+              {{ project.calcSupported ? '在线测算支持' : '项目识别参考' }}
             </span>
           </div>
           <p>{{ project.summary }}</p>
@@ -128,11 +134,14 @@
       </div>
 
       <div v-else class="membership-stack">
+        <div class="experience-banner">
+          当前为平台开放阶段，基础功能面向注册用户开放。
+        </div>
         <div class="plan-grid compact-plan-grid">
           <article
             v-for="plan in membershipPlans"
-            :key="plan.tier"
-            :class="['plan-card', { active: isPlanActive(plan.tier) }]"
+            :key="plan.role"
+            :class="['plan-card', { active: isPlanActive(plan.role) }]"
           >
             <div class="plan-top">
               <div>
@@ -276,10 +285,9 @@
 
           <div v-else class="result-empty">
             <div class="empty-code">01</div>
-            <h4>先做一次项目初筛</h4>
+            <h4>项目初步测算</h4>
             <p>
-              输入面积、年限与碳价后，系统会按参考测算规则给出三档收益区间，
-              用于项目可行性初步判断。
+              输入面积、年限与碳价后，系统按参考测算规则生成收益区间结果。
             </p>
           </div>
         </article>
@@ -356,10 +364,10 @@
       </div>
 
       <div class="action-rail">
-        <button class="action-pill solid" @click="scrollToSection('estimateSection')">先做测算</button>
+        <button class="action-pill solid" @click="scrollToSection('estimateSection')">进入测算</button>
           <button class="action-pill" @click="openOverviewTab('membership')">查看额度</button>
         <a class="action-pill link" href="https://www.cets.org.cn/" target="_blank" rel="noopener noreferrer">
-          打开 CETS
+          访问 CETS
         </a>
       </div>
 
@@ -406,7 +414,7 @@
             <div v-if="openSourceIndex === index" class="source-detail">
               <p>{{ source.note }}</p>
               <a :href="source.url" target="_blank" rel="noopener noreferrer" class="text-link">
-                打开原始来源
+                访问原始来源
               </a>
             </div>
           </article>
@@ -420,6 +428,11 @@
 <script>
 import axios from 'axios'
 import { API_BASE, API_PATHS } from '@/config/api.js'
+import {
+  buildUserMembershipViewModel,
+  formatQuotaTokenHint,
+  normalizeRole
+} from '@/utils/membership.js'
 
 const PROJECT_CATALOG = [
   {
@@ -441,7 +454,7 @@ const PROJECT_CATALOG = [
     name: '减量施肥',
     scene: '投入优化与氧化亚氮减排场景',
     target: '农户 / 农技人员 / 合作社',
-    summary: '适用于资源投入优化与减排收益联动分析，可快速评估施肥优化带来的减排潜力。',
+    summary: '适用于资源投入优化与减排收益联动分析，用于评估施肥优化带来的减排潜力。',
     inputs: ['面积', '周期', '碳价'],
     outputs: ['减排量参考', '收益区间'],
     ruleLabel: '参考测算规则',
@@ -502,48 +515,26 @@ const PROJECT_CATALOG = [
 
 const MEMBERSHIP_PLANS = [
   {
-    tier: 'FREE',
-    badge: '基础试用',
-    label: '免费版',
-    price: '0 元',
-    dailyReports: '5 次 / 日',
-    llmTokens: '12 万',
-    description: '面向普通用户体验、基础咨询与项目初筛场景。',
-    recommendedFor: '适合个人用户日常使用',
-    highlights: ['基础收益测算', '基础智能问答', '公共知识浏览']
+    role: 'USER',
+    badge: '当前开放',
+    label: '普通用户',
+    price: '当前免费开放',
+    dailyReports: '不限次',
+    llmTokens: '不限次',
+    description: '当前比赛演示阶段，普通用户可直接使用平台全部核心能力，无次数限制。',
+    recommendedFor: '适合注册后直接体验全部功能',
+    highlights: ['收益测算免费开放', '智能问答免费开放', '知识检索与图谱免费开放']
   },
   {
-    tier: 'PRO',
-    badge: '推荐方案',
-    label: '专业版',
-    price: '299 元 / 年',
-    dailyReports: '30 次 / 日',
-    llmTokens: '60 万',
-    description: '面向合作社骨干、农技人员和小型经营主体，强调更高问答频次与咨询深度。',
-    recommendedFor: '适合合作社与农技人员',
-    highlights: ['更多智能问答次数', '碳效测算与交易初筛', '知识检索增强']
-  },
-  {
-    tier: 'ENTERPRISE',
-    badge: '企业合作',
-    label: '企业合作方案',
-    price: '6800 元 / 年起',
-    dailyReports: '200 次 / 日',
-    llmTokens: '240 万',
-    description: '面向农业企业、养殖企业和项目开发机构，强调高频咨询与项目服务支持。',
-    recommendedFor: '适合企业项目咨询与合作',
-    highlights: ['高频智能问答', '项目场景测算支持', '企业合作服务']
-  },
-  {
-    tier: 'GOV',
-    badge: '政务合作',
-    label: '政务合作方案',
-    price: '1 万 - 3 万元 / 年 / 县域',
-    dailyReports: '999 次 / 日',
-    llmTokens: '500 万',
-    description: '面向县域、园区和农业主管部门，强调区域试点咨询、展示与合作支持。',
-    recommendedFor: '适合县域试点咨询与合作',
-    highlights: ['更高问答额度', '区域专题咨询', '政务合作支持']
+    role: 'ADMIN',
+    badge: '全部权限',
+    label: '管理员',
+    price: '当前免费开放',
+    dailyReports: '不限次',
+    llmTokens: '不限次',
+    description: '管理员默认拥有全部权限，当前阶段同样免费开放全部服务，且不受使用次数限制。',
+    recommendedFor: '适合平台维护、全功能演示与管理验证',
+    highlights: ['全部页面与能力可用', '问答与测算不限次', '全量联调与演示权限']
   }
 ]
 
@@ -597,10 +588,10 @@ export default {
           tag: '适合聚合参与',
           points: [
             '地块较集中，愿意记录农事数据',
-            '适合先做收益测算和项目初筛',
+        '适合开展收益测算与项目研判',
             '更适合通过合作社或服务机构聚合开发'
           ],
-          action: '建议先完成项目测算，再结合智能问答了解适配路径。'
+    action: '建议先完成项目测算，再结合智能问答研判适配路径。'
         },
         {
           key: 'enterprise',
@@ -662,23 +653,23 @@ export default {
       featureMatrix: [
         {
           name: '基础收益测算',
-          tiers: { FREE: '支持', PRO: '支持', ENTERPRISE: '支持', GOV: '支持' }
+          tiers: { USER: '支持', ADMIN: '支持' }
         },
         {
           name: '智能问答次数',
-          tiers: { FREE: '5 次/日', PRO: '30 次/日', ENTERPRISE: '200 次/日', GOV: '999 次/日' }
+          tiers: { USER: '不限次', ADMIN: '不限次' }
         },
         {
           name: '知识检索与百科浏览',
-          tiers: { FREE: '支持', PRO: '支持', ENTERPRISE: '支持', GOV: '支持' }
+          tiers: { USER: '支持', ADMIN: '支持' }
         },
         {
           name: '图谱查询与可视化',
-          tiers: { FREE: '基础', PRO: '增强', ENTERPRISE: '增强', GOV: '增强' }
+          tiers: { USER: '支持', ADMIN: '支持' }
         },
         {
           name: '咨询与合作支持',
-          tiers: { FREE: '不含', PRO: '基础', ENTERPRISE: '支持', GOV: '支持' }
+          tiers: { USER: '支持', ADMIN: '支持' }
         }
       ],
       flowSteps: [
@@ -734,7 +725,7 @@ export default {
         },
         {
           title: 'CDP 中国官网：披露管理费 FAQ',
-          note: '用于企业/机构低碳服务分层收费参考。',
+          note: '用于企业/机构低碳服务分层机制参考。',
           date: '公开费用页',
           url: 'https://www.cdp.net/zh/faqs'
         }
@@ -759,11 +750,19 @@ export default {
       activeClosingTab: 'flow',
       flowExpanded: false,
       openSourceIndex: 0,
-      currentTier: 'FREE',
+      currentRole: 'USER',
+      currentMembership: buildUserMembershipViewModel({
+        role: 'USER',
+        quota: {
+          dailyReportLimit: 999999,
+          dailyReportUsed: 0,
+          llmTokensLeft: 999999999
+        }
+      }, '平台用户'),
       userQuota: {
-        limit: 5,
+        limit: 999999,
         used: 0,
-        llmTokensLeft: 120000
+        llmTokensLeft: 999999999
       },
       result: null,
       calculating: false
@@ -795,7 +794,7 @@ export default {
       return this.projectCatalog.find(item => item.key === this.form.measureType) || this.calcProjectOptions[0]
     },
     activePlan() {
-      return this.membershipPlans.find(item => item.tier === this.normalizeTier(this.currentTier)) || this.membershipPlans[0]
+      return this.membershipPlans.find(item => item.role === normalizeRole(this.currentRole)) || this.membershipPlans[0]
     },
     quotaRemaining() {
       return Math.max(0, (this.userQuota.limit || 0) - (this.userQuota.used || 0))
@@ -807,41 +806,46 @@ export default {
       return Math.max(0, this.flowSteps.length - 3)
     },
     llmTokensHint() {
-      const n = Number(this.userQuota.llmTokensLeft || 0)
-      if (n >= 10000) return `${Math.round(n / 10000)} 万`
-      return `${n}`
+      return formatQuotaTokenHint(this.userQuota.llmTokensLeft)
     }
   },
   mounted() {
     this.fetchUserMe()
   },
   methods: {
-    normalizeTier(tier) {
-      const value = (tier || 'FREE').toUpperCase()
-      if (value === 'ENT') return 'ENTERPRISE'
-      return value
-    },
-    isPlanActive(tier) {
-      return this.normalizeTier(this.currentTier) === tier
+    isPlanActive(role) {
+      return normalizeRole(this.currentRole) === role
     },
     async fetchUserMe() {
       const token = sessionStorage.getItem('access_token')
-      if (!token) return
+      const fallbackName =
+        sessionStorage.getItem('user_name') ||
+        sessionStorage.getItem('user_account') ||
+      '平台用户'
+      if (!token) {
+        this.currentMembership = buildUserMembershipViewModel({
+          role: 'USER',
+          quota: this.userQuota
+        }, fallbackName)
+        return
+      }
       try {
         const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
         if (resp.code !== 0 || !resp.data) return
-        const d = resp.data
-        const q = d.quota || {}
-        this.currentTier = this.normalizeTier(d.tier)
+        this.currentMembership = buildUserMembershipViewModel(resp.data, fallbackName)
+        this.currentRole = this.currentMembership.roleKey
         this.userQuota = {
-          limit: Number(q.dailyReportLimit) || 5,
-          used: Number(q.dailyReportUsed) || 0,
-          llmTokensLeft: Number(q.llmTokensLeft) || 120000
+          limit: this.currentMembership.quotaLimit || 999999,
+          used: this.currentMembership.quotaUsed || 0,
+          llmTokensLeft: this.currentMembership.llmTokensLeft || 999999999
         }
       } catch (_) {
-        // 忽略，保持免费版占位
+        this.currentMembership = buildUserMembershipViewModel({
+          role: 'USER',
+          quota: this.userQuota
+        }, fallbackName)
       }
     },
     scrollToSection(refName) {
@@ -1162,7 +1166,27 @@ export default {
     linear-gradient(135deg, rgba(178, 139, 69, 0.18), transparent 50%);
 }
 
+.account-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.account-pill span {
+  font-size: 12px;
+  color: rgba(244, 245, 239, 0.64);
+}
+
+.account-pill strong {
+  font-size: 13px;
+  color: #fff;
+}
+
 .panel-label {
+  margin-top: 14px;
   font-size: 12px;
   color: rgba(244, 245, 239, 0.65);
   letter-spacing: 0.08em;
@@ -1172,6 +1196,20 @@ export default {
   margin-top: 6px;
   font-size: 24px;
   font-family: "Source Han Serif SC", "Noto Serif SC", "STSong", serif;
+}
+
+.panel-subtitle {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(244, 245, 239, 0.72);
+}
+
+.stage-note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(244, 245, 239, 0.82);
 }
 
 .panel-meta {
@@ -1762,6 +1800,16 @@ export default {
 .membership-stack {
   display: grid;
   gap: 10px;
+}
+
+.experience-banner {
+  padding: 12px 14px;
+  border: 1px solid rgba(46, 107, 69, 0.12);
+  border-radius: 12px;
+  background: rgba(46, 107, 69, 0.06);
+  color: var(--accent-deep);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .plan-grid {

@@ -2,9 +2,9 @@
   <div class="kg-panel-page">
     <section class="query-strip">
       <div class="query-copy">
-        <p class="eyebrow">Classification Query</p>
+        <p class="eyebrow">Classification Retrieval</p>
         <h3>农作物生物学分类检索</h3>
-        <p>输入作物名称，查看分类事实、分类说明和图谱结构。</p>
+        <p>面向农作物分类事实、层级关系与属性信息提供结构化检索。</p>
       </div>
 
       <div class="query-form">
@@ -40,7 +40,7 @@
       <div class="kg-table-area">
         <div class="panel-head">
           <h4>结构化结果</h4>
-          <span>查看结构化分类结果与说明信息</span>
+          <span>农作物分类事实与属性信息</span>
         </div>
 
         <div v-if="searched && searchResults.length" class="table-shell">
@@ -72,20 +72,20 @@
         </div>
 
         <div v-if="searched && !searchResults.length" class="empty-tip">
-          暂无匹配结果，请尝试更换作物名称。
+          未检索到匹配结果。
         </div>
         <div v-if="!searched" class="empty-tip">
-          先在上方输入作物名称，再查看分类数据。
+          输入作物名称后显示分类检索结果。
         </div>
       </div>
 
       <div class="kg-chart-area">
         <div class="panel-head">
           <h4>分类图谱</h4>
-          <span>节点颜色区分类别与归属</span>
+          <span>分类节点与层级关系网络</span>
         </div>
         <div id="classificationGraphChart" v-show="showChart" class="chart-host"></div>
-        <div v-show="!showChart" class="no-chart">查询后自动生成图谱</div>
+        <div v-show="!showChart" class="no-chart">检索完成后生成图谱</div>
       </div>
     </section>
   </div>
@@ -127,7 +127,7 @@ export default {
     },
     async search() {
       if (!this.keyword.trim()) {
-        this.$message.warning("查询条件不能为空");
+        this.$message.warning("请输入作物名称");
         return;
       }
 
@@ -141,7 +141,7 @@ export default {
         const rows = this.normalizeRows(response.data);
 
         if (!rows.length) {
-          this.$message.error(`查无相关信息，请尝试：${this.quickKeywords.join(" / ")}`);
+          this.$message.error(`未检索到结果，可参考：${this.quickKeywords.join(" / ")}`);
           this.searchResults = [];
           this.selectedRow = null;
           this.showChart = false;
@@ -160,7 +160,7 @@ export default {
         this.$nextTick(() => this.renderGraph(searchKey, rows));
       } catch (error) {
         console.error("查询失败:", error);
-        this.$message.error("查询失败，请检查网络连接");
+        this.$message.error("检索失败，请稍后重试");
         this.searchResults = [];
         this.selectedRow = null;
         this.showChart = false;

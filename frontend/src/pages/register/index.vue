@@ -1,7 +1,14 @@
 <template>
   <div class="box">
     <form @submit.prevent="register">
-      <h3>注册</h3>
+      <div class="logo-container">
+        <img class="register-logo" src="@/assets/image/brand-logo.png" alt="智禾碳枢 Logo" />
+        <div class="brand-copy">
+          <div class="brand-title">智禾碳枢</div>
+          <div class="brand-subtitle">Agricultural Carbon Intelligence Platform</div>
+        </div>
+      </div>
+      <h3>用户注册</h3>
       <div class="inputBox">
         <input
           v-model="account"
@@ -10,7 +17,7 @@
           type="text"
           required
         />
-        <span id="account-mess">accountMessage</span>
+        <span id="account-mess">账号</span>
         <i></i>
       </div>
       <div class="inputBox">
@@ -21,7 +28,7 @@
           type="password"
           required
         />
-        <span id="password-mess"> passwordMessage</span>
+        <span id="password-mess">密码</span>
         <i></i>
       </div>
       <div class="inputBox">
@@ -32,41 +39,14 @@
           type="password"
           required
         />
-        <span id="repeatpassword-mess">repeatPasswordMessage </span>
-        <i></i>
-      </div>
-      <div class="inputBox">
-        <input
-          v-model="realname"
-          id="realname"
-          name="realname"
-          type="text"
-          required
-        />
-        <span id="realname-mess">RealName</span>
-        <i></i>
-      </div>
-      <div class="inputBox">
-        <input v-model="phone" id="phone" name="phone" type="text" required />
-        <span id="phone-mess">PhoneNumber</span>
-        <i></i>
-      </div>
-      <div class="inputBox">
-        <input
-          v-model="address"
-          id="address"
-          name="address"
-          type="text"
-          required
-        />
-        <span id="address-mess">Address</span>
+        <span id="repeatpassword-mess">确认密码</span>
         <i></i>
       </div>
       <div class="links">
         <a href="#">忘记密码?</a>
-        <a @click.prevent="navigator_login()">回到登陆</a>
+        <a @click.prevent="navigator_login()">返回登录</a>
       </div>
-      <input type="submit" value="Register" />
+      <input type="submit" value="提交注册" />
     </form>
   </div>
 </template>
@@ -80,14 +60,8 @@ export default {
   data() {
     return {
       account: "",
-      accountMessage: "",
       password: "",
-      passwordMessage: "",
       repeatPassword: "",
-      repeatPasswordMessage: "",
-      realname: "",
-      phone: "",
-      address: "",
     };
   },
   methods: {
@@ -109,7 +83,7 @@ export default {
           { params: { account: this.account } }
         );
         if (checkResp.code !== 0) {
-          alert(checkResp.message || "检查账号失败");
+          alert(checkResp.message || "账号校验失败");
           return;
         }
         if (!checkResp.data || !checkResp.data.available) {
@@ -119,7 +93,7 @@ export default {
       } catch (error) {
         console.error("检查账号错误:", error);
         alert(
-          "检查账号时出错: " +
+          "账号校验异常：" +
             (error.response?.data?.message || error.message || "网络错误")
         );
         return;
@@ -136,21 +110,13 @@ export default {
         return;
       }
 
-      if (this.password !== this.repeatPassword) {
-        alert("两次密码不一致！");
+      if (!this.repeatPassword) {
+        alert("请输入确认密码！");
         return;
       }
 
-      if (!this.realname) {
-        alert("请输入真实姓名！");
-        return;
-      }
-      if (!this.phone) {
-        alert("请输入手机号！");
-        return;
-      }
-      if (!this.address) {
-        alert("请输入地址！");
+      if (this.password !== this.repeatPassword) {
+        alert("两次密码不一致！");
         return;
       }
 
@@ -160,23 +126,20 @@ export default {
           {
             account: this.account,
             password: this.password,
-            realname: this.realname,
-            phone: this.phone,
-            address: this.address,
           }
         );
         if (regResp.code === 0) {
-          alert("恭喜你，注册成功！");
+          alert("注册成功");
           this.$router.push("/login");
         } else {
-          alert(regResp.message || "注册失败，请重试！");
+          alert(regResp.message || "注册失败，请重试");
           this.password = "";
           this.repeatPassword = "";
         }
       } catch (error) {
         console.error("注册请求失败:", error);
         const msg = error.response?.data?.message;
-        alert("注册请求失败: " + (msg || error.message || "网络错误"));
+        alert("注册请求失败：" + (msg || error.message || "网络错误"));
       }
     },
     navigator_login() {
@@ -189,4 +152,46 @@ export default {
 <style>
 /* 全局样式，不使用 scoped */
 @import "@/assets/css/style1.css";
+</style>
+
+<style scoped>
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 4px 0 22px;
+}
+
+.register-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-copy {
+  text-align: left;
+}
+
+.brand-title {
+  color: #0f5d36;
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand-subtitle {
+  margin-top: 8px;
+  color: #3e8a4a;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+h3 {
+  margin-bottom: 6px;
+}
 </style>

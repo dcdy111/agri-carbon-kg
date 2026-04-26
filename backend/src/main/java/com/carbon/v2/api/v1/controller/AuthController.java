@@ -32,7 +32,7 @@ public class AuthController {
     /**
      * 登录：
      * - 只校验“凭证是否正确 + 账号是否可用”
-     * - JWT 里放最小必要 claims（uid/role/tier），让前端能立刻拿到“用户态 + 权限/会员层级”做 UI 分流
+     * - JWT 里放最小必要 claims（uid/role/tier），让前端能立刻拿到“用户态 + 身份信息”做 UI 分流
      * - 具体业务授权（接口级别/资源级别）由后续的权限体系再细化
      */
     @PostMapping("/login")
@@ -70,7 +70,7 @@ public class AuthController {
      * - 密码只保存 hash（BCrypt），绝不落明文
      * - 注册成功后直接签发 token，减少“注册 -> 再登录”两跳链路，前端更容易形成 MVP 闭环
      *
-     * 说明：当前只要求最小字段（account/password/realname/phone/address），其余扩展字段可在“个人资料”模块完善。
+     * 说明：当前注册只保留最小字段（account/password），其余资料留到后续个人资料模块再补。
      */
     @PostMapping("/register")
     public BaseResponse<LoginResponseData> register(@Valid @RequestBody RegisterRequest request) {
@@ -83,11 +83,8 @@ public class AuthController {
         User u = new User();
         u.setAccount(request.getAccount());
         u.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        u.setRealname(request.getRealname());
-        u.setPhone(request.getPhone());
-        u.setAddress(request.getAddress());
 
-        // 默认角色/会员
+        // 默认身份：注册用户统一作为普通用户创建；tier 字段继续保留给旧前端兼容。
         u.setRole("USER");
         u.setTier("FREE");
         u.setStatus("ACTIVE");
@@ -133,4 +130,3 @@ public class AuthController {
         return ud;
     }
 }
-

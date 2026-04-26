@@ -2,10 +2,10 @@
   <div class="entity-workspace">
     <aside class="workspace-sidebar">
       <div class="sidebar-header">
-        <p class="eyebrow">Entity Explorer</p>
+        <p class="eyebrow">Knowledge Retrieval</p>
         <h2>实体查询中心</h2>
         <p class="sidebar-desc">
-          统一查看作物分类、知识事实和碳汇相关节点，快速完成实体检索与结果浏览。
+          面向农作物分类、知识事实与碳汇语义实体提供统一检索入口。
         </p>
       </div>
 
@@ -31,8 +31,8 @@
           <strong>{{ currentMeta.short }}</strong>
         </div>
         <div class="metric-chip">
-          <span>输出形式</span>
-          <strong>表格 + 图谱</strong>
+          <span>结果形态</span>
+          <strong>表格与图谱</strong>
         </div>
       </div>
     </aside>
@@ -47,7 +47,7 @@
         <div class="header-tags">
           <span>实体检索</span>
           <span>结构化结果</span>
-          <span>ECharts 图谱</span>
+          <span>图谱呈现</span>
         </div>
       </div>
 
@@ -70,24 +70,24 @@ export default {
           code: "C",
           short: "分类图谱",
           title: "农作物分类查询",
-          desc: "查看作物分类归属与层级关系",
-          helper: "适合快速核对作物分类、归属类别和基础信息。"
+          desc: "农作物分类体系与层级关系检索",
+          helper: "提供农作物分类体系、归属关系与基础属性检索。"
         },
         {
           key: "knowledge",
           code: "K",
           short: "知识图谱",
           title: "农作物知识查询",
-          desc: "查看作物知识事实与补充说明",
-          helper: "适合检索作物知识点、属性说明和关联概念。"
+          desc: "农作物知识事实与属性信息检索",
+          helper: "提供农作物知识事实、属性信息与关联概念检索。"
         },
         {
           key: "carbon",
           code: "G",
           short: "碳汇图谱",
-          title: "碳汇查询",
-          desc: "查看碳汇场景与作物语义关系",
-          helper: "适合查询碳汇、稻田、种植方式等语义节点关系。"
+          title: "碳汇语义检索",
+          desc: "碳汇场景与语义关系检索",
+          helper: "提供碳汇、稻田、种植方式等语义节点关系检索。"
         }
       ]
     };

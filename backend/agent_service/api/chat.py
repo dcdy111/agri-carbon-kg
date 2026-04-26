@@ -36,6 +36,7 @@ from agents.ontology_payload_builder import build_display_payload, build_ontolog
 from agents.qa_subagent import run_qa_subagent, format_qa_trace_for_response
 from agents.reasoning_chain import generate_main_reasoning_chain
 from operators.operator_registry import get_registry
+from operators.carbon_operators import CropPhotosynthesisCarbonSinkOperator
 from storage import get_conversation_service
 
 chat_bp = Blueprint("chat", __name__)
@@ -139,6 +140,124 @@ def _compose_hybrid_response(calc_text: str, qa_text: str) -> str:
     if qa_text:
         parts.append("【知识补充】\n\n" + qa_text.strip())
     return "\n\n".join(parts).strip()
+
+
+def _should_use_calculation_knowledge_trace(user_message: str) -> bool:
+    text = (user_message or "").strip()
+    if not text:
+        return False
+    calc_keywords = ("计算", "算一下", "算一算", "碳汇量", "排放量", "总量", "产量")
+    explain_keywords = ("因子", "公式", "来源", "依据", "怎么计算", "如何计算")
+    return any(keyword in text for keyword in calc_keywords) and any(keyword in text for keyword in explain_keywords)
+
+
+def _build_calculation_knowledge_trace(extraction_trace: dict, operator_trace: dict) -> dict:
+    params = (extraction_trace or {}).get("operator_parameters") or {}
+    calc = (operator_trace or {}).get("calculation") or {}
+    crop_type = str(params.get("crop_type") or "").strip()
+    operator_name = str((operator_trace or {}).get("operator_name") or "").strip()
+    formula = str(calc.get("formula") or "").strip()
+    reasoning = str(calc.get("operator_reasoning") or calc.get("reasoning") or "").strip()
+    factor_value = CropPhotosynthesisCarbonSinkOperator.CARBON_RATES.get(crop_type)
+    factor_unit = "kg C/kg"
+    source_name = "杨皓然2015研究 / ecoagri.ac.cn"
+
+    answer_parts = []
+    if crop_type and factor_value is not None:
+        answer_parts.append(f"本次计算使用的核心因子是{crop_type}碳吸收率 {factor_value} {factor_unit}。")
+    if formula:
+        answer_parts.append(f"使用公式为：{formula}")
+    if reasoning:
+        answer_parts.append(f"来源依据：{reasoning}")
+    answer = "\n".join(answer_parts) or "本次计算已使用当前算子内置因子与公式完成结果推导。"
+
+    pseudo_rag = {
+        "hit": True,
+        "query_type": "source_explain",
+        "normalized_query": {
+            "entity": crop_type,
+            "gas": "CO2",
+            "operator": operator_name,
+        },
+        "entity_matches": [
+            {"canonical_name": crop_type, "entity_type": "作物", "labels": ["碳汇"]},
+            {"canonical_name": "CO2", "entity_type": "温室气体", "labels": ["碳汇"]},
+        ] if crop_type else [],
+        "factor_matches": [
+            {
+                "id": f"calc_factor_{crop_type or 'crop'}",
+                "entity": crop_type or "目标作物",
+                "entity_type": "作物",
+                "scene": operator_name or "农作物光合作用固碳计算",
+                "region": str(params.get("region") or "").strip() or None,
+                "gas": "CO2",
+                "factor": factor_value,
+                "unit": factor_unit,
+                "conditions": {"factor_name": "碳吸收率"},
+                "source": source_name,
+                "source_id": f"calc_factor_{crop_type or 'crop'}",
+                "source_priority": 1,
+            }
+        ] if factor_value is not None else [],
+        "triple_matches": [
+            {
+                "id": "calc_formula_relation",
+                "subject": crop_type or "目标作物",
+                "predicate": "使用公式",
+                "object": operator_name or "当前算子",
+                "subject_type": "作物",
+                "object_type": "算子",
+                "source": source_name,
+            }
+        ] if crop_type else [],
+        "evidence_cards": [],
+        "message": answer,
+    }
+
+    evidence = [
+        _make_evidence_item(
+            title="计算因子依据",
+            text=f"本次计算使用{crop_type}碳吸收率 {factor_value} {factor_unit}。" if crop_type and factor_value is not None else "本次计算使用算子内置因子。",
+            evidence_type="factor",
+            level="strong",
+            source=source_name,
+            source_id=f"calc_factor_{crop_type or 'crop'}",
+            priority=1,
+            tag="factor",
+        ),
+        _make_evidence_item(
+            title="计算公式依据",
+            text=formula or "当前算子基于内置公式完成结果推导。",
+            evidence_type="operator_rule",
+            level="medium",
+            source=operator_name or "系统算子库",
+            source_id="calc_formula",
+            priority=10,
+            tag="formula",
+        ),
+    ]
+
+    answer_blocks = [
+        {"type": "summary", "title": "回答文本", "content": answer},
+        {"type": "query", "title": "归一化查询", "content": f"entity: {crop_type}；operator: {operator_name}；indicator: 因子与公式说明"},
+        {"type": "factor", "title": "核心结果", "content": f"{crop_type}碳吸收率 {factor_value} {factor_unit}" if crop_type and factor_value is not None else operator_name},
+    ]
+
+    return {
+        "role": "subagent_1_qa",
+        "retrieval_rag": answer,
+        "retrieval_rag_structured": pseudo_rag,
+        "retrieval_web": None,
+        "context_docs": None,
+        "answer": answer,
+        "llm_reasoning": "",
+        "sources": ["系统算子库", source_name],
+        "graph": None,
+        "evidence": evidence,
+        "answer_blocks": answer_blocks,
+        "calculation": {"kind": None, "result": None, "operator": None, "error": None},
+        "timings": {},
+    }
 
 
 def _make_evidence_item(
@@ -583,11 +702,12 @@ def chat():
                     tree_eq = 0
 
             response_text = format_calculation_response(operator_trace, tree_eq)
+            needs_clarification = bool(operator_trace.get("need_clarification"))
 
             calculation_payload = {
-                "kind": "computed_result",
+                "kind": None if needs_clarification else "computed_result",
                 "operator": operator_trace.get("operator_name"),
-                "result": {
+                "result": None if needs_clarification else {
                     "value": calc_value,
                     "unit": calc_data.get("unit"),
                     "formula": calc_data.get("formula"),
@@ -597,6 +717,7 @@ def chat():
                     "inputs": extraction.get("operator_parameters") or extraction.get("parameters") or {},
                 },
                 "error": operator_trace.get("error"),
+                "need_clarification": needs_clarification,
             }
 
             # 主 Agent 推理链整合
@@ -613,18 +734,19 @@ def chat():
             _mark_stage(stage_timings, "reasoning_chain", stage_started_at)
 
             # 落库
-            answer_blocks = [
-                {"type": "summary", "title": "回答文本", "content": response_text},
-                {
-                    "type": "calculation",
-                    "title": "计算结果",
-                    "content": (
-                        f"{calc_value} {calc_data.get('unit') or ''}".strip()
-                        if calc_value is not None
-                        else (operator_trace.get("error") or operator_trace.get("question") or "当前尚未得到可执行的计算结果")
-                    ),
-                },
-            ]
+            answer_blocks = [{"type": "summary", "title": "回答文本", "content": response_text}]
+            if not needs_clarification:
+                answer_blocks.append(
+                    {
+                        "type": "calculation",
+                        "title": "计算结果",
+                        "content": (
+                            f"{calc_value} {calc_data.get('unit') or ''}".strip()
+                            if calc_value is not None
+                            else (operator_trace.get("error") or "当前尚未得到可执行的计算结果")
+                        ),
+                    }
+                )
             evidence_payload = _build_calculation_evidence(extraction, operator_trace)
             ontology_payload = build_ontology_payload(
                 user_message=user_message,
@@ -720,15 +842,18 @@ def chat():
             sub_traces.append(operator_trace)
 
             stage_started_at = time.perf_counter()
-            qa_trace = run_qa_subagent(
-                llm,
-                user_message,
-                normalizer_result=norm_result,
-                context_docs=context_docs,
-                memory_context=qa_memory_context,
-                use_rag=True,
-                use_search=True,
-            )
+            if _should_use_calculation_knowledge_trace(user_message):
+                qa_trace = _build_calculation_knowledge_trace(extraction, operator_trace)
+            else:
+                qa_trace = run_qa_subagent(
+                    llm,
+                    user_message,
+                    normalizer_result=norm_result,
+                    context_docs=context_docs,
+                    memory_context=qa_memory_context,
+                    use_rag=True,
+                    use_search=True,
+                )
             _mark_stage(stage_timings, "hybrid_qa", stage_started_at)
             for key, value in (qa_trace.get("timings") or {}).items():
                 stage_timings[f"hybrid_qa_{key}"] = value
