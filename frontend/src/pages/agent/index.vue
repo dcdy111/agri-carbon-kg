@@ -249,29 +249,125 @@
           <span>证据链</span>
         </div>
         <div class="evidence-container" v-if="currentEvidence.length">
-          <div
-            class="evidence-card"
-            :class="[`evidence-card-${item.level || 'medium'}`, `evidence-card-type-${item.type || 'default'}`]"
-            v-for="(item, idx) in currentEvidence"
-            :key="idx"
-          >
-            <div class="evidence-top">
-              <div class="evidence-top-main">
-                <span class="evidence-title">{{ item.title }}</span>
-                <div class="evidence-meta-row">
-                  <span class="evidence-level" :class="`evidence-level-${item.level || 'medium'}`">
-                    {{ formatEvidenceLevel(item.level) }}
-                  </span>
-                  <span class="evidence-type" v-if="item.type">
-                    {{ formatEvidenceType(item.type) }}
-                  </span>
-                  <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+          <div v-if="groupedEvidence.strong.length" class="evidence-group">
+            <div class="evidence-group-title">强证据</div>
+            <div
+              class="evidence-card"
+              :class="[`evidence-card-${item.level || 'medium'}`, `evidence-card-type-${item.type || 'default'}`]"
+              v-for="(item, idx) in groupedEvidence.strong"
+              :key="`strong-${idx}`"
+            >
+              <div class="evidence-top">
+                <div class="evidence-top-main">
+                  <span class="evidence-title">{{ item.title }}</span>
+                  <div class="evidence-meta-row">
+                    <span class="evidence-level" :class="`evidence-level-${item.level || 'medium'}`">
+                      {{ formatEvidenceLevel(item.level) }}
+                    </span>
+                    <span class="evidence-type" v-if="item.type">
+                      {{ formatEvidenceType(item.type) }}
+                    </span>
+                    <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="evidence-text">{{ item.text }}</div>
+              <div class="evidence-condition" v-if="item.condition">适用条件：{{ item.condition }}</div>
+              <div class="evidence-source-row">
+                <div class="evidence-source" v-if="item.source">来源：{{ item.source }}</div>
+                <a
+                  v-if="canOpenEvidenceLink(item)"
+                  class="evidence-link"
+                  :href="item.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  查看来源
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="groupedEvidence.medium.length" class="evidence-group evidence-group-collapsible">
+            <button class="evidence-group-toggle" @click="showSupportingEvidence = !showSupportingEvidence">
+              <span class="evidence-group-title">结构依据</span>
+              <span class="evidence-group-toggle-text">{{ showSupportingEvidence ? '收起' : `展开 ${groupedEvidence.medium.length} 条` }}</span>
+            </button>
+            <div v-if="showSupportingEvidence" class="evidence-group-body">
+              <div
+                class="evidence-card"
+                :class="[`evidence-card-${item.level || 'medium'}`, `evidence-card-type-${item.type || 'default'}`]"
+                v-for="(item, idx) in groupedEvidence.medium"
+                :key="`medium-${idx}`"
+              >
+                <div class="evidence-top">
+                  <div class="evidence-top-main">
+                    <span class="evidence-title">{{ item.title }}</span>
+                    <div class="evidence-meta-row">
+                      <span class="evidence-level" :class="`evidence-level-${item.level || 'medium'}`">
+                        {{ formatEvidenceLevel(item.level) }}
+                      </span>
+                      <span class="evidence-type" v-if="item.type">
+                        {{ formatEvidenceType(item.type) }}
+                      </span>
+                      <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="evidence-text">{{ item.text }}</div>
+                <div class="evidence-condition" v-if="item.condition">适用条件：{{ item.condition }}</div>
+                <div class="evidence-source-row">
+                  <div class="evidence-source" v-if="item.source">来源：{{ item.source }}</div>
+                  <a
+                    v-if="canOpenEvidenceLink(item)"
+                    class="evidence-link"
+                    :href="item.link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    查看来源
+                  </a>
                 </div>
               </div>
             </div>
-            <div class="evidence-text">{{ item.text }}</div>
-            <div class="evidence-condition" v-if="item.condition">适用条件：{{ item.condition }}</div>
-            <div class="evidence-source" v-if="item.source">来源：{{ item.source }}</div>
+          </div>
+
+          <div v-if="groupedEvidence.weak.length" class="evidence-group">
+            <div class="evidence-group-title">当前说明</div>
+            <div
+              class="evidence-card"
+              :class="[`evidence-card-${item.level || 'medium'}`, `evidence-card-type-${item.type || 'default'}`]"
+              v-for="(item, idx) in groupedEvidence.weak"
+              :key="`weak-${idx}`"
+            >
+              <div class="evidence-top">
+                <div class="evidence-top-main">
+                  <span class="evidence-title">{{ item.title }}</span>
+                  <div class="evidence-meta-row">
+                    <span class="evidence-level" :class="`evidence-level-${item.level || 'medium'}`">
+                      {{ formatEvidenceLevel(item.level) }}
+                    </span>
+                    <span class="evidence-type" v-if="item.type">
+                      {{ formatEvidenceType(item.type) }}
+                    </span>
+                    <span class="evidence-tag" v-if="item.tag">{{ item.tag }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="evidence-text">{{ item.text }}</div>
+              <div class="evidence-source-row">
+                <div class="evidence-source" v-if="item.source">来源：{{ item.source }}</div>
+                <a
+                  v-if="canOpenEvidenceLink(item)"
+                  class="evidence-link"
+                  :href="item.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  查看来源
+                </a>
+              </div>
+            </div>
           </div>
         </div>
         <div v-else class="empty-evidence">
@@ -386,6 +482,7 @@ export default {
       currentReasoningChain: null,
       currentEvidence: [],
       currentCalculation: null,
+      showSupportingEvidence: false,
       graphChart: null,
       graphPreviewChart: null,
       graphPreviewVisible: false,
@@ -435,6 +532,27 @@ export default {
         return this.quickQuestions.knowledge
       }
       return this.quickQuestions.initial
+    },
+    groupedEvidence() {
+      const groups = { strong: [], medium: [], weak: [] }
+      ;(this.currentEvidence || []).forEach(item => {
+        const level = item && item.level ? item.level : 'medium'
+        if (level === 'strong') groups.strong.push(item)
+        else if (level === 'weak') groups.weak.push(item)
+        else groups.medium.push(item)
+      })
+      const byPriority = (a, b) => {
+        const pa = Number.isFinite(Number(a && a.priority)) ? Number(a.priority) : 999
+        const pb = Number.isFinite(Number(b && b.priority)) ? Number(b.priority) : 999
+        if (pa !== pb) return pa - pb
+        const ta = a && a.title ? String(a.title) : ''
+        const tb = b && b.title ? String(b.title) : ''
+        return ta.localeCompare(tb, 'zh-CN')
+      }
+      groups.strong.sort(byPriority)
+      groups.medium.sort(byPriority)
+      groups.weak.sort(byPriority)
+      return groups
     }
   },
   async mounted() {
@@ -548,6 +666,7 @@ export default {
           this.currentReasoningChain = finalPayload.reasoningChain || []
           this.currentEvidence = finalPayload.evidence || []
           this.currentCalculation = finalPayload.calculation || null
+          this.showSupportingEvidence = false
           if (this.currentGraphData) {
             this.scheduleGraphRender()
           }
@@ -588,7 +707,10 @@ export default {
           this.meInitial = String(d.account).charAt(0) || '访'
         }
         const tier = d.tier
-        if (tier === 'FREE' || tier === 'free') this.meTier = '免费会员'
+        if (tier === 'FREE' || tier === 'free') this.meTier = '免费版'
+        else if (tier === 'PRO') this.meTier = '专业版'
+        else if (tier === 'ENTERPRISE' || tier === 'ENT') this.meTier = '企业版'
+        else if (tier === 'GOV') this.meTier = '政务版'
         else if (tier) this.meTier = String(tier)
       } catch (_) { /* 未登录 */ }
     },
@@ -646,6 +768,7 @@ export default {
       this.currentReasoningChain = null
       this.currentEvidence = []
       this.currentCalculation = null
+      this.showSupportingEvidence = false
       if (this.meUserKey) {
         try {
           await saveAgentSession({ sessionId: newChat.id, userKey: this.meUserKey, title: newChat.title })
@@ -986,11 +1109,12 @@ export default {
         this.currentReasoningChain = assistant && assistant.meta ? assistant.meta.reasoningChain || [] : []
         this.currentEvidence = assistant && assistant.meta ? assistant.meta.evidence || [] : []
         this.currentCalculation = assistant && assistant.meta ? assistant.meta.calculation || null : null
-        }
+      }
+      this.showSupportingEvidence = false
       if (this.currentGraphData) {
         this.scheduleGraphRender()
       }
-      },
+    },
     formatPanelValue(value) {
       if (typeof value === 'number') return value.toFixed(2)
       return value
@@ -1014,6 +1138,9 @@ export default {
         fallback: '说明'
       }
       return map[type] || type || '证据'
+    },
+    canOpenEvidenceLink(item) {
+      return Boolean(item && typeof item.link === 'string' && /^https?:\/\//.test(item.link))
     },
     formatStepType(type) {
       const map = {
@@ -2090,6 +2217,52 @@ export default {
   overflow-y: auto;
 }
 
+.evidence-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.evidence-group-collapsible {
+  border: 1px solid #e3ebe3;
+  border-radius: 14px;
+  background: #fafcfa;
+  padding: 8px;
+}
+
+.evidence-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2b4a34;
+  letter-spacing: 0;
+}
+
+.evidence-group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  padding: 2px 2px 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.evidence-group-toggle-text {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #5c725f;
+}
+
+.evidence-group-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .evidence-card {
   border: 1px solid #e0ece0;
   border-radius: 14px;
@@ -2186,6 +2359,30 @@ export default {
   margin-top: 8px;
   font-size: 12px;
   color: #748574;
+}
+
+.evidence-source-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.evidence-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #2b6a45;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.evidence-link:hover {
+  color: #1f5235;
+  text-decoration: underline;
 }
 
 .calculation-value {

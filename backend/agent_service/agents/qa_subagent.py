@@ -25,10 +25,40 @@ logger = logging.getLogger(__name__)
 _REGION_HINTS = ("西南", "四川", "重庆", "贵州", "云南", "西南地区", "重庆市", "四川省", "贵州省", "云南省")
 _GAS_HINTS = ("CH4", "N2O", "CO2", "甲烷", "氧化亚氮", "二氧化碳")
 _ENTITY_HINTS = ("水稻", "小麦", "玉米", "大豆", "油菜", "氮肥", "尿素", "秸秆还田", "免耕", "生物炭")
+_OFFICIAL_SOURCE_LINKS = {
+    "国家温室气体排放因子数据库": "https://data.ncsc.org.cn/factories/index",
+    "IPCC EFDB": "https://www.ipcc-nggip.iges.or.jp/EFDB/find_ef_main.php",
+    "中国农业科学院农业环境与可持续发展研究所": "https://ieda.caas.cn/",
+}
 
 
 def _safe_text(value: Any) -> str:
     return str(value or "").strip()
+
+
+def _looks_like_url(value: Any) -> bool:
+    text = _safe_text(value)
+    return text.startswith("http://") or text.startswith("https://")
+
+
+def _resolve_evidence_link(source: Any = None, reference: Any = None, explicit_url: Any = None) -> str:
+    if _looks_like_url(explicit_url):
+        return _safe_text(explicit_url)
+    if _looks_like_url(source):
+        return _safe_text(source)
+    if isinstance(reference, list):
+        for item in reference:
+            if _looks_like_url(item):
+                return _safe_text(item)
+            if _safe_text(item) in _OFFICIAL_SOURCE_LINKS:
+                return _OFFICIAL_SOURCE_LINKS[_safe_text(item)]
+    elif _looks_like_url(reference):
+        return _safe_text(reference)
+    elif _safe_text(reference) in _OFFICIAL_SOURCE_LINKS:
+        return _OFFICIAL_SOURCE_LINKS[_safe_text(reference)]
+
+    source_text = _safe_text(source)
+    return _OFFICIAL_SOURCE_LINKS.get(source_text, "")
 
 
 def _make_evidence_item(
@@ -40,6 +70,7 @@ def _make_evidence_item(
     source: str = "",
     source_id: str = "",
     condition: str = "",
+    link: str = "",
     priority: int = 99,
     tag: str = "",
 ) -> Dict[str, Any]:
@@ -51,6 +82,7 @@ def _make_evidence_item(
         "source": _safe_text(source),
         "source_id": _safe_text(source_id),
         "condition": _safe_text(condition),
+        "link": _safe_text(link),
         "priority": priority,
         "tag": _safe_text(tag) or evidence_type,
     }
@@ -242,6 +274,7 @@ def _build_web_evidence_cards(search_result: Optional[Dict[str, Any]]) -> List[D
                 level="strong",
                 source=provider,
                 source_id="web_summary",
+                link=_resolve_evidence_link(source=provider),
                 priority=4,
                 tag="web",
             )
@@ -259,6 +292,7 @@ def _build_web_evidence_cards(search_result: Optional[Dict[str, Any]]) -> List[D
                 level="strong",
                 source=url or provider,
                 source_id=url or f"web_{idx}",
+                link=_resolve_evidence_link(source=url or provider, explicit_url=url),
                 priority=5 + idx,
                 tag="web",
             )
@@ -587,6 +621,7 @@ def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]
                 source=_safe_text(factor.get("source")),
                 source_id=_safe_text(factor.get("source_id")) or _safe_text(factor.get("id")),
                 condition=" / ".join([item for item in condition_parts if item]),
+                link=_resolve_evidence_link(source=factor.get("source")),
                 priority=1,
                 tag=_safe_text(factor.get("scene")) or "factor",
             )
@@ -602,6 +637,7 @@ def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]
                 source=_safe_text(card.get("source")),
                 source_id=_safe_text(card.get("source_id")) or _safe_text(card.get("evidence_id")),
                 condition=_safe_text(card.get("applicable_conditions")),
+                link=_resolve_evidence_link(source=card.get("source"), reference=card.get("reference")),
                 priority=2,
                 tag="evidence",
             )
@@ -616,6 +652,7 @@ def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]
                 level="strong" if _safe_text(triple.get("source")) else "medium",
                 source=_safe_text(triple.get("source")),
                 source_id=_safe_text(triple.get("id")),
+                link=_resolve_evidence_link(source=triple.get("source")),
                 priority=3,
                 tag="relation",
             )
