@@ -48,6 +48,15 @@ def _should_force_web_search(user_message: str) -> bool:
     return any(keyword in text for keyword in time_sensitive_keywords)
 
 
+def _is_simple_web_summary_query(user_message: str) -> bool:
+    text = _safe_text(user_message)
+    if not text:
+        return False
+    summary_keywords = ("最新", "近期", "今年", "政策", "新闻", "变化", "发布", "标准", "文件")
+    complex_keywords = ("对比", "比较", "原因", "影响机制", "详细分析", "综述", "路线图")
+    return any(keyword in text for keyword in summary_keywords) and not any(keyword in text for keyword in complex_keywords)
+
+
 def _run_rag_lookup(query: str) -> Dict[str, Any]:
     from agents.tools.rag_tool import RagTool
 
@@ -57,11 +66,11 @@ def _run_rag_lookup(query: str) -> Dict[str, Any]:
     return {"structured": rag_structured, "raw": raw}
 
 
-def _run_web_search(query: str) -> str:
+def _run_web_search(query: str) -> Dict[str, Any]:
     from agents.tools.search_tool import SearchTool
 
     search_tool = SearchTool()
-    return search_tool.run(query)
+    return search_tool.search(query)
 
 
 def _is_direct_rag_answerable(rag_structured: Optional[Dict[str, Any]], force_web_search: bool) -> bool:
@@ -135,6 +144,38 @@ def _build_direct_rag_answer(rag_structured: Dict[str, Any]) -> str:
     return message or "本地知识库已命中相关结构化结果。"
 
 
+def _build_direct_web_answer(search_result: Dict[str, Any]) -> str:
+    if not isinstance(search_result, dict):
+        return ""
+    if search_result.get("offline"):
+        return _safe_text(search_result.get("text"))
+
+    lines: List[str] = []
+    summary = _safe_text(search_result.get("summary"))
+    provider = _safe_text(search_result.get("provider"))
+    if summary:
+        lines.append(summary)
+
+    results = search_result.get("results") or []
+    if results:
+        lines.append("可参考以下来源：")
+        for item in results[:3]:
+            title = _safe_text(item.get("title")) or "无标题"
+            snippet = _safe_text(item.get("snippet"))
+            url = _safe_text(item.get("url"))
+            line = f"- {title}"
+            if snippet:
+                line += f"：{snippet[:100]}"
+            if url:
+                line += f"（{url}）"
+            lines.append(line)
+
+    if provider:
+        suffix = "（缓存命中）" if search_result.get("cache_hit") else ""
+        lines.append(f"以上内容基于 {provider} 联网检索结果整理{suffix}。")
+    return "\n".join(lines).strip()
+
+
 def run_qa_subagent(
     llm,
     user_message: str,
@@ -186,6 +227,7 @@ def run_qa_subagent(
     # ── Step 1: 本地知识库检索（RAG） ──────────────────────────────
     rag_content: Optional[str] = None
     rag_structured: Optional[Dict[str, Any]] = None
+    web_structured: Optional[Dict[str, Any]] = None
     effective_message = user_message
     memory_text = _safe_text((memory_context or {}).get("context_text"))
     if memory_text:
@@ -197,7 +239,7 @@ def run_qa_subagent(
                 rag_future = executor.submit(_run_rag_lookup, effective_message)
                 web_future = executor.submit(_run_web_search, effective_message)
                 rag_result = rag_future.result()
-                web_raw = web_future.result()
+                web_structured = web_future.result()
 
             rag_structured = rag_result.get("structured")
             raw = rag_result.get("raw")
@@ -212,9 +254,11 @@ def run_qa_subagent(
                 traces["retrieval_rag"] = raw
                 traces["sources"].append("本地知识库（rag_kb）")
                 logger.info("RAG 检索命中，长度: %d", len(raw))
+            web_raw = _build_direct_web_answer(web_structured or {})
             if web_raw and "离线模式" not in web_raw:
                 web_content = web_raw
                 traces["retrieval_web"] = web_raw
+                traces["retrieval_web_structured"] = web_structured
                 traces["sources"].append("联网搜索")
                 logger.info("联网搜索命中，长度: %d", len(web_raw))
         except Exception as e:
@@ -248,14 +292,23 @@ def run_qa_subagent(
     web_content: Optional[str] = traces.get("retrieval_web")
     if use_search and not web_content and (not rag_content or force_web_search):
         try:
-            raw = _run_web_search(effective_message)
+            web_structured = _run_web_search(effective_message)
+            raw = _build_direct_web_answer(web_structured or {})
             if raw and "离线模式" not in raw:
                 web_content = raw
                 traces["retrieval_web"] = raw
+                traces["retrieval_web_structured"] = web_structured
                 traces["sources"].append("联网搜索")
                 logger.info("联网搜索命中，长度: %d", len(raw))
         except Exception as e:
             logger.warning("联网搜索失败: %s", e)
+
+    if web_structured and _is_simple_web_summary_query(user_message) and (not rag_content or force_web_search):
+        direct_web_answer = _build_direct_web_answer(web_structured)
+        if direct_web_answer:
+            traces["answer"] = direct_web_answer
+            traces["answer_blocks"] = _merge_answer_blocks(traces["answer"], traces.get("answer_blocks") or [])
+            return traces
 
     # ── Step 3: LLM 整合回答 ──────────────────────────────────────
     system_prompt = _build_qa_system_prompt(normalizer_result)
