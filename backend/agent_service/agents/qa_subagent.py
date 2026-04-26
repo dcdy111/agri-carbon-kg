@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional
 
 from langchain.schema import HumanMessage, SystemMessage
@@ -45,6 +46,93 @@ def _should_force_web_search(user_message: str) -> bool:
         "文件",
     )
     return any(keyword in text for keyword in time_sensitive_keywords)
+
+
+def _run_rag_lookup(query: str) -> Dict[str, Any]:
+    from agents.tools.rag_tool import RagTool
+
+    rag_tool = RagTool()
+    rag_structured = rag_tool.search(query)
+    raw = rag_tool.run(query)
+    return {"structured": rag_structured, "raw": raw}
+
+
+def _run_web_search(query: str) -> str:
+    from agents.tools.search_tool import SearchTool
+
+    search_tool = SearchTool()
+    return search_tool.run(query)
+
+
+def _is_direct_rag_answerable(rag_structured: Optional[Dict[str, Any]], force_web_search: bool) -> bool:
+    if force_web_search or not isinstance(rag_structured, dict) or not rag_structured.get("hit"):
+        return False
+
+    query_type = rag_structured.get("query_type")
+    factor_matches = rag_structured.get("factor_matches") or []
+    triple_matches = rag_structured.get("triple_matches") or []
+    message = _safe_text(rag_structured.get("message"))
+    return bool(
+        (query_type in {"definition", "factor_lookup", "source_explain"} and (factor_matches or message))
+        or (query_type == "relation_lookup" and triple_matches)
+    )
+
+
+def _build_direct_rag_answer(rag_structured: Dict[str, Any]) -> str:
+    query_type = rag_structured.get("query_type")
+    normalized_query = rag_structured.get("normalized_query") or {}
+    factor_matches = rag_structured.get("factor_matches") or []
+    triple_matches = rag_structured.get("triple_matches") or []
+    evidence_cards = rag_structured.get("evidence_cards") or []
+    message = _safe_text(rag_structured.get("message"))
+
+    if query_type == "definition" and message:
+        return message
+
+    if factor_matches:
+        top = factor_matches[0]
+        factor_value = top.get("factor")
+        factor_text = factor_value if factor_value is not None else top.get("factor_raw")
+        entity = _safe_text(top.get("entity")) or _safe_text(normalized_query.get("entity")) or "目标对象"
+        gas = _safe_text(top.get("gas")) or _safe_text(normalized_query.get("gas"))
+        region = _safe_text(top.get("region")) or _safe_text(normalized_query.get("region"))
+        source = _safe_text(top.get("source"))
+        factor_name = _safe_text((top.get("conditions") or {}).get("factor_name"))
+
+        parts = [f"本地知识库已命中{entity}"]
+        if gas:
+            parts.append(gas)
+        if factor_name:
+            parts.append(factor_name)
+        summary = "".join(parts)
+        result = f"{summary}，结果为 {factor_text} {_safe_text(top.get('unit'))}。".strip()
+        extras = []
+        if region:
+            extras.append(f"适用地区：{region}")
+        if _safe_text(top.get("scene")):
+            extras.append(f"场景：{_safe_text(top.get('scene'))}")
+        if source:
+            extras.append(f"来源：{source}")
+        if extras:
+            result += "\n" + "；".join(extras) + "。"
+        if message and message not in result:
+            result += "\n" + message
+        return result
+
+    if triple_matches:
+        top = triple_matches[0]
+        result = f"{_safe_text(top.get('subject'))}与{_safe_text(top.get('object'))}之间的关系是“{_safe_text(top.get('predicate'))}”。"
+        if _safe_text(top.get("source")):
+            result += f"\n来源：{_safe_text(top.get('source'))}。"
+        if message:
+            result += "\n" + message
+        return result
+
+    if evidence_cards:
+        top = evidence_cards[0]
+        return f"{_safe_text(top.get('title'))}：{_safe_text(top.get('text'))}"
+
+    return message or "本地知识库已命中相关结构化结果。"
 
 
 def run_qa_subagent(
@@ -102,13 +190,41 @@ def run_qa_subagent(
     memory_text = _safe_text((memory_context or {}).get("context_text"))
     if memory_text:
         effective_message = f"{user_message}\n当前会话记忆：{memory_text}"
-    if use_rag:
+    force_web_search = _should_force_web_search(user_message)
+    if use_rag and use_search and force_web_search:
         try:
-            from agents.tools.rag_tool import RagTool
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                rag_future = executor.submit(_run_rag_lookup, effective_message)
+                web_future = executor.submit(_run_web_search, effective_message)
+                rag_result = rag_future.result()
+                web_raw = web_future.result()
 
-            rag_tool = RagTool()
-            rag_structured = rag_tool.search(effective_message)
-            raw = rag_tool.run(effective_message)
+            rag_structured = rag_result.get("structured")
+            raw = rag_result.get("raw")
+            if rag_structured and rag_structured.get("hit"):
+                traces["retrieval_rag_structured"] = rag_structured
+                traces["graph"] = build_context_graph_from_rag(rag_structured)
+                traces["evidence"] = _build_evidence_cards(rag_structured)
+                traces["calculation"] = _build_calculation_payload(rag_structured)
+                traces["answer_blocks"] = _build_answer_blocks(rag_structured)
+            if raw and "未找到" not in raw and "知识库中未找到" not in raw:
+                rag_content = raw
+                traces["retrieval_rag"] = raw
+                traces["sources"].append("本地知识库（rag_kb）")
+                logger.info("RAG 检索命中，长度: %d", len(raw))
+            if web_raw and "离线模式" not in web_raw:
+                web_content = web_raw
+                traces["retrieval_web"] = web_raw
+                traces["sources"].append("联网搜索")
+                logger.info("联网搜索命中，长度: %d", len(web_raw))
+        except Exception as e:
+            logger.warning("并行检索失败，回退串行执行: %s", e)
+
+    if use_rag and rag_structured is None:
+        try:
+            rag_result = _run_rag_lookup(effective_message)
+            rag_structured = rag_result.get("structured")
+            raw = rag_result.get("raw")
             if rag_structured and rag_structured.get("hit"):
                 traces["retrieval_rag_structured"] = rag_structured
                 traces["graph"] = build_context_graph_from_rag(rag_structured)
@@ -124,13 +240,15 @@ def run_qa_subagent(
             logger.warning("RAG 检索失败: %s", e)
 
     # ── Step 2: 联网搜索（RAG 未命中或强制） ────────────────────────
-    web_content: Optional[str] = None
-    if use_search and (not rag_content or _should_force_web_search(user_message)):
-        try:
-            from agents.tools.search_tool import SearchTool
+    if _is_direct_rag_answerable(rag_structured, force_web_search):
+        traces["answer"] = _build_direct_rag_answer(rag_structured or {})
+        traces["answer_blocks"] = _merge_answer_blocks(traces["answer"], traces.get("answer_blocks") or [])
+        return traces
 
-            search_tool = SearchTool()
-            raw = search_tool.run(effective_message)
+    web_content: Optional[str] = traces.get("retrieval_web")
+    if use_search and not web_content and (not rag_content or force_web_search):
+        try:
+            raw = _run_web_search(effective_message)
             if raw and "离线模式" not in raw:
                 web_content = raw
                 traces["retrieval_web"] = raw

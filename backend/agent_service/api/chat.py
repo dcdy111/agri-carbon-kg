@@ -15,6 +15,7 @@
 
 from flask import Blueprint, request, jsonify
 import logging
+import time
 
 from agents.agent_config import classify_intent, get_llm
 from agents.input_normalizer import InputNormalizer
@@ -107,6 +108,7 @@ def chat():
             return jsonify({"success": False, "error": "缺少 message 字段"}), 400
 
         user_message = data["message"]
+        request_started_at = time.perf_counter()
         context_docs = data.get("context_docs") or None
 
         svc = get_conversation_service()
@@ -143,7 +145,7 @@ def chat():
         )
 
         # ── 主 Agent Step 2: 意图分类（可被规范化结果修正） ──────────
-        intent_result = classify_intent(effective_user_message, llm)
+        intent_result = classify_intent(effective_user_message, llm, normalizer_hint=norm_result)
 
         # 用规范化结果修正意图（高置信度关键词优先）
         adjusted_intent = normalizer.adjust_intent(intent_result.get("intent", "知识问答"), norm_result)
@@ -399,6 +401,9 @@ def chat():
     except Exception as e:
         logger.error("对话处理异常: %s", e, exc_info=True)
         return jsonify({"success": False, "error": f"处理失败: {str(e)}"}), 500
+    finally:
+        if "request_started_at" in locals():
+            logger.info("对话请求总耗时: %.2fs", time.perf_counter() - request_started_at)
 
 
 @chat_bp.route("/history", methods=["GET"])

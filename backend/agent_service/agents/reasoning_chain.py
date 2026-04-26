@@ -4,11 +4,8 @@
 
 from __future__ import annotations
 
-import json
 import logging
 from typing import Any, Dict, List, Optional
-
-from llm.qwen_adapter import parse_qwen_response
 
 logger = logging.getLogger(__name__)
 
@@ -181,79 +178,28 @@ def generate_main_reasoning_chain(
     """
     主 Agent 整合：对话摘要 + 子 Agent 调用记录 → 推理链 JSON
     """
-    hist = "\n".join(history_snippets or [])[-8000:]
-    traces_json = json.dumps(sub_traces, ensure_ascii=False)[:12000]
-
-    prompt = f"""你是碳源碳汇智能系统的主控 Agent。请根据对话片段、意图分类、子 Agent 结构化输出与最终答复，生成推理链 JSON。
-
-推理链需体现因果与步骤，领域限定为农业碳源、碳汇与碳效（不要输出与项目无关的示例）。
-
-对话摘录（可能为空）：
-{hist}
-
-当前用户输入：
-{user_message}
-
-意图分类结果（JSON）：
-{json.dumps(intent_result, ensure_ascii=False)}
-
-子 Agent 调用记录（JSON 数组，含 2a 抽取、2b 算子或问答路径）：
-{traces_json}
-
-系统对用户展示的最终答复摘要：
-{final_answer_text[:4000]}
-
-只返回 JSON，格式严格如下：
-{{
-  "template": "{REASONING_TEMPLATE}",
-  "template_values": {{
-    "user_input": "",
-    "intent": "",
-    "sub_steps_summary": "",
-    "conclusion": ""
-  }},
-  "steps": [
-    {{"stage": "意图理解", "content": ""}},
-    {{"stage": "知识/抽取/计算路径", "content": ""}},
-    {{"stage": "结果整合", "content": ""}}
-  ],
-  "display_steps": [],
-  "warnings": [],
-  "confidence": 0.0
-}}"""
-
-    try:
-        resp = llm.invoke(prompt)
-        parsed = parse_qwen_response(resp)
-        raw = parsed.get("content") or str(resp)
-        data = json.loads(_strip_json_fence(raw))
-        if isinstance(data, dict):
-            data["display_steps"] = _normalize_display_steps(data.get("display_steps"))
-            if not data["display_steps"]:
-                data["display_steps"] = _extract_display_steps(
-                    intent_result.get("intent", ""),
-                    sub_traces,
-                    final_answer_text,
-                )
-            return data
-    except Exception as e:
-        logger.warning("主 Agent 推理链生成失败，使用兜底: %s", e)
-
     intent = intent_result.get("intent", "")
     sub_summary = "; ".join(
         f"{t.get('role')}" for t in sub_traces if isinstance(t, dict) and t.get("role")
     )
+    history_hint = ""
+    if history_snippets:
+        history_hint = f"已参考最近 {len(history_snippets)} 条会话记录"
+    path_hint = sub_summary or "无子步骤记录"
+    if history_hint:
+        path_hint = f"{path_hint}；{history_hint}"
+
     return {
         "template": REASONING_TEMPLATE,
         "template_values": {
             "user_input": user_message,
             "intent": intent,
-            "sub_steps_summary": sub_summary or "无子步骤记录",
+            "sub_steps_summary": path_hint,
             "conclusion": final_answer_text[:500],
         },
         "steps": [
             {"stage": "意图理解", "content": f"分类为：{intent}"},
-            {"stage": "子 Agent 执行", "content": sub_summary},
+            {"stage": "子 Agent 执行", "content": path_hint},
             {"stage": "结果整合", "content": "已生成面向用户的答复与结构化中间结果"},
         ],
         "display_steps": _extract_display_steps(intent, sub_traces, final_answer_text),

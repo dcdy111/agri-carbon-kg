@@ -24,6 +24,102 @@ from llm.qwen_adapter import (
 logger = logging.getLogger(__name__)
 
 
+INTENT_RULES = {
+    "图上计算": (
+        "计算",
+        "算一下",
+        "算一算",
+        "排放量",
+        "碳汇量",
+        "减排量",
+        "总量",
+        "预测",
+        "趋势",
+        "估算",
+    ),
+    "知识问答": (
+        "是什么",
+        "什么是",
+        "定义",
+        "解释",
+        "含义",
+        "因子",
+        "系数",
+        "来源",
+        "依据",
+        "关系",
+        "作用",
+        "区别",
+        "为什么",
+    ),
+}
+
+
+def _rule_based_intent(user_input: str, normalizer_hint: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    text = (user_input or "").strip()
+    lowered = text.lower()
+    score = {"图上计算": 0, "知识问答": 0}
+    has_factor_intent = any(keyword in text for keyword in ("因子", "系数", "来源", "依据", "解释", "是什么", "什么是"))
+    has_explicit_calc = any(keyword in text for keyword in ("计算", "算一下", "算一算", "估算"))
+    has_quantity_question = "多少" in text
+
+    for intent, keywords in INTENT_RULES.items():
+        for keyword in keywords:
+            if keyword in text or keyword in lowered:
+                score[intent] += 1
+
+    if has_quantity_question:
+        if has_factor_intent and not has_explicit_calc:
+            score["知识问答"] += 2
+        else:
+            score["图上计算"] += 1
+
+    hinted_intent = (normalizer_hint or {}).get("intent")
+    if hinted_intent == "CALCULATION":
+        score["图上计算"] += 2
+    elif hinted_intent in {"KNOWLEDGE", "DEFINITION", "RECIPE_RECOMMEND"}:
+        score["知识问答"] += 2
+
+    semantic_field = (normalizer_hint or {}).get("semantic_field")
+    if semantic_field in {"CARBON_SINK", "CARBON_SOURCE", "CARBON_EFFICIENCY"}:
+        score["知识问答"] += 1
+
+    if any(keyword in text for keyword in ("预测", "趋势")) and any(keyword in text for keyword in ("排放", "碳汇", "ghg", "温室气体")):
+        score["图上计算"] += 2
+
+    intent = "知识问答"
+    if score["图上计算"] > score["知识问答"]:
+        intent = "图上计算"
+
+    constitution = (normalizer_hint or {}).get("constitution", "UNKNOWN")
+    if constitution == "UNKNOWN":
+        if any(keyword in text for keyword in ("排放", "甲烷", "氧化亚氮", "碳源", "氮肥")):
+            constitution = "CARBON_SOURCE"
+        elif any(keyword in text for keyword in ("碳汇", "固碳", "吸收", "生物量")):
+            constitution = "CARBON_SINK"
+
+    field = semantic_field or "GENERAL"
+    if field == "GENERAL":
+        if any(keyword in text for keyword in ("排放", "甲烷", "氧化亚氮", "氮肥")):
+            field = "CARBON_SOURCE"
+        elif any(keyword in text for keyword in ("碳汇", "固碳", "生物量")):
+            field = "CARBON_SINK"
+
+    confidence = 0.72 + min(max(score[intent] - 1, 0) * 0.06, 0.18)
+    entities = list((normalizer_hint or {}).get("keywords_extracted") or [])
+
+    return {
+        "constitution": constitution or "UNKNOWN",
+        "semantic_field": field,
+        "intent": intent,
+        "confidence": min(confidence, 0.95),
+        "entities": entities,
+        "parameters": {},
+        "reasoning": "基于领域关键词与规范化结果的快速规则分类",
+        "need_clarification": False,
+    }
+
+
 def get_llm():
     """
     获取 LLM 实例
@@ -68,7 +164,12 @@ class AgentConfig:
         self.rag_tool = create_rag_tool()
 
 
-def classify_intent(user_input: str, llm, confidence_threshold: float = 0.7) -> Dict[str, Any]:
+def classify_intent(
+    user_input: str,
+    llm,
+    confidence_threshold: float = 0.7,
+    normalizer_hint: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """
     使用 LLM 进行意图分类
 
@@ -81,6 +182,10 @@ def classify_intent(user_input: str, llm, confidence_threshold: float = 0.7) -> 
         意图分类结果，包含 intent 和参数
         若需要反问用户，返回 need_clarification: True
     """
+    quick_result = _rule_based_intent(user_input, normalizer_hint=normalizer_hint)
+    if quick_result.get("confidence", 0.0) >= confidence_threshold:
+        return quick_result
+
     # constitution 定义：描述用户输入的碳属性
     constitution_definitions = {
         "CARBON_SINK": "碳汇 - 吸收并储存CO₂的过程（如：水稻固碳、森林碳汇）",

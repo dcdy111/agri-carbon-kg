@@ -138,9 +138,46 @@ _SEMANTIC_FIELD_MAP: Dict[str, str] = {
 }
 
 
+def _estimate_keyword_confidence(
+    constitution: str,
+    intent: str,
+    semantic_field: str,
+    keywords: list[str],
+    message: str,
+) -> float:
+    score = 0.45
+    score += min(len(set(keywords)) * 0.08, 0.24)
+
+    if constitution != "UNKNOWN":
+        score += 0.08
+    if intent != "GENERAL":
+        score += 0.12
+    if semantic_field != "GENERAL":
+        score += 0.08
+
+    direct_patterns = (
+        "是什么",
+        "什么是",
+        "定义",
+        "因子",
+        "系数",
+        "多少",
+        "排放量",
+        "碳汇量",
+        "怎么算",
+        "计算",
+    )
+    if any(pattern in message for pattern in direct_patterns):
+        score += 0.08
+
+    return max(0.0, min(score, 0.95))
+
+
 def _keyword_fallback(message: str) -> Dict[str, Any]:
-    """关键词快速映射（LLM 不可用时兜底）"""
+    """关键词快速映射"""
     message_lower = message
+    has_factor_query = any(keyword in message_lower for keyword in ("因子", "系数", "来源", "依据", "定义", "什么是", "是什么"))
+    has_explicit_calc = any(keyword in message_lower for keyword in ("计算", "算一下", "算一算", "估算"))
 
     constitution = "UNKNOWN"
     for kw, val in _CONSTITUTION_MAP.items():
@@ -153,6 +190,8 @@ def _keyword_fallback(message: str) -> Dict[str, Any]:
         if kw in message_lower:
             intent = val
             break
+    if "多少" in message_lower and has_factor_query and not has_explicit_calc:
+        intent = "KNOWLEDGE"
 
     semantic_field = "GENERAL"
     for kw, val in _SEMANTIC_FIELD_MAP.items():
@@ -164,6 +203,14 @@ def _keyword_fallback(message: str) -> Dict[str, Any]:
     keywords += [kw for kw in _INTENT_KEYWORDS if kw in message_lower]
     keywords += [kw for kw in _SEMANTIC_FIELD_MAP if kw in message_lower]
 
+    confidence = _estimate_keyword_confidence(
+        constitution=constitution,
+        intent=intent,
+        semantic_field=semantic_field,
+        keywords=keywords,
+        message=message,
+    )
+
     return {
         "original": message,
         "normalized": message,
@@ -171,7 +218,7 @@ def _keyword_fallback(message: str) -> Dict[str, Any]:
         "intent": intent,
         "semantic_field": semantic_field,
         "keywords_extracted": list(set(keywords)),
-        "confidence": 0.6,
+        "confidence": confidence,
         "mapping_notes": "关键词快速映射结果（未调用 LLM）",
     }
 
@@ -179,7 +226,7 @@ def _keyword_fallback(message: str) -> Dict[str, Any]:
 class InputNormalizer:
     """
     输入规范化 Agent
-    LLM 优先 + 关键词兜底
+    规则优先，低置信度时再调用 LLM
     """
 
     def normalize(self, llm, user_message: str) -> Dict[str, Any]:
@@ -191,6 +238,10 @@ class InputNormalizer:
         Returns:
             标准标签映射结果
         """
+        keyword_result = _keyword_fallback(user_message)
+        if keyword_result.get("confidence", 0.0) >= 0.78:
+            return keyword_result
+
         try:
             resp = llm.invoke(
                 [
@@ -202,11 +253,15 @@ class InputNormalizer:
             raw = parsed.get("content") or str(resp)
             data = json.loads(_strip_json_fence(raw))
             if isinstance(data, dict) and data.get("original"):
+                if not data.get("keywords_extracted"):
+                    data["keywords_extracted"] = keyword_result.get("keywords_extracted", [])
+                if not data.get("normalized"):
+                    data["normalized"] = user_message
                 return data
         except Exception as e:
             logger.warning("LLM 规范化失败，使用关键词兜底: %s", e)
 
-        return _keyword_fallback(user_message)
+        return keyword_result
 
     def adjust_intent(self, original_intent: str, normalizer_result: Dict[str, Any]) -> str:
         """
