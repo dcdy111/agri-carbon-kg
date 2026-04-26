@@ -1,0 +1,25 @@
+{
+  "entity_domain_sources": {
+    "crops": {
+      "Agriculture_KnowledgeGraph-master": 2,
+      "carbon-knowledge-base-v2.json": 8
+    },
+    "knowledge": {
+      "carbon-knowledge-base-v2.json": 7,
+      "ownthink_v2": 25
+    },
+    "carbon": {
+      "IPCC_EFDB农业农田碳源碳汇数据.json": 5,
+      "carbon-knowledge-base-v2.json": 6,
+      "国家温室气体排放因子数据库": 4
+    }
+  },
+  "relation_sources": {
+    "Agriculture_KnowledgeGraph-master": 2,
+    "IPCC_EFDB农业农田碳源碳汇数据.json": 5,
+    "carbon-knowledge-base-v2.json": 21,
+    "fusion-curated": 32,
+    "ownthink_v2": 25,
+    "国家温室气体排放因子数据库": 4
+  }
+}

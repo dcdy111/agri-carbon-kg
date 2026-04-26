@@ -1,6 +1,7 @@
 package com.carbon.v2.api.v1.service;
 
 import com.carbon.v2.api.v1.entity.KgEdge;
+import com.carbon.v2.api.v1.entity.KgFact;
 import com.carbon.v2.config.Neo4jProperties;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.Record;
@@ -13,7 +14,6 @@ import org.neo4j.driver.types.Path;
 import org.neo4j.driver.types.Relationship;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -25,7 +25,6 @@ import java.util.Set;
  * 从 Neo4j 读取知识图谱；与 {@link KgQueryService} 返回结构对齐，便于前端无感切换。
  */
 @Component
-@ConditionalOnBean(Driver.class)
 public class Neo4jKgReadAdapter {
 
     private static final Logger log = LoggerFactory.getLogger(Neo4jKgReadAdapter.class);
@@ -64,13 +63,44 @@ public class Neo4jKgReadAdapter {
         return r.type();
     }
 
+    public List<KgFact> searchFacts(String domain, String keyword) {
+        if (domain == null || domain.isBlank() || keyword == null || keyword.isBlank()) {
+            return List.of();
+        }
+        try (Session s = session()) {
+            Result res = s.run(
+                    "MATCH (a:KgEntity)-[r:KG_FACT]->(b:KgEntity) "
+                            + "WHERE r.domain = $domain "
+                            + "AND (a.name CONTAINS $kw OR b.name CONTAINS $kw "
+                            + "OR coalesce(r.property, '') CONTAINS $kw OR coalesce(r.rship, '') CONTAINS $kw) "
+                            + "RETURN coalesce(r.mysqlId, id(r)) AS mid, r.domain AS domain, "
+                            + "a.name AS cname, coalesce(r.rship, type(r)) AS rship, b.name AS pname, "
+                            + "coalesce(r.property, '') AS property "
+                            + "ORDER BY cname, pname",
+                    Values.parameters("domain", domain.trim(), "kw", keyword.trim()));
+            List<KgFact> out = new ArrayList<>();
+            while (res.hasNext()) {
+                Record rec = res.next();
+                KgFact fact = new KgFact();
+                fact.setId(rec.get("mid").asLong());
+                fact.setDomain(rec.get("domain").asString(""));
+                fact.setCname(rec.get("cname").asString());
+                fact.setRship(rec.get("rship").asString());
+                fact.setPname(rec.get("pname").asString());
+                fact.setProperty(rec.get("property").asString(""));
+                out.add(fact);
+            }
+            return out;
+        }
+    }
+
     public List<KgEdge> searchByEntity(String entity) {
         if (entity == null || entity.isEmpty()) {
             return List.of();
         }
         try (Session s = session()) {
             Result res = s.run(
-                    "MATCH (a:KgEntity)-[r]->(b:KgEntity) "
+                    "MATCH (a:KgEntity)-[r:KG_EDGE]->(b:KgEntity) "
                             + "WHERE a.name = $e OR b.name = $e "
                             + "RETURN a.name AS e1, coalesce(r.rel, r.rship, type(r)) AS rel, b.name AS e2, "
                             + "coalesce(r.mysqlId, id(r)) AS mid",
@@ -88,10 +118,10 @@ public class Neo4jKgReadAdapter {
     public List<KgEdge> searchByTriple(String e1, String rel, String e2) {
         try (Session s = session()) {
             Result res = s.run(
-                    "MATCH (a:KgEntity)-[r]->(b:KgEntity) "
+                    "MATCH (a:KgEntity)-[r:KG_EDGE]->(b:KgEntity) "
                             + "WHERE ($e1 IS NULL OR a.name = $e1 OR b.name = $e1) "
                             + "AND ($e2 IS NULL OR a.name = $e2 OR b.name = $e2) "
-                            + "AND ($rel IS NULL OR $rel = '' OR coalesce(r.rel, r.rship) = $rel) "
+                            + "AND ($rel IS NULL OR $rel = '' OR coalesce(r.rel, type(r)) = $rel) "
                             + "RETURN a.name AS e1, coalesce(r.rel, r.rship, type(r)) AS rel, b.name AS e2, "
                             + "coalesce(r.mysqlId, id(r)) AS mid",
                     Values.parameters(
@@ -111,7 +141,7 @@ public class Neo4jKgReadAdapter {
     public List<KgEdge> allEdges() {
         try (Session s = session()) {
             Result res = s.run(
-                    "MATCH (a:KgEntity)-[r]->(b:KgEntity) "
+                    "MATCH (a:KgEntity)-[r:KG_EDGE]->(b:KgEntity) "
                             + "RETURN a.name AS e1, coalesce(r.rel, r.rship, type(r)) AS rel, b.name AS e2, "
                             + "coalesce(r.mysqlId, id(r)) AS mid");
             List<KgEdge> out = new ArrayList<>();
@@ -126,7 +156,10 @@ public class Neo4jKgReadAdapter {
 
     public List<String> listEntityNames() {
         try (Session s = session()) {
-            Result res = s.run("MATCH (n:KgEntity) RETURN DISTINCT n.name AS name ORDER BY name");
+            Result res = s.run(
+                    "MATCH (a:KgEntity)-[:KG_EDGE]->(b:KgEntity) "
+                            + "WITH collect(DISTINCT a.name) + collect(DISTINCT b.name) AS names "
+                            + "UNWIND names AS name RETURN DISTINCT name ORDER BY name");
             List<String> out = new ArrayList<>();
             while (res.hasNext()) {
                 out.add(res.next().get("name").asString());
@@ -138,7 +171,7 @@ public class Neo4jKgReadAdapter {
     public List<String> listRelationNames() {
         try (Session s = session()) {
             Result res = s.run(
-                    "MATCH ()-[r]->() "
+                    "MATCH ()-[r:KG_EDGE]->() "
                             + "RETURN DISTINCT coalesce(r.rel, r.rship, type(r)) AS rel ORDER BY rel");
             Set<String> set = new LinkedHashSet<>();
             while (res.hasNext()) {
@@ -162,9 +195,9 @@ public class Neo4jKgReadAdapter {
         try (Session s = session()) {
             Result res = s.run(
                     "MATCH (s:KgEntity {name: $start}), (t:KgEntity {name: $end}) "
-                            + "MATCH p = shortestPath((s)-[*..25]-(t)) "
+                            + "MATCH p = shortestPath((s)-[:KG_EDGE*..25]-(t)) "
                             + "WHERE s <> t AND ($rel IS NULL OR ALL(rr IN relationships(p) "
-                            + "WHERE coalesce(rr.rel, rr.rship) = $rel)) "
+                            + "WHERE coalesce(rr.rel, type(rr)) = $rel)) "
                             + "RETURN p LIMIT 1",
                     Values.parameters("start", start.trim(), "end", end.trim(), "rel", rel));
             if (!res.hasNext()) {

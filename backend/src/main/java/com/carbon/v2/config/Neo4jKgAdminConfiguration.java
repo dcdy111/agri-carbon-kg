@@ -2,7 +2,6 @@ package com.carbon.v2.config;
 
 import com.carbon.v2.api.v1.service.KgGraphNeo4jSyncService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,11 +16,6 @@ import java.util.Map;
 @Configuration
 @ConditionalOnBean(KgGraphNeo4jSyncService.class)
 public class Neo4jKgAdminConfiguration {
-
-    @Bean
-    public Neo4jKgSyncEndpoint neo4jKgSyncEndpoint(KgGraphNeo4jSyncService kgGraphNeo4jSyncService) {
-        return new Neo4jKgSyncEndpoint(kgGraphNeo4jSyncService);
-    }
 
     @RestController
     @RequestMapping("/api/v1/admin/kg-neo4j")

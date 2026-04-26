@@ -1,0 +1,815 @@
+{
+  "meta": {
+    "name": "portal_relation_dataset",
+    "version": "1.0.0",
+    "generated_at": "2026-04-26T14:20:09",
+    "description": "前端关系查询专用数据集，字段与 relation 页面和 kg_edge 导入相兼容。"
+  },
+  "entityList": [
+    "大豆",
+    "小麦",
+    "棉花",
+    "水稻",
+    "油菜",
+    "玉米",
+    "花生",
+    "茶叶",
+    "\"Soil organic carbon",
+    "CH4",
+    "CO2",
+    "Carbon Sink",
+    "Common wheat，bread wheat",
+    "N2O",
+    "Photosynthesis",
+    "greenhouse gases",
+    "methane",
+    "no-tillage",
+    "二氧化碳",
+    "作物",
+    "作物光合作用",
+    "光合作用",
+    "免耕",
+    "免耕/少耕技术",
+    "农业措施",
+    "农业概念",
+    "农田秸秆露天焚烧",
+    "土壤",
+    "土壤有机碳",
+    "土壤碳汇",
+    "大豆碳效率",
+    "奶牛",
+    "实体",
+    "小麦碳效率",
+    "尿素",
+    "尿素施用",
+    "山羊",
+    "有机肥施用",
+    "未脱皮的--稻",
+    "根瘤菌固氮",
+    "氮肥",
+    "氮肥需求",
+    "水稻碳效率",
+    "水稻种植",
+    "油料作物",
+    "温室气体",
+    "猪",
+    "玉米碳效率",
+    "甜玉米",
+    "甲烷",
+    "甲烷排放因子",
+    "碳效",
+    "碳汇",
+    "碳源",
+    "碳酰二胺",
+    "碳酰胺",
+    "碳酸气，碳酸酐，干冰（固态）",
+    "秸秆还田",
+    "稻田",
+    "管理土壤直接N2O排放",
+    "管理土壤间接N2O排放",
+    "纤维作物",
+    "经济林木",
+    "绵羊",
+    "肥料",
+    "菽",
+    "谷物类",
+    "豆类作物",
+    "间歇灌溉",
+    "黄大豆"
+  ],
+  "relationList": [
+    "产生",
+    "作用于",
+    "促进",
+    "关联",
+    "具有",
+    "减少",
+    "别名",
+    "别称",
+    "发生于",
+    "吸收",
+    "定义",
+    "对应",
+    "对应因子",
+    "对立于",
+    "属于",
+    "形成",
+    "碳效率",
+    "种植于",
+    "评估"
+  ],
+  "rows": [
+    {
+      "entity1": "水稻",
+      "relation": "属于",
+      "entity2": "谷物类",
+      "description": "三大主粮作物的碳汇能力对比分析；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "小麦",
+      "relation": "属于",
+      "entity2": "谷物类",
+      "description": "三大主粮作物的碳汇能力对比分析；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "玉米",
+      "relation": "属于",
+      "entity2": "谷物类",
+      "description": "三大主粮作物的碳汇能力对比分析；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "属于",
+      "entity2": "豆类作物",
+      "description": "豆科作物的共生固氮减少氮肥需求，间接减排；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "油菜",
+      "relation": "属于",
+      "entity2": "油料作物",
+      "description": "油料作物的固碳特点与利用方式；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "花生",
+      "relation": "属于",
+      "entity2": "油料作物",
+      "description": "油料作物的固碳特点与利用方式；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "棉花",
+      "relation": "属于",
+      "entity2": "纤维作物",
+      "description": "纤维作物的碳汇特点与工业利用；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "茶叶",
+      "relation": "属于",
+      "entity2": "经济林木",
+      "description": "多年生木本经济作物的长期固碳优势；来源：carbon-knowledge-base-v2.json",
+      "domain": "crops",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "黄大豆",
+      "relation": "别名",
+      "entity2": "大豆",
+      "description": "黄大豆与大豆的关系来自 AgriKG 精炼子图；来源：Agriculture_KnowledgeGraph-master",
+      "domain": "crops",
+      "source": "Agriculture_KnowledgeGraph-master"
+    },
+    {
+      "entity1": "甜玉米",
+      "relation": "属于",
+      "entity2": "玉米",
+      "description": "甜玉米与玉米的关系来自 AgriKG 精炼子图；来源：Agriculture_KnowledgeGraph-master",
+      "domain": "crops",
+      "source": "Agriculture_KnowledgeGraph-master"
+    },
+    {
+      "entity1": "水稻",
+      "relation": "碳效率",
+      "entity2": "水稻碳效率",
+      "description": "水稻种植的碳效率特点与影响因素；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "小麦",
+      "relation": "碳效率",
+      "entity2": "小麦碳效率",
+      "description": "小麦种植的碳效率优势；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "玉米",
+      "relation": "碳效率",
+      "entity2": "玉米碳效率",
+      "description": "玉米种植的碳效率特点；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "碳效率",
+      "entity2": "大豆碳效率",
+      "description": "大豆种植的碳效率优势与原因；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "碳源",
+      "relation": "定义",
+      "entity2": "农业概念",
+      "description": "碳源是指在农业生产过程中向大气释放二氧化碳（CO₂）、甲烷（CH₄）、氧化亚氮（N₂O）等温室气体的来源。；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "碳汇",
+      "relation": "定义",
+      "entity2": "农业概念",
+      "description": "碳汇是指农业生产过程中吸收并固定大气中二氧化碳的机制，主要通过作物光合作用和土壤碳储存实现。；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "碳效",
+      "relation": "定义",
+      "entity2": "农业概念",
+      "description": "碳效是评估农业生产效率的指标，表示单位投入（资源、土地、劳动力）所产生的净碳汇或碳减排效果。；来源：carbon-knowledge-base-v2.json",
+      "domain": "knowledge",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "温室气体",
+      "relation": "定义",
+      "entity2": "实体",
+      "description": "温室气体指的是大气中能吸收地面反射的太阳辐射，并重新发射辐射的一些气体，如水蒸气、二氧化碳、大部分制冷剂等。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "温室气体",
+      "relation": "别称",
+      "entity2": "greenhouse gases",
+      "description": "温室气体的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "二氧化碳",
+      "relation": "定义",
+      "entity2": "温室气体",
+      "description": "二氧化碳，化学式：CO2，是空气中常见的温室气体，是一种气态化合物，碳与氧反应生成其化学式为CO2，一个二氧化碳分子由两个氧原子与一个碳原子通过共价键构成。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "二氧化碳",
+      "relation": "别称",
+      "entity2": "碳酸气，碳酸酐，干冰（固态）",
+      "description": "二氧化碳的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "甲烷",
+      "relation": "定义",
+      "entity2": "温室气体",
+      "description": "甲烷在自然界的分布很广，甲烷是最简单的有机物，是天然气，沼气，坑气等的主要成分，俗称瓦斯。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "甲烷",
+      "relation": "别称",
+      "entity2": "methane",
+      "description": "甲烷的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "尿素",
+      "relation": "定义",
+      "entity2": "肥料",
+      "description": "尿素，又称碳酰胺（carbamide)，是由碳、氮、氧、氢组成的有机化合物是一种白色晶体。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "尿素",
+      "relation": "别称",
+      "entity2": "碳酰胺",
+      "description": "尿素的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "碳汇",
+      "relation": "定义",
+      "entity2": "实体",
+      "description": "碳汇，是指通过植树造林、森林管理、植被恢复等措施，利用植物光合作用吸收大气中的二氧化碳，并将其固定在植被和土壤中，从而减少温室气体在大气中浓度的过程、活动或机制。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "碳汇",
+      "relation": "别称",
+      "entity2": "Carbon Sink",
+      "description": "碳汇的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "氮肥",
+      "relation": "定义",
+      "entity2": "肥料",
+      "description": "氮肥，是指以氮（N）为主要成分，具有N标明量，施于土壤可提供植物氮素营养的单元肥料。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "氮肥",
+      "relation": "别称",
+      "entity2": "碳酰二胺",
+      "description": "氮肥的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "免耕",
+      "relation": "定义",
+      "entity2": "农业措施",
+      "description": "免耕(保存耕耘 no-tillage)一词的原意是保护性耕作制度，主要目的是防止土壤侵蚀。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "免耕",
+      "relation": "别称",
+      "entity2": "no-tillage",
+      "description": "免耕的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "碳源",
+      "relation": "定义",
+      "entity2": "实体",
+      "description": "是微生物生长一类营养物，是含碳化合物。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "土壤有机碳",
+      "relation": "定义",
+      "entity2": "土壤",
+      "description": "土壤有机碳是通过微生物作用所形成的腐殖质、动植物残体和微生物体的合称。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "土壤有机碳",
+      "relation": "别称",
+      "entity2": "\"Soil organic carbon",
+      "description": "土壤有机碳的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "光合作用",
+      "relation": "定义",
+      "entity2": "实体",
+      "description": "光合作用，(Photosynthesis)，可分为产氧光合作用（oxygenic photosynthesis）和不产氧光合作用（anoxygenic photosynthesis）。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "光合作用",
+      "relation": "别称",
+      "entity2": "Photosynthesis",
+      "description": "光合作用的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "水稻",
+      "relation": "定义",
+      "entity2": "作物",
+      "description": "水稻是草本稻属的一种，也是稻属中作为粮食的最主要最悠久的一种。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "水稻",
+      "relation": "别称",
+      "entity2": "未脱皮的--稻",
+      "description": "水稻的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "定义",
+      "entity2": "作物",
+      "description": "大豆（学名：Glycine max (Linn.) Merr.）通称黄豆。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "别称",
+      "entity2": "菽",
+      "description": "大豆的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "小麦",
+      "relation": "定义",
+      "entity2": "作物",
+      "description": "小麦是小麦属植物的统称，是一种在世界各地广泛种植的禾本科植物，起源于中东地区。；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "小麦",
+      "relation": "别称",
+      "entity2": "Common wheat，bread wheat",
+      "description": "小麦的别称/外文名补充；来源：ownthink_v2",
+      "domain": "knowledge",
+      "source": "ownthink_v2"
+    },
+    {
+      "entity1": "水稻种植",
+      "relation": "产生",
+      "entity2": "CH4",
+      "description": "IPCC 水稻种植场景的核心温室气体为甲烷。；METHANE；Representative Methane Emissions from Rice Paddy Fields in Various Locations of the World；典型数值 10 g/m2；适用条件 Country: Australia (Griffith)；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "domain": "carbon",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "农田秸秆露天焚烧",
+      "relation": "产生",
+      "entity2": "CO2",
+      "description": "秸秆露天焚烧是农田碳排放的重要来源。；CARBON DIOXIDE；Emission factor for various types of burning；典型数值 1515 +/- 177 g/kg dry matter combusted；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "domain": "carbon",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "管理土壤直接N2O排放",
+      "relation": "产生",
+      "entity2": "N2O",
+      "description": "管理土壤直接排放是农业氧化亚氮排放核心来源。；NITROUS OXIDE；Default Emission Factor for Direct Emissions from N inputs (EF1)；典型数值 0.0125 (0.0025 - 0.0225) kg N2O-N/kg N input；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "domain": "carbon",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "管理土壤间接N2O排放",
+      "relation": "产生",
+      "entity2": "N2O",
+      "description": "管理土壤间接排放同样会形成 N2O 排放。；NITROUS OXIDE；Default emission factor for indirect N2O emissions from N volatilisation and re-deposition (EF4)；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "domain": "carbon",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "尿素施用",
+      "relation": "产生",
+      "entity2": "CO2",
+      "description": "尿素施用对应二氧化碳排放过程。；CARBON DIOXIDE；CO? emission factor from urea application during Rice cropping season；典型数值 0.0143-0.0156 Mg C per Mg urea；适用条件 Jinju, Republic of Korea；来源：IPCC_EFDB农业农田碳源碳汇数据.json",
+      "domain": "carbon",
+      "source": "IPCC_EFDB农业农田碳源碳汇数据.json"
+    },
+    {
+      "entity1": "秸秆还田",
+      "relation": "促进",
+      "entity2": "土壤有机碳",
+      "description": "秸秆还田是提升土壤碳汇的重要途径。；来源：carbon-knowledge-base-v2.json",
+      "domain": "carbon",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "有机肥施用",
+      "relation": "促进",
+      "entity2": "土壤有机碳",
+      "description": "有机肥施用可显著提升土壤碳汇。；来源：carbon-knowledge-base-v2.json",
+      "domain": "carbon",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "免耕/少耕技术",
+      "relation": "促进",
+      "entity2": "土壤碳汇",
+      "description": "减少土壤扰动可增加土壤碳汇。；来源：carbon-knowledge-base-v2.json",
+      "domain": "carbon",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "间歇灌溉",
+      "relation": "减少",
+      "entity2": "CH4",
+      "description": "不同灌溉方式显著影响稻田甲烷排放。；来源：carbon-knowledge-base-v2.json",
+      "domain": "carbon",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "减少",
+      "entity2": "氮肥需求",
+      "description": "豆科作物的共生固氮减少氮肥需求，间接减排。；来源：carbon-knowledge-base-v2.json",
+      "domain": "carbon",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "作物光合作用",
+      "relation": "形成",
+      "entity2": "碳汇",
+      "description": "作物通过光合作用吸收并固定 CO2。；来源：carbon-knowledge-base-v2.json",
+      "domain": "carbon",
+      "source": "carbon-knowledge-base-v2.json"
+    },
+    {
+      "entity1": "奶牛",
+      "relation": "对应因子",
+      "entity2": "甲烷排放因子",
+      "description": "畜禽养殖-动物肠道发酵-甲烷排放因子-奶牛；适用对象 当年生；典型数值 21.9 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+      "domain": "carbon",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "猪",
+      "relation": "对应因子",
+      "entity2": "甲烷排放因子",
+      "description": "畜禽养殖-动物肠道发酵-甲烷排放因子-猪；适用对象 未指定；典型数值 1.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所摘录；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+      "domain": "carbon",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "山羊",
+      "relation": "对应因子",
+      "entity2": "甲烷排放因子",
+      "description": "畜禽养殖-动物肠道发酵-甲烷排放因子-山羊；适用对象 当年生；典型数值 7.1 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+      "domain": "carbon",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "绵羊",
+      "relation": "对应因子",
+      "entity2": "甲烷排放因子",
+      "description": "畜禽养殖-动物肠道发酵-甲烷排放因子-绵羊；适用对象 当年生；典型数值 6.5 head·year)；提供方 中国农业科学院农业环境与可持续发展研究所；本土化数据，基于国内典型调查相关参数计算获得；来源：国家温室气体排放因子数据库",
+      "domain": "carbon",
+      "source": "国家温室气体排放因子数据库"
+    },
+    {
+      "entity1": "水稻",
+      "relation": "种植于",
+      "entity2": "水稻种植",
+      "description": "水稻相关排放与碳汇分析常通过水稻种植场景展开。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "水稻种植",
+      "relation": "发生于",
+      "entity2": "稻田",
+      "description": "稻田是水稻甲烷排放的重要场景。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "尿素",
+      "relation": "作用于",
+      "entity2": "尿素施用",
+      "description": "尿素是尿素施用排放场景的核心投入品。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "氮肥",
+      "relation": "关联",
+      "entity2": "管理土壤直接N2O排放",
+      "description": "氮肥投入与土壤直接 N2O 排放高度相关。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "奶牛",
+      "relation": "产生",
+      "entity2": "CH4",
+      "description": "奶牛肠道发酵会产生甲烷排放。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "猪",
+      "relation": "产生",
+      "entity2": "CH4",
+      "description": "猪养殖相关甲烷排放可由国家因子库支持。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "山羊",
+      "relation": "产生",
+      "entity2": "CH4",
+      "description": "山羊肠道发酵会产生甲烷排放。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "绵羊",
+      "relation": "产生",
+      "entity2": "CH4",
+      "description": "绵羊肠道发酵会产生甲烷排放。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "免耕",
+      "relation": "对应",
+      "entity2": "免耕/少耕技术",
+      "description": "免耕是保护性耕作和土壤固碳的重要措施。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "甲烷",
+      "relation": "对应",
+      "entity2": "CH4",
+      "description": "甲烷的常用缩写为 CH4。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "二氧化碳",
+      "relation": "对应",
+      "entity2": "CO2",
+      "description": "二氧化碳的常用缩写为 CO2。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "CH4",
+      "relation": "属于",
+      "entity2": "碳源",
+      "description": "甲烷是农业碳源的重要温室气体。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "N2O",
+      "relation": "属于",
+      "entity2": "碳源",
+      "description": "氧化亚氮是农业碳源的重要温室气体。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "CO2",
+      "relation": "属于",
+      "entity2": "碳源",
+      "description": "二氧化碳是农业碳源的重要温室气体。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "土壤有机碳",
+      "relation": "属于",
+      "entity2": "土壤碳汇",
+      "description": "土壤有机碳是农田土壤碳汇核心表征。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "土壤碳汇",
+      "relation": "属于",
+      "entity2": "碳汇",
+      "description": "土壤碳汇是农业碳汇的重要组成部分。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "谷物类",
+      "relation": "属于",
+      "entity2": "作物",
+      "description": "谷物类是主要粮食作物类型。；来源：融合整理",
+      "domain": "crops",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "豆类作物",
+      "relation": "属于",
+      "entity2": "作物",
+      "description": "豆类作物具有固氮与减排优势。；来源：融合整理",
+      "domain": "crops",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "油料作物",
+      "relation": "属于",
+      "entity2": "作物",
+      "description": "油料作物具备生物量与固碳利用价值。；来源：融合整理",
+      "domain": "crops",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "纤维作物",
+      "relation": "属于",
+      "entity2": "作物",
+      "description": "纤维作物具有工业利用与碳固定特点。；来源：融合整理",
+      "domain": "crops",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "经济林木",
+      "relation": "属于",
+      "entity2": "作物",
+      "description": "多年生经济林木具有长期碳汇优势。；来源：融合整理",
+      "domain": "crops",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "大豆",
+      "relation": "具有",
+      "entity2": "根瘤菌固氮",
+      "description": "大豆通过共生固氮减少化学氮投入。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "根瘤菌固氮",
+      "relation": "减少",
+      "entity2": "氮肥需求",
+      "description": "生物固氮可以减少化肥依赖。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "氮肥需求",
+      "relation": "关联",
+      "entity2": "管理土壤直接N2O排放",
+      "description": "氮素投入与土壤 N2O 排放高度相关。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "间歇灌溉",
+      "relation": "作用于",
+      "entity2": "水稻种植",
+      "description": "间歇灌溉是稻田甲烷减排关键管理措施。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "秸秆还田",
+      "relation": "作用于",
+      "entity2": "土壤有机碳",
+      "description": "秸秆还田直接作用于土壤有机碳累积。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "有机肥施用",
+      "relation": "作用于",
+      "entity2": "土壤有机碳",
+      "description": "有机肥施用提高土壤有机碳。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "免耕/少耕技术",
+      "relation": "作用于",
+      "entity2": "土壤碳汇",
+      "description": "保护性耕作提升农田固碳。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "作物光合作用",
+      "relation": "吸收",
+      "entity2": "CO2",
+      "description": "作物通过光合作用吸收二氧化碳形成碳汇。；来源：融合整理",
+      "domain": "carbon",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "碳源",
+      "relation": "对立于",
+      "entity2": "碳汇",
+      "description": "碳源与碳汇共同构成农业碳平衡核心概念。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "碳效",
+      "relation": "评估",
+      "entity2": "碳源",
+      "description": "碳效评估需要同时考虑排放端。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    },
+    {
+      "entity1": "碳效",
+      "relation": "评估",
+      "entity2": "碳汇",
+      "description": "碳效评估需要同时考虑固碳端。；来源：融合整理",
+      "domain": "knowledge",
+      "source": "fusion-curated"
+    }
+  ]
+}

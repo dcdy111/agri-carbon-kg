@@ -39,6 +39,14 @@ public class KgQueryService {
         if (keyword == null || keyword.trim().isEmpty()) {
             return List.of();
         }
+        Neo4jKgReadAdapter neo = neo4jReadProvider.getIfAvailable();
+        if (neo != null && neo.isAvailable()) {
+            try {
+                return neo.searchFacts(domain, keyword.trim());
+            } catch (Exception e) {
+                log.warn("Neo4j searchFacts 失败，回退 MySQL: {}", e.getMessage());
+            }
+        }
         return kgFactMapper.searchByKeyword(domain, keyword.trim());
     }
 

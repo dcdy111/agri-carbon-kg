@@ -1,0 +1,25 @@
+{
+  "name": "graph_portal_dataset",
+  "version": "1.0.0",
+  "generated_at": "2026-04-26T14:20:09",
+  "source_files": {
+    "carbon_knowledge_base": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\农业数据 新\\carbon-knowledge-base-v2.json",
+    "ipcc_direct": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\IPCC_EFDB农业农田碳源碳汇数据\\IPCC_EFDB农业农田碳源碳汇数据.json",
+    "national_factor_table": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\国家温室气体排放因子数据库\\农业相关归一化总表.json",
+    "agrikg_refined": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\Agriculture_KnowledgeGraph-master\\high_quality_graph_refined.json",
+    "ownthink_refined": "D:\\桌面\\大二比赛\\中国国际大学生创新大赛（2026）\\知识图谱数据集\\ownthink_v2\\carbon_knowledge_core_refined.json"
+  },
+  "record_counts": {
+    "entity_catalog": 70,
+    "crops_rows": 10,
+    "knowledge_rows": 32,
+    "carbon_rows": 15,
+    "relation_rows": 89,
+    "path_edges": 89
+  },
+  "notes": [
+    "entity 数据集直接对齐前端实体查询页的 cname/rship/pname/property 结构。",
+    "relation/path 数据集直接对齐现有 relation / path 页面接口字段。",
+    "kg_fact_import / kg_edge_import 可作为后续写入 MySQL 或导入 Neo4j 的中间层文件。"
+  ]
+}
