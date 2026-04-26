@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional
 
@@ -21,10 +22,56 @@ from agents.ontology_payload_builder import build_context_graph_from_rag, normal
 from llm.qwen_adapter import parse_qwen_response
 
 logger = logging.getLogger(__name__)
+_REGION_HINTS = ("西南", "四川", "重庆", "贵州", "云南", "西南地区", "重庆市", "四川省", "贵州省", "云南省")
+_GAS_HINTS = ("CH4", "N2O", "CO2", "甲烷", "氧化亚氮", "二氧化碳")
+_ENTITY_HINTS = ("水稻", "小麦", "玉米", "大豆", "油菜", "氮肥", "尿素", "秸秆还田", "免耕", "生物炭")
 
 
 def _safe_text(value: Any) -> str:
     return str(value or "").strip()
+
+
+def _make_evidence_item(
+    *,
+    title: str,
+    text: str,
+    evidence_type: str,
+    level: str,
+    source: str = "",
+    source_id: str = "",
+    condition: str = "",
+    priority: int = 99,
+    tag: str = "",
+) -> Dict[str, Any]:
+    return {
+        "title": _safe_text(title) or "证据说明",
+        "text": _safe_text(text),
+        "type": evidence_type,
+        "level": level,
+        "source": _safe_text(source),
+        "source_id": _safe_text(source_id),
+        "condition": _safe_text(condition),
+        "priority": priority,
+        "tag": _safe_text(tag) or evidence_type,
+    }
+
+
+def _merge_evidence_items(*groups: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    merged: List[Dict[str, Any]] = []
+    seen = set()
+    for group in groups:
+        for item in group or []:
+            key = (
+                _safe_text(item.get("title")),
+                _safe_text(item.get("source")),
+                _safe_text(item.get("text")),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(item)
+    merged.sort(key=lambda item: (int(item.get("priority", 99)), _safe_text(item.get("title"))))
+    return merged
 
 
 def _should_force_web_search(user_message: str) -> bool:
@@ -179,6 +226,71 @@ def _build_direct_web_answer(search_result: Dict[str, Any]) -> str:
     return "\n".join(lines).strip()
 
 
+def _build_web_evidence_cards(search_result: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    if not isinstance(search_result, dict):
+        return []
+
+    cards: List[Dict[str, Any]] = []
+    provider = _safe_text(search_result.get("provider")) or "联网检索"
+    summary = _safe_text(search_result.get("summary"))
+    if summary:
+        cards.append(
+            _make_evidence_item(
+                title="联网检索摘要",
+                text=summary[:180],
+                evidence_type="web_source",
+                level="strong",
+                source=provider,
+                source_id="web_summary",
+                priority=4,
+                tag="web",
+            )
+        )
+
+    for idx, item in enumerate((search_result.get("results") or [])[:3], start=1):
+        title = _safe_text(item.get("title")) or f"联网来源 {idx}"
+        snippet = _safe_text(item.get("snippet"))[:180]
+        url = _safe_text(item.get("url"))
+        cards.append(
+            _make_evidence_item(
+                title=title,
+                text=snippet or url,
+                evidence_type="web_source",
+                level="strong",
+                source=url or provider,
+                source_id=url or f"web_{idx}",
+                priority=5 + idx,
+                tag="web",
+            )
+        )
+    return cards
+
+
+def _contains_any(text: str, candidates: tuple[str, ...]) -> bool:
+    return any(candidate in text for candidate in candidates)
+
+
+def _build_retrieval_query(user_message: str, memory_context: Optional[Dict[str, Any]]) -> str:
+    text = _safe_text(user_message)
+    params = (memory_context or {}).get("operator_parameters") or {}
+    if not text or not params:
+        return text
+
+    supplements: List[str] = []
+    if not _contains_any(text, _ENTITY_HINTS) and params.get("entity"):
+        supplements.append(str(params.get("entity")))
+    if not _contains_any(text, _GAS_HINTS) and params.get("gas"):
+        supplements.append(str(params.get("gas")))
+    if not _contains_any(text, _REGION_HINTS) and params.get("region"):
+        supplements.append(str(params.get("region")))
+    if "稻" in (params.get("entity") or "") and "单季稻" not in text and params.get("rice_type"):
+        supplements.append(str(params.get("rice_type")))
+
+    if not supplements:
+        return text
+    return f"{text} {' '.join(supplements)}"
+
+
 def run_qa_subagent(
     llm,
     user_message: str,
@@ -225,6 +337,7 @@ def run_qa_subagent(
         "evidence": [],
         "answer_blocks": [],
         "calculation": {"result": None},
+        "timings": {},
     }
 
     # ── Step 1: 本地知识库检索（RAG） ──────────────────────────────
@@ -235,14 +348,17 @@ def run_qa_subagent(
     memory_text = _safe_text((memory_context or {}).get("context_text"))
     if memory_text:
         effective_message = f"{user_message}\n当前会话记忆：{memory_text}"
+    retrieval_query = _build_retrieval_query(user_message, memory_context)
     force_web_search = _should_force_web_search(user_message)
     if use_rag and use_search and force_web_search:
         try:
+            stage_started_at = time.perf_counter()
             with ThreadPoolExecutor(max_workers=2) as executor:
-                rag_future = executor.submit(_run_rag_lookup, effective_message)
+                rag_future = executor.submit(_run_rag_lookup, retrieval_query)
                 web_future = executor.submit(_run_web_search, effective_message)
                 rag_result = rag_future.result()
                 web_structured = web_future.result()
+            traces["timings"]["parallel_retrieval"] = round(time.perf_counter() - stage_started_at, 4)
 
             rag_structured = rag_result.get("structured")
             raw = rag_result.get("raw")
@@ -262,6 +378,7 @@ def run_qa_subagent(
                 web_content = web_raw
                 traces["retrieval_web"] = web_raw
                 traces["retrieval_web_structured"] = web_structured
+                traces["evidence"] = _merge_evidence_items(traces.get("evidence") or [], _build_web_evidence_cards(web_structured))
                 traces["sources"].append("联网搜索")
                 logger.info("联网搜索命中，长度: %d", len(web_raw))
         except Exception as e:
@@ -269,7 +386,9 @@ def run_qa_subagent(
 
     if use_rag and rag_structured is None:
         try:
-            rag_result = _run_rag_lookup(effective_message)
+            stage_started_at = time.perf_counter()
+            rag_result = _run_rag_lookup(retrieval_query)
+            traces["timings"]["rag"] = round(time.perf_counter() - stage_started_at, 4)
             rag_structured = rag_result.get("structured")
             raw = rag_result.get("raw")
             if rag_structured and rag_structured.get("hit"):
@@ -290,17 +409,22 @@ def run_qa_subagent(
     if _is_direct_rag_answerable(rag_structured, force_web_search):
         traces["answer"] = _build_direct_rag_answer(rag_structured or {})
         traces["answer_blocks"] = _merge_answer_blocks(traces["answer"], traces.get("answer_blocks") or [])
+        if not traces.get("evidence"):
+            traces["evidence"] = _build_evidence_cards(rag_structured or {})
         return traces
 
     web_content: Optional[str] = traces.get("retrieval_web")
     if use_search and not web_content and (not rag_content or force_web_search):
         try:
+            stage_started_at = time.perf_counter()
             web_structured = _run_web_search(effective_message)
+            traces["timings"]["web"] = round(time.perf_counter() - stage_started_at, 4)
             raw = _build_direct_web_answer(web_structured or {})
             if raw and "离线模式" not in raw:
                 web_content = raw
                 traces["retrieval_web"] = raw
                 traces["retrieval_web_structured"] = web_structured
+                traces["evidence"] = _merge_evidence_items(traces.get("evidence") or [], _build_web_evidence_cards(web_structured))
                 traces["sources"].append("联网搜索")
                 logger.info("联网搜索命中，长度: %d", len(raw))
         except Exception as e:
@@ -311,6 +435,7 @@ def run_qa_subagent(
         if direct_web_answer:
             traces["answer"] = direct_web_answer
             traces["answer_blocks"] = _merge_answer_blocks(traces["answer"], traces.get("answer_blocks") or [])
+            traces["evidence"] = _merge_evidence_items(traces.get("evidence") or [], _build_web_evidence_cards(web_structured))
             return traces
 
     # ── Step 3: LLM 整合回答 ──────────────────────────────────────
@@ -325,9 +450,11 @@ def run_qa_subagent(
     )
 
     try:
+        stage_started_at = time.perf_counter()
         response = llm.invoke(
             [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
         )
+        traces["timings"]["llm"] = round(time.perf_counter() - stage_started_at, 4)
         parsed = parse_qwen_response(response)
         content = parsed.get("content", "")
         reasoning = parsed.get("reasoning_content", "")
@@ -345,6 +472,20 @@ def run_qa_subagent(
         logger.error("知识问答 LLM 调用失败: %s", e, exc_info=True)
         traces["answer"] = _fallback_answer(user_message, rag_content, web_content)
 
+    traces["evidence"] = _merge_evidence_items(traces.get("evidence") or [], _build_web_evidence_cards(web_structured))
+    if not traces["evidence"]:
+        traces["evidence"] = [
+            _make_evidence_item(
+                title="当前回答依据",
+                text="当前回答主要基于问题解析、会话上下文与系统规则生成，暂未命中高置信度来源证据。",
+                evidence_type="fallback",
+                level="weak",
+                source="system",
+                source_id="fallback_qa_llm",
+                priority=95,
+                tag="fallback",
+            )
+        ]
     traces["answer_blocks"] = _merge_answer_blocks(traces["answer"], traces.get("answer_blocks") or [])
     return traces
 
@@ -421,44 +562,149 @@ def _fallback_answer(message: str, rag_content: Optional[str], web_content: Opti
 
 
 def _build_evidence_cards(rag_structured: Dict[str, Any]) -> List[Dict[str, Any]]:
-    cards = []
+    cards: List[Dict[str, Any]] = []
     factor_matches = rag_structured.get("factor_matches") or []
     evidence_cards = rag_structured.get("evidence_cards") or []
     triple_matches = rag_structured.get("triple_matches") or []
+    entity_matches = rag_structured.get("entity_matches") or []
+    normalized_query = rag_structured.get("normalized_query") or {}
+    query_type = _safe_text(rag_structured.get("query_type")) or "general_qa"
 
     for factor in factor_matches[:3]:
         factor_value = factor.get("factor")
         factor_text = factor_value if factor_value is not None else factor.get("factor_raw")
+        condition_parts = [
+            _safe_text(factor.get("region")),
+            _safe_text(factor.get("scene")),
+            _safe_text((factor.get("conditions") or {}).get("factor_name")),
+        ]
         cards.append(
-            {
-                "title": _safe_text(factor.get("conditions", {}).get("factor_name")) or "因子记录",
-                "text": f"{_safe_text(factor.get('entity'))} / {_safe_text(factor.get('gas'))}: {factor_text} {_safe_text(factor.get('unit'))}".strip(),
-                "source": _safe_text(factor.get("source")),
-                "tag": _safe_text(factor.get("scene")) or "factor",
-            }
+            _make_evidence_item(
+                title=_safe_text(factor.get("conditions", {}).get("factor_name")) or "因子记录",
+                text=f"{_safe_text(factor.get('entity'))} / {_safe_text(factor.get('gas'))}: {factor_text} {_safe_text(factor.get('unit'))}".strip(),
+                evidence_type="factor",
+                level="strong",
+                source=_safe_text(factor.get("source")),
+                source_id=_safe_text(factor.get("source_id")) or _safe_text(factor.get("id")),
+                condition=" / ".join([item for item in condition_parts if item]),
+                priority=1,
+                tag=_safe_text(factor.get("scene")) or "factor",
+            )
         )
 
     for card in evidence_cards[:4]:
         cards.append(
-            {
-                "title": _safe_text(card.get("title")) or "证据卡片",
-                "text": _safe_text(card.get("text"))[:160],
-                "source": _safe_text(card.get("source")),
-                "tag": "evidence",
-            }
+            _make_evidence_item(
+                title=_safe_text(card.get("title")) or "证据卡片",
+                text=_safe_text(card.get("text"))[:160],
+                evidence_type="evidence_card",
+                level="strong",
+                source=_safe_text(card.get("source")),
+                source_id=_safe_text(card.get("source_id")) or _safe_text(card.get("evidence_id")),
+                condition=_safe_text(card.get("applicable_conditions")),
+                priority=2,
+                tag="evidence",
+            )
         )
 
-    if not cards:
-        for triple in triple_matches[:3]:
-            cards.append(
-                {
-                    "title": _safe_text(triple.get("predicate")) or "关系知识",
-                    "text": f"{_safe_text(triple.get('subject'))} - {_safe_text(triple.get('predicate'))} -> {_safe_text(triple.get('object'))}",
-                    "source": _safe_text(triple.get("source")),
-                    "tag": "relation",
-                }
+    for triple in triple_matches[:3]:
+        cards.append(
+            _make_evidence_item(
+                title=_safe_text(triple.get("predicate")) or "关系知识",
+                text=f"{_safe_text(triple.get('subject'))} - {_safe_text(triple.get('predicate'))} -> {_safe_text(triple.get('object'))}",
+                evidence_type="relation",
+                level="strong" if _safe_text(triple.get("source")) else "medium",
+                source=_safe_text(triple.get("source")),
+                source_id=_safe_text(triple.get("id")),
+                priority=3,
+                tag="relation",
             )
-    return cards
+        )
+
+    medium_cards: List[Dict[str, Any]] = []
+    if normalized_query:
+        query_items = [f"{key}={value}" for key, value in normalized_query.items() if value not in (None, "", [])]
+        if query_items:
+            medium_cards.append(
+                _make_evidence_item(
+                    title="问题归一化结果",
+                    text=f"当前问题被识别为 {query_type}，关键约束：{'；'.join(query_items)}",
+                    evidence_type="parameter_source",
+                    level="medium",
+                    source="system",
+                    source_id="normalized_query",
+                    priority=10,
+                    tag="query",
+                )
+            )
+
+    if entity_matches:
+        top_entities = "、".join(_safe_text(item.get("canonical_name")) for item in entity_matches[:4] if _safe_text(item.get("canonical_name")))
+        if top_entities:
+            medium_cards.append(
+                _make_evidence_item(
+                    title="实体识别依据",
+                    text=f"本地知识库优先匹配到的核心实体包括：{top_entities}",
+                    evidence_type="parameter_source",
+                    level="medium",
+                    source="rag_kb_entity_index",
+                    source_id="entity_matches",
+                    priority=11,
+                    tag="entity",
+                )
+            )
+
+    if factor_matches:
+        top = factor_matches[0]
+        medium_cards.append(
+            _make_evidence_item(
+                title="规则匹配依据",
+                text=(
+                    f"该问题命中了因子查询路径，围绕 {_safe_text(top.get('entity'))} / {_safe_text(top.get('gas'))} "
+                    f"优先检索结构化因子记录。"
+                ),
+                evidence_type="operator_rule",
+                level="medium",
+                source="system",
+                source_id="factor_lookup_rule",
+                priority=12,
+                tag="rule",
+            )
+        )
+    elif triple_matches:
+        top = triple_matches[0]
+        medium_cards.append(
+            _make_evidence_item(
+                title="关系检索依据",
+                text=(
+                    f"当前回答优先基于 {_safe_text(top.get('subject'))} - {_safe_text(top.get('predicate'))} - "
+                    f"{_safe_text(top.get('object'))} 这一组结构化关系生成。"
+                ),
+                evidence_type="operator_rule",
+                level="medium",
+                source="system",
+                source_id="relation_lookup_rule",
+                priority=12,
+                tag="rule",
+            )
+        )
+
+    merged_cards = _merge_evidence_items(cards, medium_cards)
+    if merged_cards:
+        return merged_cards[:6]
+
+    return [
+        _make_evidence_item(
+            title="当前回答依据",
+            text="当前回答主要基于问题归一化、本地规则与已有结构化知识生成，未命中高置信度来源证据。",
+            evidence_type="fallback",
+            level="weak",
+            source="system",
+            source_id="fallback_qa",
+            priority=90,
+            tag="fallback",
+        )
+    ]
 
 
 def _build_calculation_payload(rag_structured: Dict[str, Any]) -> Dict[str, Any]:

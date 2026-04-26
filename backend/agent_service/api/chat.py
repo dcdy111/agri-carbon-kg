@@ -16,7 +16,7 @@
 from flask import Blueprint, request, jsonify
 import logging
 import time
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from agents.agent_config import classify_intent, get_llm
 from agents.input_normalizer import InputNormalizer
@@ -139,6 +139,134 @@ def _compose_hybrid_response(calc_text: str, qa_text: str) -> str:
     if qa_text:
         parts.append("【知识补充】\n\n" + qa_text.strip())
     return "\n\n".join(parts).strip()
+
+
+def _make_evidence_item(
+    *,
+    title: str,
+    text: str,
+    evidence_type: str,
+    level: str,
+    source: str = "",
+    source_id: str = "",
+    condition: str = "",
+    priority: int = 99,
+    tag: str = "",
+) -> Dict[str, Any]:
+    return {
+        "title": str(title or "").strip() or "证据说明",
+        "text": str(text or "").strip(),
+        "type": evidence_type,
+        "level": level,
+        "source": str(source or "").strip(),
+        "source_id": str(source_id or "").strip(),
+        "condition": str(condition or "").strip(),
+        "priority": priority,
+        "tag": str(tag or evidence_type).strip(),
+    }
+
+
+def _merge_evidence_items(*groups: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    merged: List[Dict[str, Any]] = []
+    seen = set()
+    for group in groups:
+        for item in group or []:
+            key = (
+                str(item.get("title") or "").strip(),
+                str(item.get("source") or "").strip(),
+                str(item.get("text") or "").strip(),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(item)
+    merged.sort(key=lambda item: (int(item.get("priority", 99)), str(item.get("title") or "").strip()))
+    return merged
+
+
+def _build_calculation_evidence(extraction_trace: dict, operator_trace: dict) -> List[Dict[str, Any]]:
+    params = (extraction_trace or {}).get("operator_parameters") or {}
+    calc = (operator_trace or {}).get("calculation") or {}
+    operator_name = str((operator_trace or {}).get("operator_name") or "").strip()
+    operator_reasoning = str((operator_trace or {}).get("operator_reasoning") or calc.get("operator_reasoning") or "").strip()
+
+    evidence: List[Dict[str, Any]] = []
+    if params:
+        param_parts = []
+        for key in ("region", "crop_type", "area", "area_unit", "yield_amount", "yield", "yield_unit", "fertilizer_type", "count"):
+            value = params.get(key)
+            if value not in (None, "", []):
+                param_parts.append(f"{key}={value}")
+        if param_parts:
+            evidence.append(
+                _make_evidence_item(
+                    title="参数识别依据",
+                    text="本次计算先从用户问题中提取出关键参数：" + "；".join(param_parts),
+                    evidence_type="parameter_source",
+                    level="medium",
+                    source="subagent_2a_extraction",
+                    source_id="calc_params",
+                    priority=10,
+                    tag="parameter",
+                )
+            )
+
+    if operator_name or operator_reasoning:
+        evidence.append(
+            _make_evidence_item(
+                title="算子选择依据",
+                text=operator_reasoning or f"当前问题进入“{operator_name}”算子执行路径。",
+                evidence_type="operator_rule",
+                level="medium",
+                source="operator_registry",
+                source_id=operator_name or "operator_selection",
+                priority=11,
+                tag="rule",
+            )
+        )
+
+    if calc.get("formula") or calc.get("description"):
+        evidence.append(
+            _make_evidence_item(
+                title="计算公式依据",
+                text=(str(calc.get("formula") or "").strip() or str(calc.get("description") or "").strip()),
+                evidence_type="operator_rule",
+                level="medium",
+                source="系统算子库",
+                source_id=f"{operator_name}_formula" if operator_name else "calc_formula",
+                priority=12,
+                tag="formula",
+            )
+        )
+
+    if calc.get("value") is not None and calc.get("unit"):
+        evidence.append(
+            _make_evidence_item(
+                title="计算结果说明",
+                text=f"当前算子输出结果为 {calc.get('value')} {calc.get('unit')}".strip(),
+                evidence_type="operator_rule",
+                level="medium",
+                source=operator_name or "系统算子库",
+                source_id="calc_result",
+                priority=13,
+                tag="result",
+            )
+        )
+
+    if not evidence:
+        evidence.append(
+            _make_evidence_item(
+                title="当前计算依据",
+                text="当前结果主要基于参数抽取与系统算子规则生成，暂未关联到高置信度来源证据。",
+                evidence_type="fallback",
+                level="weak",
+                source="system",
+                source_id="fallback_calc",
+                priority=95,
+                tag="fallback",
+            )
+        )
+    return evidence
 
 
 def _build_hybrid_graph_payload(
@@ -497,10 +625,12 @@ def chat():
                     ),
                 },
             ]
+            evidence_payload = _build_calculation_evidence(extraction, operator_trace)
             ontology_payload = build_ontology_payload(
                 user_message=user_message,
                 extraction_graph=extraction.get("graph"),
                 operator_parameters=extraction.get("operator_parameters"),
+                evidence_items=evidence_payload,
                 calculation=calculation_payload,
                 extraction_notes=extraction.get("notes") or "",
             )
@@ -508,7 +638,7 @@ def chat():
                 ontology_payload=ontology_payload,
                 response_text=response_text,
                 reasoning_chain=reasoning_chain,
-                evidence=[],
+                evidence=evidence_payload,
                 answer_blocks=answer_blocks,
             )
             stage_started_at = time.perf_counter()
@@ -632,7 +762,10 @@ def chat():
             }
 
             graph_payload = _build_hybrid_graph_payload(extraction, operator_trace, qa_trace)
-            evidence_payload = qa_trace.get("evidence") or []
+            evidence_payload = _merge_evidence_items(
+                _build_calculation_evidence(extraction, operator_trace),
+                qa_trace.get("evidence") or [],
+            )
             answer_blocks = [
                 {"type": "summary", "title": "综合结论", "content": response_text},
                 {
