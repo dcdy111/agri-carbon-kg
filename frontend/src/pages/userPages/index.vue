@@ -30,6 +30,7 @@
         <div class="user-info">
           <div class="user-name">{{ userCard.displayName }}</div>
           <div class="user-plan">{{ userCard.tierLabel }}</div>
+          <div class="user-plan-hint">{{ userPlanHint }}</div>
           <div class="user-quota" v-if="userCard.quotaLimit > 0">
             <div class="quota-bar">
               <div class="quota-fill" :style="{ width: quotaUsedPercent + '%' }"></div>
@@ -163,6 +164,7 @@ export default {
         quotaLimit: 0,
         quotaUsed: 0,
         llmTokensLeft: null,
+        tierKey: "FREE",
       },
     };
   },
@@ -183,6 +185,17 @@ export default {
       if (n >= 10000) return `${Math.round(n / 10000)} 万`;
       return String(n);
     },
+    userPlanHint() {
+      const tier = (this.userCard.tierKey || "FREE").toUpperCase();
+      const m = {
+        FREE: "基础试用与项目初筛",
+        PRO: "专业分析与报告导出",
+        ENTERPRISE: "企业协作与项目台账",
+        ENT: "企业协作与项目台账",
+        GOV: "区域看板与公众开放",
+      };
+      return m[tier] || "农业碳资产服务";
+    },
   },
   mounted() {
     this.updateUserRole();
@@ -193,7 +206,7 @@ export default {
   methods: {
     updateUserRole() { const role = Number(sessionStorage.getItem("user_role")); if (role !== this.user_role) this.user_role = role; },
     mapTierLabel(tier) {
-      const m = { FREE: "免费会员", PRO: "专业会员", GOV: "政务版" };
+      const m = { FREE: "免费版", PRO: "专业版", ENTERPRISE: "企业版", ENT: "企业版", GOV: "政务版" };
       return (tier && m[tier]) || tier || "会员";
     },
     async fetchUserMe() {
@@ -209,6 +222,7 @@ export default {
           quotaLimit: 0,
           quotaUsed: 0,
           llmTokensLeft: null,
+          tierKey: "FREE",
         };
         return;
       }
@@ -223,6 +237,7 @@ export default {
             quotaLimit: 0,
             quotaUsed: 0,
             llmTokensLeft: null,
+            tierKey: "FREE",
           };
           return;
         }
@@ -234,6 +249,7 @@ export default {
           quotaLimit: Number(q.dailyReportLimit) || 0,
           quotaUsed: Number(q.dailyReportUsed) || 0,
           llmTokensLeft: q.llmTokensLeft != null ? Number(q.llmTokensLeft) : null,
+          tierKey: d.tier || "FREE",
         };
       } catch (_) {
         this.userCard = {
@@ -242,6 +258,7 @@ export default {
           quotaLimit: 0,
           quotaUsed: 0,
           llmTokensLeft: null,
+          tierKey: "FREE",
         };
       }
     },
@@ -362,6 +379,13 @@ export default {
   color: #ffd93d;
   font-size: 11px;
   line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.user-plan-hint {
+  font-size: 10px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.62);
   margin-bottom: 8px;
 }
 
