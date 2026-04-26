@@ -456,7 +456,7 @@
 import * as echarts from 'echarts'
 import axios from 'axios'
 import { API_BASE, API_PATHS } from '@/config/api.js'
-import { adminAuthHeaders } from '@/utils/adminAuth.js'
+import { authHeaders } from '@/utils/authHeaders.js'
 import {
   deleteAgentSession,
   fetchAgentHistory,
@@ -711,7 +711,7 @@ export default {
       try {
         const token = sessionStorage.getItem('access_token')
         if (!token) return
-        const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, { headers: adminAuthHeaders() })
+        const { data: resp } = await axios.get(`${API_BASE}${API_PATHS.USER_ME}`, { headers: authHeaders() })
         if (resp.code !== 0 || !resp.data) return
         const d = resp.data
         this.meUserKey = this.buildUserKey(d)

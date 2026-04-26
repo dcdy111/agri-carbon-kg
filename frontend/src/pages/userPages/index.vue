@@ -157,7 +157,6 @@ export default {
       activeMenu: 'welcome',
       activeGroup: null,
       expandedGroups: { visual: true, compute: false, knowledge: false },
-      user_role: Number(sessionStorage.getItem("user_role")) || 1,
       userCard: {
         displayName: "加载中…",
         tierLabel: "",
@@ -198,13 +197,11 @@ export default {
     },
   },
   mounted() {
-    this.updateUserRole();
     this.checkActiveRoute();
     this.fetchUserMe();
   },
   watch: { '$route'() { this.checkActiveRoute(); } },
   methods: {
-    updateUserRole() { const role = Number(sessionStorage.getItem("user_role")); if (role !== this.user_role) this.user_role = role; },
     mapTierLabel(tier) {
       const m = { FREE: "免费版", PRO: "专业版", ENTERPRISE: "企业合作方案", ENT: "企业合作方案", GOV: "政务合作方案" };
       return (tier && m[tier]) || tier || "会员";
@@ -283,7 +280,7 @@ export default {
     toggleGroup(group) { this.expandedGroups[group] = !this.expandedGroups[group]; this.activeGroup = this.expandedGroups[group] ? group : null; },
     navigateTo(path) { this.$router.push(path); },
     logout() {
-      sessionStorage.removeItem("user_id"); sessionStorage.removeItem("user_role"); sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user_id"); sessionStorage.removeItem("token");
       sessionStorage.removeItem("access_token");
       sessionStorage.removeItem("username"); sessionStorage.removeItem("welcome-need-refresh");
       sessionStorage.removeItem("carbonSink-need-refresh"); sessionStorage.removeItem("carbonMap-need-refresh");

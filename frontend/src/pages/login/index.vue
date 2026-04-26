@@ -177,11 +177,6 @@ export default {
         sessionStorage.setItem("user_name", u.realname || u.account);
         sessionStorage.setItem("user_account", u.account);
 
-        const serverRole = Number(u.role);
-        const role = (serverRole === 0 || serverRole === 2) ? 0 : 1;
-        sessionStorage.setItem("user_role", role);
-
-        console.log("登录返回的 role =", u.role, "映射后的 =", role);
         console.log("即将跳转到用户首页: /userhome/welcome");
         window.location.href = '/#/userhome/welcome';
 
