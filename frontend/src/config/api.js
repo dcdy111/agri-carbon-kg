@@ -32,7 +32,10 @@
 function resolveApiBase() {
   const v = process.env.VUE_APP_API_BASE;
   if (v === "") {
-    return "";
+    if (typeof window !== "undefined" && window.location && window.location.hostname) {
+      return window.location.protocol + "//" + window.location.hostname + ":8888";
+    }
+    return "http://127.0.0.1:8888";
   }
   if (v != null && String(v).trim() !== "") {
     return String(v).trim().replace(/\/$/, "");
@@ -95,7 +98,11 @@ export const API_PATHS = {
   AGENT_SESSIONS: '/api/v1/agent/sessions',
   AGENT_SESSION_SAVE: '/api/v1/agent/session',
   AGENT_SESSION_DELETE: '/api/v1/agent/session/delete',
+  AGENT_OPERATORS: '/api/v1/agent/operators',
+  AGENT_CALCULATE: '/api/v1/agent/calculate',
   KNOWLEDGE_GRAPH_GENERATE: '/api/v1/knowledge/graph/generate',
+
+  OPERATOR_RECORDS: '/api/v1/operator-records',
 
   PORTAL_WELCOME_STATS: '/api/v1/portal/welcome-stats',
   PORTAL_CARBON_MAP: '/api/v1/portal/carbon-map',

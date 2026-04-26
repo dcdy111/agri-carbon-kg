@@ -10,6 +10,7 @@ from typing import Dict, Optional, List
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_squared_error
 
@@ -182,9 +183,6 @@ class AgriGHGXGBoostOperator(MLBaseOperator):
         Returns:
             MLModelResult: 训练结果
         """
-        if not XGBOOST_AVAILABLE:
-            raise ImportError("请安装xgboost: pip install xgboost")
-
         df = pd.read_csv(data_path)
         df = self._prepare_data(df)
 
@@ -195,13 +193,23 @@ class AgriGHGXGBoostOperator(MLBaseOperator):
             X, y, test_size=test_size, random_state=random_state
         )
 
-        self.model = xgb.XGBRegressor(
-            n_estimators=n_estimators,
-            max_depth=max_depth,
-            learning_rate=learning_rate,
-            objective='reg:squarederror',
-            random_state=random_state
-        )
+        if XGBOOST_AVAILABLE:
+            self.model = xgb.XGBRegressor(
+                n_estimators=n_estimators,
+                max_depth=max_depth,
+                learning_rate=learning_rate,
+                objective='reg:squarederror',
+                random_state=random_state
+            )
+            model_name = "XGBoost"
+        else:
+            self.model = GradientBoostingRegressor(
+                n_estimators=n_estimators,
+                max_depth=max_depth,
+                learning_rate=learning_rate,
+                random_state=random_state
+            )
+            model_name = "GradientBoostingFallback"
 
         self.model.fit(X_train, y_train)
 
@@ -213,7 +221,7 @@ class AgriGHGXGBoostOperator(MLBaseOperator):
 
         return MLModelResult(
             value=float(self.model.predict(X_test[:1])[0]) if len(X_test) > 0 else 0.0,
-            model_name="XGBoost",
+            model_name=model_name,
             r2_score=r2,
             mse=mse,
             feature_importance=importance,
@@ -275,12 +283,15 @@ class AgriGHGXGBoostOperator(MLBaseOperator):
             return
 
         model_path = self._default_model_path()
-        if model_path.exists():
-            self.load(str(model_path))
-            feature_count = getattr(self.model, "n_features_in_", None)
-            if feature_count == len(self.feature_cols):
-                return
-            self.model = None
+        if model_path.exists() and XGBOOST_AVAILABLE:
+            try:
+                self.load(str(model_path))
+                feature_count = getattr(self.model, "n_features_in_", None)
+                if feature_count == len(self.feature_cols):
+                    return
+                self.model = None
+            except Exception:
+                self.model = None
 
         data_path = self._default_data_path()
         if not data_path.exists():
@@ -304,8 +315,9 @@ class AgriGHGXGBoostOperator(MLBaseOperator):
             formula=f"XGBoost(Year={int(year)}, country={country}) -> 农业GHG排放量预测值",
             description=f"预测 {country} 在 {int(year)} 年的农业GHG排放量约为 {prediction:.3f} 千吨 CO2当量",
             reasoning=(
-                "已通过统一算子接口调用农业 GHG XGBoost 模型；优先加载本地 joblib 模型，"
-                "若模型缺失则使用 bundled 的 FAOSTAT 数据自动训练后预测。"
+                "已通过统一算子接口调用农业 GHG 预测算子；优先加载本地 XGBoost joblib 模型，"
+                "若运行环境缺少 xgboost 或模型不可用，则自动回退为基于 bundled FAOSTAT 数据训练的 "
+                "Gradient Boosting 预测模型。"
             ),
         )
 
@@ -333,6 +345,7 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
         super().__init__(model)
         self._model = None
         self._ts_data = None
+        self._ts_years = None
         self._loaded_country = None
 
     def _get_feature_columns(self) -> list:
@@ -364,8 +377,9 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
         """
         try:
             from statsmodels.tsa.statespace.sarimax import SARIMAX
+            statsmodels_available = True
         except ImportError:
-            raise ImportError("请安装statsmodels: pip install statsmodels")
+            statsmodels_available = False
 
         df = pd.read_csv(data_path)
         if country:
@@ -373,7 +387,28 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
         df = df.sort_values('Year')
 
         ts = df[self.target_col].values
+        years = df['Year'].values
         self._ts_data = ts
+        self._ts_years = years
+
+        if not statsmodels_available:
+            self.model = {
+                "mode": "trend_fallback",
+                "country": country,
+            }
+            fallback_value = self._predict_trend_fallback(steps=1)
+            return MLModelResult(
+                value=fallback_value,
+                model_name="TrendFallback",
+                r2_score=0.0,
+                mse=0.0,
+                feature_importance=None,
+                metadata={
+                    "train_samples": len(ts),
+                    "country": country,
+                    "fallback": True
+                }
+            )
 
         self._model = SARIMAX(
             ts,
@@ -418,6 +453,9 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
             raise ValueError("模型未加载，请先调用train()")
 
         steps = int(features.get('steps', 1))
+        if isinstance(self.model, dict) and self.model.get("mode") == "trend_fallback":
+            return self._predict_trend_fallback(steps=steps)
+
         forecast = self.model.forecast(steps=steps)
         return float(forecast[-1] if len(forecast) > 0 else 0.0)
 
@@ -433,6 +471,9 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
         """
         if self.model is None:
             raise ValueError("模型未加载，请先调用train()")
+
+        if isinstance(self.model, dict) and self.model.get("mode") == "trend_fallback":
+            return self._predict_trend_fallback(steps=steps)
 
         forecast = self.model.forecast(steps=steps)
         return float(forecast[-1] if len(forecast) > 0 else 0.0)
@@ -451,6 +492,21 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
         self.train(str(data_path), country=normalized_country)
         self._loaded_country = normalized_country
 
+    def _predict_trend_fallback(self, steps: int) -> float:
+        if self._ts_data is None or len(self._ts_data) == 0:
+            return 0.0
+        if self._ts_years is None or len(self._ts_years) != len(self._ts_data):
+            return float(self._ts_data[-1])
+        if len(self._ts_data) < 2:
+            return float(self._ts_data[-1])
+
+        x = np.asarray(self._ts_years[-10:], dtype=float)
+        y = np.asarray(self._ts_data[-10:], dtype=float)
+        slope, intercept = np.polyfit(x, y, 1)
+        target_year = float(self._ts_years[-1] + max(steps, 1))
+        prediction = slope * target_year + intercept
+        return float(max(prediction, 0.0))
+
     def calculate(self, **kwargs) -> CalculationResult:
         country = kwargs.get("country", kwargs.get("国家"))
         steps = int(kwargs.get("steps", kwargs.get("预测步数", 1)))
@@ -465,5 +521,8 @@ class AgriGHGSARIMAOperator(MLBaseOperator):
             unit="千吨 CO2当量",
             formula=f"SARIMA(steps={steps}, country={country or 'global'}) -> 未来农业GHG排放量预测值",
             description=f"预测未来第 {steps} 年 {scope}农业GHG排放量约为 {prediction:.3f} 千吨 CO2当量",
-            reasoning="SARIMA 算子当前使用 bundled 历史序列数据按需训练，并在统一接口内直接返回预测结果。",
+            reasoning=(
+                "SARIMA 算子优先使用 statsmodels 进行时序建模；若运行环境缺少 statsmodels，"
+                "则自动退回为基于最近历史年份序列的线性趋势预测。"
+            ),
         )

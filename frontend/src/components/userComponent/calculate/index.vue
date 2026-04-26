@@ -1,900 +1,1131 @@
 <template>
-  <div class="calculate-page">
-
-    <!-- ========= 公式说明卡片 ========= -->
-    <el-card class="formula-card">
-      <div class="formula-title">农田碳效计算公式说明</div>
-
-      <div class="formula-box">
-        <p><b>碳排放大于碳吸收的系统为碳源，反之为碳汇。</b></p>
-
+  <div class="operator-page">
+    <section class="hero-panel">
+      <div>
+        <div class="hero-eyebrow">统一算子计算工作台</div>
+        <h1>把 Agent 已接入的算子，集中放到手动计算页面</h1>
         <p>
-          <b>碳排放（系数法，李波等 2011 六源）：</b>
-          Et = Gf·δ<sub>f</sub> + Gp·δ<sub>p</sub> + Ge·δ<sub>e</sub> + Gs·δ<sub>s</sub> + Am·δ<sub>m</sub> + Gi·δ<sub>i</sub>
-          （单位：kg C）
-        </p>
-
-        <p><b>参数说明：</b></p>
-        <p>
-          Gf：化肥(kg)；Gp：农药(kg)；Ge：农膜(kg)；Gs：农用柴油(kg)；
-          Am：农作物播种面积(hm²)；Gi：灌溉面积(hm²)。机械能耗以柴油为主纳入 Gs，不再单列机械动力。
-        </p>
-
-        <p>
-          <b>排放系数 δ（kg C 与活动水平单位之比）：</b>
-          δ<sub>f</sub>=0.8956，δ<sub>p</sub>=4.9341，δ<sub>e</sub>=5.18，δ<sub>s</sub>=0.5927，
-          δ<sub>m</sub>=16.47，δ<sub>i</sub>=20.476（灌溉已按火电比例修正）。
-        </p>
-
-        <p>农作物大气固碳计算公式：Ct = Σ(Cf · Yw / Hi)</p>
-        <p>Cf：碳吸收率；Yw：经济产量；Hi：经济系数</p>
-
-        <p>净碳汇计算公式：Nt = Ct - Et</p>
-        <p>Nt：净碳汇；Ct：碳吸收量；Et：碳排放量。</p>
-
-        <p>
-          碳排放强度、碳吸收强度及净碳汇强度 =
-          碳排放量 / 耕地面积、碳吸收量 / 耕地面积、净碳汇量 / 耕地面积。
+          左侧切换算子，中间填写参数，右侧查看结果；每次计算会自动写入当前登录用户的 MySQL 计算记录，不影响现有 AI Agent 对话模块。
         </p>
       </div>
-
-      <!-- ======= 经济系数表 ======= -->
-      <div class="coeff-table-container">
-        <h3>农作物碳吸收率与经济系数表</h3>
-        <table class="coeff-table">
-          <tbody>
-            <tr>
-              <th></th>
-              <th>蔬菜</th>
-              <th>水稻</th>
-              <th>小麦</th>
-              <th>玉米</th>
-              <th>薯类</th>
-              <th>大豆</th>
-              <th>花生</th>
-              <th>油菜</th>
-            </tr>
-            <tr>
-              <th>经济系数</th>
-              <td>0.600</td><td>0.450</td><td>0.400</td><td>0.400</td>
-              <td>0.700</td><td>0.340</td><td>0.430</td><td>0.250</td>
-            </tr>
-            <tr>
-              <th>碳吸收率</th>
-              <td>0.450</td><td>0.414</td><td>0.485</td><td>0.471</td>
-              <td>0.423</td><td>0.450</td><td>0.450</td><td>0.450</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-value">{{ operators.length }}</span>
+          <span class="stat-label">可用算子</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ historyTotal }}</span>
+          <span class="stat-label">我的记录</span>
+        </div>
       </div>
-    </el-card>
+    </section>
 
-    <!-- ========= 搜索 + 三按钮 ========= -->
-    <div class="action-bar">
-      <el-input
-        v-model="input"
-        placeholder="请输入农作物名称"
-        class="search-box"
-      >
-        <el-button slot="append" class="btn-green-1" @click="mohuSearch">
-          查询
-        </el-button>
-      </el-input>
+    <section class="main-grid">
+      <aside class="operator-sidebar">
+        <div class="sidebar-top">
+          <div class="panel-title">算子导航</div>
+          <el-input
+            v-model="operatorSearch"
+            size="small"
+            clearable
+            placeholder="搜索算子名称"
+            prefix-icon="el-icon-search"
+          />
+        </div>
 
-      <div class="btn-area">
-        <el-button class="btn-green-1" @click="dialogFormVisible1 = true">农作物碳汇计算</el-button>
-        <el-button class="btn-green-2" @click="dialogFormVisible2 = true">畜禽养殖碳排放计算</el-button>
-        <el-button class="btn-green-3" @click="dialogFormVisible3 = true">区域农田 CO₂ 排放预测</el-button>
+        <div v-loading="loadingOperators" class="operator-groups">
+          <div
+            v-for="group in groupedOperators"
+            :key="group.name"
+            class="operator-group"
+          >
+            <div class="group-name">{{ group.name }}</div>
+            <button
+              v-for="item in group.items"
+              :key="item.name"
+              :class="['operator-item', { active: selectedOperator && selectedOperator.name === item.name }]"
+              @click="selectOperator(item)"
+            >
+              <span class="operator-item-name">{{ item.name }}</span>
+              <span class="operator-item-desc">{{ item.shortDescription }}</span>
+            </button>
+          </div>
+
+          <el-empty
+            v-if="!loadingOperators && groupedOperators.length === 0"
+            description="没有匹配的算子"
+            :image-size="72"
+          />
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <div class="workspace-grid">
+          <el-card class="workspace-card form-card" shadow="never">
+            <div slot="header" class="card-header">
+              <div>
+                <div class="panel-title">参数输入</div>
+                <div class="panel-subtitle">
+                  {{ selectedOperator ? selectedOperator.description : '请选择左侧算子' }}
+                  <span v-if="editingRecordId" class="editing-inline">当前正在更新第 {{ editingRecordId }} 条记录</span>
+                </div>
+              </div>
+              <el-tag v-if="selectedOperator" size="small" type="success">{{ selectedOperator.category }}</el-tag>
+            </div>
+
+            <div v-if="selectedOperator">
+              <div class="operator-meta">
+                <div class="meta-chip">
+                  <span>算子</span>
+                  <strong>{{ selectedOperator.name }}</strong>
+                </div>
+                <div class="meta-chip">
+                  <span>参数数</span>
+                  <strong>{{ selectedOperator.parameters.length }}</strong>
+                </div>
+              </div>
+
+              <el-form label-position="top" class="dynamic-form">
+                <el-form-item
+                  v-for="field in selectedOperator.parameters"
+                  :key="field.name"
+                  :label="field.label"
+                  :required="field.required"
+                >
+                  <el-select
+                    v-if="field.component === 'select'"
+                    v-model="formValues[field.name]"
+                    filterable
+                    clearable
+                    placeholder="请选择"
+                    class="full-width"
+                  >
+                    <el-option
+                      v-for="option in field.options"
+                      :key="option"
+                      :label="option"
+                      :value="option"
+                    />
+                  </el-select>
+
+                  <el-switch
+                    v-else-if="field.component === 'switch'"
+                    v-model="formValues[field.name]"
+                    active-text="是"
+                    inactive-text="否"
+                  />
+
+                  <el-input-number
+                    v-else-if="field.component === 'number'"
+                    v-model="formValues[field.name]"
+                    :precision="field.type === 'integer' ? 0 : 4"
+                    :step="field.type === 'integer' ? 1 : 0.1"
+                    controls-position="right"
+                    class="full-width"
+                  />
+
+                  <el-input
+                    v-else
+                    v-model="formValues[field.name]"
+                    clearable
+                    :placeholder="field.placeholder"
+                  />
+
+                  <div class="field-desc">{{ field.description }}</div>
+                </el-form-item>
+              </el-form>
+
+              <div class="form-actions">
+                <el-button v-if="editingRecordId" @click="cancelEditingRecord">退出记录编辑</el-button>
+                <el-button @click="resetCurrentForm">重置参数</el-button>
+                <el-button type="primary" :loading="calculating" @click="calculateOperator">
+                  {{ calculating ? '计算中...' : (editingRecordId ? '重算并更新记录' : '执行计算并写入记录') }}
+                </el-button>
+              </div>
+            </div>
+
+            <el-empty
+              v-else
+              description="等待加载算子"
+              :image-size="88"
+            />
+          </el-card>
+
+          <el-card class="workspace-card result-card" shadow="never">
+            <div slot="header" class="card-header">
+              <div>
+                <div class="panel-title">结果面板</div>
+                <div class="panel-subtitle">显示本次算子执行结果、公式与解释</div>
+              </div>
+              <el-tag v-if="resultData" size="small" type="warning">已自动入库</el-tag>
+            </div>
+
+            <div v-if="resultData" class="result-body">
+              <div class="result-value-row">
+                <span class="result-value">{{ formatNumber(resultData.value) }}</span>
+                <span class="result-unit">{{ resultData.unit || '-' }}</span>
+              </div>
+              <div class="result-summary">{{ resultData.description || '暂无描述' }}</div>
+
+              <div class="result-block">
+                <div class="result-block-title">公式/过程</div>
+                <pre class="result-pre">{{ resultData.formula || '暂无公式说明' }}</pre>
+              </div>
+
+              <div class="result-block">
+                <div class="result-block-title">依据/解释</div>
+                <div class="result-text">{{ resultData.reasoning || '暂无依据说明' }}</div>
+              </div>
+            </div>
+
+            <el-empty
+              v-else
+              description="执行算子后将在这里展示结果"
+              :image-size="88"
+            />
+          </el-card>
+        </div>
+
+        <el-card class="history-card" shadow="never">
+          <div slot="header" class="card-header">
+            <div>
+              <div class="panel-title">我的计算记录</div>
+              <div class="panel-subtitle">仅展示当前登录用户的手动算子计算记录</div>
+            </div>
+            <div class="history-actions">
+              <el-input
+                v-model="historyKeyword"
+                size="small"
+                clearable
+                placeholder="按算子名称筛选"
+                class="history-search"
+                @keyup.enter.native="loadHistory(1)"
+              />
+              <el-button size="small" @click="loadHistory(1)">查询</el-button>
+            </div>
+          </div>
+
+          <el-table
+            v-loading="loadingHistory"
+            :data="historyList"
+            border
+            stripe
+            class="history-table"
+            :cell-style="{ verticalAlign: 'top' }"
+          >
+            <el-table-column label="时间" min-width="132">
+              <template slot-scope="scope">
+                {{ formatDate(scope.row.createdAt) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="operatorName" label="算子" min-width="132" />
+            <el-table-column prop="category" label="分类" min-width="96" />
+            <el-table-column label="结果" min-width="132">
+              <template slot-scope="scope">
+                {{ formatNumber(scope.row.resultValue) }} {{ scope.row.resultUnit || '' }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="summary" label="摘要" min-width="180" />
+            <el-table-column label="操作" min-width="128">
+              <template slot-scope="scope">
+                <el-button type="text" @click="showRecordDetail(scope.row)">详情</el-button>
+                <el-button type="text" @click="loadRecordForEdit(scope.row)">编辑</el-button>
+                <el-button type="text" class="danger-text" @click="deleteRecord(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+
+          <div class="history-pagination">
+            <el-pagination
+              background
+              layout="prev, pager, next, total"
+              :current-page.sync="historyPage"
+              :page-size="historySize"
+              :total="historyTotal"
+              @current-change="loadHistory"
+            />
+          </div>
+        </el-card>
       </div>
-    </div>
+    </section>
 
-    <!-- ========= 列表显示（已修复乱码）========= -->
-    <el-card class="table-card">
-      <el-table :data="listData" stripe border class="data-table">
-        <el-table-column fixed label="#" width="70" prop="cropId" />
-        <el-table-column label="农作物名" width="120" prop="cropName" />
-        <el-table-column label="月份" width="100" prop="month" />
-        <el-table-column label="碳排放强度(千克/公顷)" width="180" prop="emissionIntensity" />
-        <el-table-column label="碳吸收强度(千克/公顷)" width="180" prop="absorptionIntensity" />
-        <el-table-column label="净碳汇强度(千克/公顷)" width="180" prop="carbonSink" />
+    <el-dialog
+      title="计算记录详情"
+      :visible.sync="detailDialogVisible"
+      width="720px"
+    >
+      <div v-if="detailRecord" class="detail-dialog">
+        <div class="detail-line"><strong>算子：</strong>{{ detailRecord.operatorName }}</div>
+        <div class="detail-line"><strong>分类：</strong>{{ detailRecord.category || '-' }}</div>
+        <div class="detail-line"><strong>时间：</strong>{{ formatDate(detailRecord.createdAt) }}</div>
+        <div class="detail-line"><strong>结果：</strong>{{ formatNumber(detailRecord.resultValue) }} {{ detailRecord.resultUnit || '' }}</div>
 
-        <el-table-column fixed="right" label="操作" width="240">
-          <template slot-scope="scope">
-            <el-button size="mini" type="primary" @click="dialogFormVisible = true; handleEdit(scope.$index, scope.row)">
-              新数据分析
-            </el-button>
-            <el-button size="mini" type="danger" plain @click="deletes(scope.row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div class="detail-section">
+          <div class="detail-title">输入参数</div>
+          <pre class="result-pre">{{ prettyJson(detailRecord.inputParamsJson) }}</pre>
+        </div>
 
-      <div class="pagination">
-        <el-button size="mini" @click="upt">上一页</el-button>
-        <el-button size="mini" @click="next">下一页</el-button>
+        <div class="detail-section">
+          <div class="detail-title">公式</div>
+          <pre class="result-pre">{{ detailRecord.resultFormula || '暂无公式说明' }}</pre>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-title">结果描述</div>
+          <div class="result-text">{{ detailRecord.resultDescription || '-' }}</div>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-title">依据解释</div>
+          <div class="result-text">{{ detailRecord.resultReasoning || '-' }}</div>
+        </div>
       </div>
-    </el-card>
-
-    <!-- ================= 弹窗部分：原来的四个弹窗全加回来 ================= -->
-
-    <!-- 更新碳汇数据 -->
-    <el-dialog title="更新碳汇数据" :visible.sync="dialogFormVisible">
-      <el-form :model="up" ref="up">
-        <el-form-item label=" " :label-width="formLabelWidth">
-          <el-input v-model="up.cropId" autocomplete="off" disabled />
-        </el-form-item>
-        <el-form-item label="农作物名称" :label-width="formLabelWidth">
-          <el-input v-model="up.cropName" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="月份" :label-width="formLabelWidth">
-          <el-input v-model="up.month" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="化肥使用量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="up.fertilizer" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农药使用量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="up.pesticide" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物播种面积(公顷)" :label-width="formLabelWidth">
-          <el-input v-model="up.area" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农业灌溉面积(公顷)" :label-width="formLabelWidth">
-          <el-input v-model="up.irrigate" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农膜使用量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="up.film" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农业机械总动力(千瓦)" :label-width="formLabelWidth">
-          <el-input v-model="up.Wm" autocomplete="off" />
-          <span class="field-hint">不参与本式加总，机械碳排放入柴油项</span>
-        </el-form-item>
-        <el-form-item label="农用柴油使用量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="up.Gs" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物经济系数" :label-width="formLabelWidth">
-          <el-input v-model="up.coefficient" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物碳吸收率" :label-width="formLabelWidth">
-          <el-input v-model="up.absorption" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物经济产量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="up.output" autocomplete="off" />
-        </el-form-item>
-      </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible = false">取 消</el-button>
-        <el-button type="primary" @click="updates">提交</el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 农作物碳汇计算 -->
-    <el-dialog title="输入计算参数" :visible.sync="dialogFormVisible1">
-      <el-form :model="add" ref="add">
-        <el-form-item label="农作物名称" :label-width="formLabelWidth">
-          <el-input v-model="add.cropName" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="月份" :label-width="formLabelWidth">
-          <el-input v-model="add.month" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="化肥使用量(kg)" :label-width="formLabelWidth">
-          <el-input v-model="add.fertilizer" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农药使用量(kg)" :label-width="formLabelWidth">
-          <el-input v-model="add.pesticide" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物播种面积(hm²)" :label-width="formLabelWidth">
-          <el-input v-model="add.area" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="灌溉面积(hm²)" :label-width="formLabelWidth">
-          <el-input v-model="add.irrigate" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农膜使用量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="add.film" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="机械总动力(kW)" :label-width="formLabelWidth">
-          <el-input v-model="add.Wm" autocomplete="off" />
-          <span class="field-hint">不参与本式加总</span>
-        </el-form-item>
-        <el-form-item label="农用柴油使用量(千克)" :label-width="formLabelWidth">
-          <el-input v-model="add.Gs" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物经济系数" :label-width="formLabelWidth">
-          <el-input v-model="add.coefficient" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物碳吸收率" :label-width="formLabelWidth">
-          <el-input v-model="add.absorption" autocomplete="off" />
-        </el-form-item>
-        <el-form-item label="农作物经济产量(kg)" :label-width="formLabelWidth">
-          <el-input v-model="add.output" autocomplete="off" />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible1 = false">取 消</el-button>
-        <el-button type="primary" @click="submitf">提交</el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 畜禽养殖碳排放计算 -->
-    <el-dialog title="畜禽养殖碳排放计算" :visible.sync="dialogFormVisible2" width="50%">
-      <el-form :model="livestock" label-width="150px" ref="livestock">
-        <el-form-item label="养殖用地面积(公顷)">
-          <el-input v-model="livestock.area" type="number" placeholder="请输入养殖用地面积" />
-        </el-form-item>
-        <el-form-item label="猪的数量(头)">
-          <el-input v-model="livestock.pig" type="number" placeholder="请输入猪的养殖数量" />
-        </el-form-item>
-        <el-form-item label="牛的数量(头)">
-          <el-input v-model="livestock.cattle" type="number" placeholder="请输入牛的养殖数量" />
-        </el-form-item>
-        <el-form-item label="羊的数量(头)">
-          <el-input v-model="livestock.sheep" type="number" placeholder="请输入羊的养殖数量" />
-        </el-form-item>
-        <el-form-item label="驴的数量(头)">
-          <el-input v-model="livestock.donkey" type="number" placeholder="请输入驴的养殖数量" />
-        </el-form-item>
-        <el-form-item label="家禽的数量(只)">
-          <el-input v-model="livestock.poultry" type="number" placeholder="请输入家禽的养殖数量" />
-        </el-form-item>
-        <el-divider></el-divider>
-        <el-form-item label="总碳排放量">
-          <el-tag size="large" type="danger">
-            {{ livestockResult.totalEmissions.toFixed(3) }} tC/年
-          </el-tag>
-        </el-form-item>
-        <el-form-item label="碳排放因子" v-if="livestock.area > 0">
-          <el-tag size="large" type="warning">
-            {{ livestockResult.emissionFactor.toFixed(3) }} tC/公顷/年
-          </el-tag>
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible2 = false">取 消</el-button>
-        <el-button type="primary" @click="calculateLivestock">计 算</el-button>
-        <el-button type="success" @click="resetLivestock">重 置</el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 区域农田 CO2 排放预测 -->
-    <el-dialog title="区域农田CO2排放量预测" :visible.sync="dialogFormVisible3" width="60%">
-      <el-form :model="regionPrediction" label-width="180px" ref="regionPrediction">
-        <el-form-item label="预测方法">
-          <el-radio-group v-model="regionPrediction.predictionMethod">
-            <el-radio label="empirical">经验线性（兼容旧版）</el-radio>
-            <el-radio label="ml">CatBoost 机器学习</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="省">
-          <el-input v-model="regionPrediction.province" placeholder="请输入省份，如：河南省" />
-        </el-form-item>
-        <el-form-item label="市">
-          <el-input v-model="regionPrediction.city" placeholder="请输入城市，如：郑州市" />
-        </el-form-item>
-        <el-form-item label="县">
-          <el-input v-model="regionPrediction.county" placeholder="请输入县/区，如：登封市" />
-        </el-form-item>
-
-        <el-divider>播种面积数据（千公顷）</el-divider>
-        <el-form-item label="农田农作物总播种面积">
-          <el-input v-model="regionPrediction.totalArea" type="number" placeholder="单位：千公顷" />
-        </el-form-item>
-        <el-form-item label="小麦播种面积">
-          <el-input v-model="regionPrediction.wheatArea" type="number" placeholder="单位：千公顷" />
-        </el-form-item>
-        <el-form-item label="玉米播种面积">
-          <el-input v-model="regionPrediction.cornArea" type="number" placeholder="单位：千公顷" />
-        </el-form-item>
-        <el-form-item label="稻谷播种面积">
-          <el-input v-model="regionPrediction.riceArea" type="number" placeholder="单位：千公顷" />
-        </el-form-item>
-        <el-form-item label="大豆播种面积">
-          <el-input v-model="regionPrediction.soybeanArea" type="number" placeholder="单位：千公顷" />
-        </el-form-item>
-
-        <el-divider>产量数据（万吨）</el-divider>
-        <el-form-item label="小麦产量">
-          <el-input v-model="regionPrediction.wheatYield" type="number" placeholder="单位：万吨" />
-        </el-form-item>
-        <el-form-item label="玉米产量">
-          <el-input v-model="regionPrediction.cornYield" type="number" placeholder="单位：万吨" />
-        </el-form-item>
-        <el-form-item label="大豆产量">
-          <el-input v-model="regionPrediction.soybeanYield" type="number" placeholder="单位：万吨" />
-        </el-form-item>
-        <el-form-item label="稻谷产量">
-          <el-input v-model="regionPrediction.riceYield" type="number" placeholder="单位：万吨" />
-        </el-form-item>
-
-        <el-divider v-if="co2PredictionResult.emission > 0"></el-divider>
-        <el-form-item label="预测CO2排放量" v-if="co2PredictionResult.emission > 0">
-          <el-tag size="large" type="danger">
-            {{ co2PredictionResult.emission.toFixed(2) }} {{ co2PredictionResult.unit }}
-          </el-tag>
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogFormVisible3 = false">取 消</el-button>
-        <el-button type="primary" @click="predictCO2Emission" :loading="co2PredictionResult.loading">
-          {{ co2PredictionResult.loading ? '预测中...' : '开始预测' }}
-        </el-button>
-        <el-button type="success" @click="resetRegionPrediction">重 置</el-button>
+        <el-button @click="detailDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="loadRecordForEdit(detailRecord)">载入到表单并更新</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import axios from 'axios';
-import { API_BASE, API_PATHS } from '@/config/api.js';
+import axios from 'axios'
+import { API_BASE, API_PATHS } from '@/config/api.js'
 
-import "@/assets/css/login.css";
-import "@/assets/css/goods.css";
+const FIELD_LABELS = {
+  crop_type: '作物类型',
+  yield_kg: '作物产量（kg）',
+  fertilizer_type: '化肥类型',
+  amount_kg: '使用量（kg）',
+  area_mu: '面积（亩）',
+  pesticide_cost: '农药费用（元）',
+  pesticide_amount: '农药使用量（kg）',
+  yield_per_mu: '单位面积产量（kg/亩）',
+  fertilizer_amount: '化肥使用量（kg/亩）',
+  livestock_type: '牲畜类型',
+  count: '数量',
+  include_enteric: '计入肠发酵',
+  include_manure: '计入粪便管理',
+  area_ha: '面积（公顷）',
+  days: '淹水天数',
+  water_type: '水分管理方式',
+  land_type: '耕地类型',
+  region: '区域',
+  carbon_sink: '碳汇量',
+  carbon_emission: '碳排放量',
+  unit: '单位',
+  carbon_amount: '碳量',
+  source_unit: '原始单位',
+  grain_yield: '籽粒产量（kg）',
+  burning_ratio: '焚烧比例',
+  soil_type: '土壤类型',
+  soc_content: 'SOC 含量（%）',
+  bulk_density: '土壤容重（g/cm³）',
+  soil_depth: '土层深度（cm）',
+  years: '持续年数',
+  country: '国家名称',
+  year: '预测年份',
+  steps: '预测步数'
+}
+
 export default {
-  name: "calculatePages",
+  name: 'CalculateOperatorWorkbench',
   data() {
-                return {
-                    info:[],
-                    add:{
-                        cropName:'小麦',
-                        month:'3月份' ,
-                        fertilizer:'',
-                        pesticide:'',
-                        area:'',
-                        irrigate:'',
-                        film:'',
-                        Wm:'',
-                        Gs:'',
-                        coefficient:'0.400',
-                        absorption:'0.485',
-                        output:'',
-                    },
-                    up:{
-                        cropName:'小麦',
-                        month:'4月份' ,
-                        fertilizer:'',
-                        pesticide:'',
-                        area:'',
-                        irrigate:'',
-                        film:'',
-                        Wm:'',
-                        Gs:'',
-                        coefficient:'0.400',
-                        absorption:'0.485',
-                        output:'',
-                    },
-                    listData:[],
-                    calData:{
-                        cropName:'',
-                        month:'' ,
-                        emissionIntensity:0,
-                        absorptionIntensity:0,
-                        carbonSink:0
-                    },
-                    emiAdd:0,
-                    absAdd:0,
-                    carAdd:0,
-                    updata:'',
-                    input:'',
-                    cropId:'',
-                    tableData:{},
-                    dialogFormTitle: "",
-                    dialogFormVisible: false,
-                    dialogFormVisible1: false,
-                    dialogFormVisible2: false,
-                    dialogFormVisible3: false,
-                    formLabelWidth: '120px',
-                    // 畜禽养殖数据
-                    livestock: {
-                        area: 0,
-                        pig: 0,
-                        cattle: 0,
-                        sheep: 0,
-                        donkey: 0,
-                        poultry: 0
-                    },
-                    // 区域农田CO2预测数据
-                    regionPrediction: {
-                        predictionMethod: 'empirical',
-                        province: '',
-                        city: '',
-                        county: '',
-                        totalArea: 0,
-                        wheatArea: 0,
-                        cornArea: 0,
-                        riceArea: 0,
-                        soybeanArea: 0,
-                        wheatYield: 0,
-                        cornYield: 0,
-                        soybeanYield: 0,
-                        riceYield: 0
-                    },
-                    // CO2预测结果
-                    co2PredictionResult: {
-                        emission: 0,
-                        unit: '',
-                        loading: false
-                    },
-                    // 畜禽碳排放系数 (tC/头/年 or tC/只/年)
-                    livestockCoefficients: {
-                        pig: 0.082,      // 猪
-                        cattle: 0.796,   // 牛
-                        sheep: 0.075,    // 羊
-                        donkey: 0.037,   // 驴
-                        poultry: 0.00395 // 家禽
-                    },
-                    // 畜禽计算结果
-                    livestockResult: {
-                        totalEmissions: 0,
-                        emissionFactor: 0
-                    },
-                    tableDatas: {
-                        // listdata:[],
-                        formdata:{},
-                        num:0,
-                        total:'',
-                        size:6,
-                        page:0
-                    },
-                    result:{
-                        cropName:'',
-                        month:'' ,
-                        emissionIntensity:0,
-                        absorptionIntensity:0,
-                        carbonSink:0
-                    },
-                }
-            },
-            created(){
-                this.getAll();  // 页面加载时自动获取碳汇数据
-            },
-            methods: {
-                /** 种植业碳排放 Et（kg C）：后端李波(2011) 六源系数法 */
-                async fetchPlantingEtKgCFromApi (row) {
-                    const body = {
-                        fertilizerKg: Number(row.fertilizer) || 0,
-                        pesticideKg: Number(row.pesticide) || 0,
-                        filmKg: Number(row.film) || 0,
-                        dieselKg: Number(row.Gs) || 0,
-                        sowingAreaHa: Number(row.area) || 0,
-                        irrigationAreaHa: Number(row.irrigate) || 0
-                    };
-                    const res = await axios.post(
-                        `${API_BASE}${API_PATHS.OPERATOR_PLANTING_COEFFICIENT}`,
-                        body
-                    );
-                    const d = res.data;
-                    if (!d || d.success === false) {
-                        throw new Error((d && d.message) || '系数法计算失败');
-                    }
-                    return Number(d.emissionKgC);
-                },
-                resetForm(formName){
-                    // 添加安全检查，避免ref不存在时报错
-                    if (this.$refs[formName]) {
-                        this.$refs[formName].resetFields();
-                    }
-                },
-                getAll(){
-                this.tableDatas.page =(this.tableDatas.num)*(this.tableDatas.size),
-                    console.log(this.tableDatas.num);
-                axios.get(`${API_BASE}${API_PATHS.CROP_PAGES}?num=${this.tableDatas.page}&size=${this.tableDatas.size}`)
-                    .then(res=>{
-                    console.log(res.data.records);
-                    this.listData=res.data.records;
-                    this.tableDatas.total=res.data.total;
-                    }).catch(err => {
-                        console.error(err);
-                        alert('加载列表失败：' + (err.response?.data?.message || err.message || '网络错误'));
-                    });
-                },
-                next(){
-                    if(this.tableDatas.num<this.tableDatas.total-1){
-                        this.tableDatas.num++;
-                    }else
-                        alert("已经是最后一页了")
-                    this.getAll();
-                },
-                upt(){
-                    if(this.tableDatas.page>0){
-                        this.tableDatas.num--;
-                    }else{
-                        alert("已经是第一页了")
-                    }
-                    this.getAll();
-                },
-                handleEdit(index, row) {
-                    axios.get(`${API_BASE}${API_PATHS.CROP_SELECT_ID}?id=${row.cropId}`).then(rel => {
-                        this.up = rel.data || {};
-                    }).catch(err => {
-                        console.error(err);
-                        alert('加载记录失败：' + (err.response?.data?.message || err.message || '网络错误'));
-                    });
-                },
-                async submitf() {
-                    this.result.cropName=this.add.cropName;
-                    this.result.month=this.add.month;
-                    const coef = parseFloat(this.add.coefficient);
-                    if (!coef) {
-                        alert('农作物经济系数不能为 0');
-                        return;
-                    }
-                    try {
-                        this.result.emissionIntensity = await this.fetchPlantingEtKgCFromApi(this.add);
-                    } catch (e) {
-                        console.error(e);
-                        alert('碳排放（系数法）计算失败：' + (e.message || '网络错误'));
-                        return;
-                    }
-                    this.result.absorptionIntensity=Number(this.add.output)*Number(this.add.absorption)/coef;
-                    this.result.carbonSink=this.result.absorptionIntensity-this.result.emissionIntensity;
-                    if (!Number.isFinite(this.result.emissionIntensity) || !Number.isFinite(this.result.absorptionIntensity) || !Number.isFinite(this.result.carbonSink)) {
-                        alert('计算结果无效，请检查化肥、面积、产量等是否为有效数字');
-                        return;
-                    }
-                    console.log(this.add);
-                    console.log(this.result);
-                    axios.post(`${API_BASE}${API_PATHS.CROP_SAVE}`, this.result).then(rel => {
-                        const data = rel.data;
-                        if (data && data.ok === false) {
-                            alert(data.message || '保存失败');
-                            return;
-                        }
-                        alert('Et(kg C)=' + this.result.emissionIntensity + '；Ct=' + this.result.absorptionIntensity + '；净碳汇=' + this.result.carbonSink + '（Et 由后端李波2011六源接口计算）');
-                        this.dialogFormVisible1=false;
-                        this.getAll();
-                        this.resetForm('result');
-                        this.resetForm('add');
-                    }).catch(err => {
-                        console.error(err);
-                        alert('保存失败：' + (err.response?.data?.message || err.message || '网络错误'));
-                    });
-                },
-                async updates() {
-                    const coefUp = parseFloat(this.up.coefficient);
-                    if (!coefUp) {
-                        alert('农作物经济系数不能为 0');
-                        return;
-                    }
-                    this.result.cropName=this.up.cropName;
-                    this.result.month=this.up.month;
-                    try {
-                        this.result.emissionIntensity = await this.fetchPlantingEtKgCFromApi(this.up);
-                    } catch (e) {
-                        console.error(e);
-                        alert('碳排放（系数法）计算失败：' + (e.message || '网络错误'));
-                        return;
-                    }
-                    this.result.absorptionIntensity=Number(this.up.output)*Number(this.up.absorption)/coefUp;
-                    this.result.carbonSink=this.result.absorptionIntensity-this.result.emissionIntensity;
-                    if (!Number.isFinite(this.result.emissionIntensity) || !Number.isFinite(this.result.absorptionIntensity) || !Number.isFinite(this.result.carbonSink)) {
-                        alert('计算结果无效，请检查输入是否为有效数字');
-                        return;
-                    }
-                    console.log(this.up);
-                    console.log(this.result);
-                    try {
-                        const rel = await axios.get(`${API_BASE}${API_PATHS.CROP_SELECT_ID}?id=${this.up.cropId}`);
-                        this.calData = rel.data || {};
-                        this.emiAdd=this.result.emissionIntensity-this.calData.emissionIntensity;
-                        this.absAdd=this.result.absorptionIntensity-this.calData.absorptionIntensity;
-                        this.carAdd=this.result.carbonSink-this.calData.carbonSink;
-                        const payload = {
-                            cropId: Number(this.up.cropId),
-                            cropName: this.up.cropName,
-                            month: this.up.month,
-                            fertilizer: Number(this.up.fertilizer) || 0,
-                            pesticide: Number(this.up.pesticide) || 0,
-                            area: Number(this.up.area) || 0,
-                            irrigate: Number(this.up.irrigate) || 0,
-                            film: Number(this.up.film) || 0,
-                            Wm: Number(this.up.Wm) || 0,
-                            Gs: Number(this.up.Gs) || 0,
-                            coefficient: Number(this.up.coefficient) || 0,
-                            absorption: Number(this.up.absorption) || 0,
-                            output: Number(this.up.output) || 0,
-                            emissionIntensity: this.result.emissionIntensity,
-                            absorptionIntensity: this.result.absorptionIntensity,
-                            carbonSink: this.result.carbonSink
-                        };
-                        const putRes = await axios.put(`${API_BASE}${API_PATHS.CROP_ITEM}/${this.up.cropId}`, payload);
-                        const pr = putRes.data;
-                        if (pr && pr.ok === false) {
-                            alert(pr.message || '更新失败');
-                            return;
-                        }
-                        alert(this.calData.cropName+"农田生态系统"+this.up.month+"的碳排放比"+this.calData.month+"增加了"+this.emiAdd+"t，"+
-                            "碳吸收增加了"+this.absAdd+"t，"+"碳汇增加了"+this.carAdd+"t，");
-                        this.dialogFormVisible=false;
-                        this.getAll();
-                        this.resetForm('result');
-                        this.resetForm('up');
-                    } catch (err) {
-                        console.error(err);
-                        alert('更新失败：' + (err.response?.data?.message || err.message || '网络错误'));
-                    }
-                },
-                deletes(row){
-                    axios.delete(`${API_BASE}${API_PATHS.CROP_ITEM}/${row.cropId}`).then(res=>{
-                        alert(res.data);
-                        this.getAll();
-                    }).catch(err => {
-                        console.error(err);
-                        alert('删除失败：' + (err.response?.data?.message || err.message || '网络错误'));
-                    });
-                },
-                mohuSearch(){
-                    const q = (this.input || '').trim();
-                    if (!q) {
-                        this.getAll();
-                        return;
-                    }
-                    axios.get(`${API_BASE}${API_PATHS.CROP_LIKE}?cropName=${encodeURIComponent(q)}`).then(res=>{
-                        this.listData=res.data;
-                        console.log(this.listData)
-                    }).catch(err => {
-                        console.error(err);
-                        alert('查询失败：' + (err.response?.data?.message || err.message || '网络错误'));
-                    });
-                },
-                // 计算畜禽养殖碳排放
-                calculateLivestock() {
-                    // 验证输入
-                    const area = parseFloat(this.livestock.area) || 0;
-                    const pig = parseFloat(this.livestock.pig) || 0;
-                    const cattle = parseFloat(this.livestock.cattle) || 0;
-                    const sheep = parseFloat(this.livestock.sheep) || 0;
-                    const donkey = parseFloat(this.livestock.donkey) || 0;
-                    const poultry = parseFloat(this.livestock.poultry) || 0;
+    return {
+      loadingOperators: false,
+      loadingHistory: false,
+      calculating: false,
+      operators: [],
+      operatorSearch: '',
+      selectedOperatorKey: '',
+      formValues: {},
+      resultData: null,
+      historyList: [],
+      historyPage: 1,
+      historySize: 8,
+      historyTotal: 0,
+      historyKeyword: '',
+      detailDialogVisible: false,
+      detailRecord: null,
+      editingRecordId: null,
+      accessToken: sessionStorage.getItem('access_token') || ''
+    }
+  },
+  computed: {
+    selectedOperator() {
+      const key = this.selectedOperatorKey
+      if (!key) return null
+      return this.operators.find(item => item.name === key) || null
+    },
+    filteredOperators() {
+      const keyword = (this.operatorSearch || '').trim().toLowerCase()
+      if (!keyword) return this.operators
+      return this.operators.filter(item => {
+        const text = `${item.name} ${item.description} ${item.category}`.toLowerCase()
+        return text.indexOf(keyword) !== -1
+      })
+    },
+    groupedOperators() {
+      const groups = {}
+      this.filteredOperators.forEach(item => {
+        if (!groups[item.category]) groups[item.category] = []
+        groups[item.category].push(item)
+      })
+      return Object.keys(groups).map(name => ({
+        name,
+        items: groups[name]
+      }))
+    }
+  },
+  mounted() {
+    this.bootstrap()
+  },
+  methods: {
+    async bootstrap() {
+      if (!this.accessToken) {
+        this.$message.error('未识别到当前登录用户，请重新登录后再使用算子计算')
+        return
+      }
+      await this.loadOperators()
+      await this.loadHistory(1)
+    },
+    async loadOperators() {
+      this.loadingOperators = true
+      try {
+        const { data } = await axios.get(`${API_BASE}${API_PATHS.AGENT_OPERATORS}`)
+        const payload = data && data.data ? data.data : {}
+        const operators = Array.isArray(payload.operators) ? payload.operators : []
+        this.operators = operators.map(this.normalizeOperator)
+        if (this.operators.length && !this.selectedOperatorKey) {
+          this.selectOperator(this.operators[0])
+        }
+      } catch (error) {
+        this.$message.error(`加载算子失败：${this.extractError(error, '请确认 agent_service 已启动')}`)
+      } finally {
+        this.loadingOperators = false
+      }
+    },
+    normalizeOperator(raw) {
+      const params = Array.isArray(raw.parameters) ? raw.parameters : []
+      const category = this.inferCategory(raw.name)
+      return {
+        name: raw.name,
+        description: raw.description || '',
+        shortDescription: raw.description || '',
+        category,
+        parameters: params.map(this.normalizeField)
+      }
+    },
+    normalizeField(field) {
+      const options = this.extractOptions(field.description)
+      const type = field.type || 'string'
+      return {
+        name: field.name,
+        type,
+        required: !!field.required,
+        description: field.description || '',
+        label: FIELD_LABELS[field.name] || field.name,
+        options,
+        component: type === 'boolean'
+          ? 'switch'
+          : (options.length ? 'select' : ((type === 'number' || type === 'integer') ? 'number' : 'input')),
+        placeholder: field.description || `请输入 ${field.name}`,
+        defaultValue: this.buildDefaultValue(type, field.description, options)
+      }
+    },
+    buildDefaultValue(type, description, options) {
+      if (type === 'boolean') {
+        return String(description || '').indexOf('默认True') !== -1
+      }
+      if (options && options.length) {
+        return options[0]
+      }
+      return type === 'number' || type === 'integer' ? null : ''
+    },
+    extractOptions(description) {
+      const text = String(description || '')
+      const match = text.match(/[：:]\s*([^\n]+)$/)
+      if (!match) return []
+      const raw = match[1]
+      const hasSeparator = raw.indexOf('/') !== -1 || raw.indexOf('、') !== -1
+      if (!hasSeparator) return []
+      return raw
+        .split(/[\/、]/)
+        .map(item => item.trim())
+        .filter(Boolean)
+        .filter(item => item.indexOf('默认') === -1)
+    },
+    inferCategory(name) {
+      if (!name) return '其他'
+      if (name.indexOf('系数') !== -1) return '碳效系数'
+      if (name.indexOf('畜牧') !== -1 || name.indexOf('稻田') !== -1 || name.indexOf('灌溉') !== -1 || name.indexOf('土壤') !== -1 || name.indexOf('粪便') !== -1) {
+        return '畜牧与土壤'
+      }
+      if (name.indexOf('净碳汇') !== -1 || name.indexOf('当量') !== -1) return '综合换算'
+      if (name.indexOf('秸秆') !== -1 || name.indexOf('免耕') !== -1) return '生态扩展'
+      if (name.indexOf('xgboost') !== -1 || name.indexOf('sarima') !== -1 || name.indexOf('GHG') !== -1 || name.indexOf('ghg') !== -1) {
+        return '智能预测'
+      }
+      return '基础碳汇/排放'
+    },
+    selectOperator(operator) {
+      this.selectedOperatorKey = operator.name
+      this.resultData = null
+      this.formValues = {}
+      operator.parameters.forEach(field => {
+        this.$set(this.formValues, field.name, field.defaultValue)
+      })
+    },
+    resetCurrentForm() {
+      if (!this.selectedOperator) return
+      if (this.editingRecordId && this.detailRecord && this.detailRecord.id === this.editingRecordId) {
+        this.loadRecordForEdit(this.detailRecord)
+        return
+      }
+      this.selectOperator(this.selectedOperator)
+    },
+    cancelEditingRecord() {
+      this.editingRecordId = null
+      this.resetCurrentForm()
+    },
+    buildRequestParams() {
+      if (!this.selectedOperator) return null
+      const payload = {}
+      for (let i = 0; i < this.selectedOperator.parameters.length; i += 1) {
+        const field = this.selectedOperator.parameters[i]
+        const value = this.formValues[field.name]
+        if (field.required && (value === '' || value === null || value === undefined)) {
+          throw new Error(`请填写：${field.label}`)
+        }
+        if (value === '' || value === null || value === undefined) {
+          continue
+        }
+        if (field.type === 'number') {
+          payload[field.name] = Number(value)
+        } else if (field.type === 'integer') {
+          payload[field.name] = parseInt(value, 10)
+        } else if (field.type === 'boolean') {
+          payload[field.name] = !!value
+        } else {
+          payload[field.name] = value
+        }
+      }
+      return payload
+    },
+    async calculateOperator() {
+      if (!this.selectedOperator) {
+        this.$message.warning('请先选择算子')
+        return
+      }
+      let parameters = null
+      try {
+        parameters = this.buildRequestParams()
+      } catch (error) {
+        this.$message.warning(error.message || '参数不完整')
+        return
+      }
 
-                    // 计算各类畜禽的碳排放量
-                    const pigEmissions = pig * this.livestockCoefficients.pig;
-                    const cattleEmissions = cattle * this.livestockCoefficients.cattle;
-                    const sheepEmissions = sheep * this.livestockCoefficients.sheep;
-                    const donkeyEmissions = donkey * this.livestockCoefficients.donkey;
-                    const poultryEmissions = poultry * this.livestockCoefficients.poultry;
+      this.calculating = true
+      try {
+        const { data } = await axios.post(`${API_BASE}${API_PATHS.AGENT_CALCULATE}`, {
+          operator: this.selectedOperator.name,
+          parameters
+        })
+        if (!data || data.success !== true || !data.data || !data.data.result) {
+          throw new Error((data && data.error) || '算子执行失败')
+        }
+        this.resultData = data.data.result
+        if (this.editingRecordId) {
+          await this.updateRecord(parameters, this.resultData)
+          this.$message.success('计算完成，记录已更新')
+        } else {
+          await this.saveRecord(parameters, this.resultData)
+          this.$message.success('计算完成，已写入我的计算记录')
+        }
+      } catch (error) {
+        this.$message.error(`执行失败：${this.extractError(error, '请检查参数或服务状态')}`)
+      } finally {
+        this.calculating = false
+      }
+    },
+    buildRecordPayload(parameters, result) {
+      return {
+        operatorKey: this.selectedOperator.name,
+        operatorName: this.selectedOperator.name,
+        category: this.selectedOperator.category,
+        inputParams: parameters,
+        result
+      }
+    },
+    getAuthConfig(extra = {}) {
+      return {
+        ...extra,
+        headers: {
+          ...(extra.headers || {}),
+          Authorization: `Bearer ${this.accessToken}`
+        }
+      }
+    },
+    async saveRecord(parameters, result) {
+      const payload = this.buildRecordPayload(parameters, result)
+      const { data } = await axios.post(
+        `${API_BASE}${API_PATHS.OPERATOR_RECORDS}`,
+        payload,
+        this.getAuthConfig()
+      )
+      const body = this.unwrapApiData(data)
+      if (!body || body.ok !== true) {
+        throw new Error((body && body.message) || '计算记录保存失败')
+      }
+      await this.loadHistory(1)
+    },
+    async updateRecord(parameters, result) {
+      if (!this.editingRecordId) {
+        throw new Error('缺少待更新记录')
+      }
+      const payload = this.buildRecordPayload(parameters, result)
+      const { data } = await axios.put(
+        `${API_BASE}${API_PATHS.OPERATOR_RECORDS}/${this.editingRecordId}`,
+        payload,
+        this.getAuthConfig()
+      )
+      const body = this.unwrapApiData(data)
+      if (!body || body.ok !== true) {
+        throw new Error((body && body.message) || '计算记录更新失败')
+      }
+      await this.loadHistory(this.historyPage)
+      this.editingRecordId = null
+    },
+    async loadHistory(page) {
+      if (!this.accessToken) return
+      this.loadingHistory = true
+      if (page) this.historyPage = page
+      try {
+        const { data } = await axios.get(`${API_BASE}${API_PATHS.OPERATOR_RECORDS}`, this.getAuthConfig({
+          params: {
+            operatorName: this.historyKeyword || '',
+            page: this.historyPage,
+            size: this.historySize
+          }
+        }))
+        const body = this.unwrapApiData(data)
+        this.historyList = Array.isArray(body.records) ? body.records : []
+        this.historyTotal = Number(body.total) || 0
+      } catch (error) {
+        this.$message.error(`加载记录失败：${this.extractError(error, '网络异常')}`)
+      } finally {
+        this.loadingHistory = false
+      }
+    },
+    async deleteRecord(row) {
+      try {
+        await this.$confirm(`确认删除「${row.operatorName}」这条记录吗？`, '删除提示', {
+          type: 'warning'
+        })
+      } catch (error) {
+        return
+      }
 
-                    // 总碳排放量 (tC/年)
-                    const totalEmissions = pigEmissions + cattleEmissions + sheepEmissions + 
-                                          donkeyEmissions + poultryEmissions;
-
-                    // 碳排放因子 (tC/公顷/年)
-                    const emissionFactor = area > 0 ? totalEmissions / area : 0;
-
-                    // 更新结果
-                    this.livestockResult.totalEmissions = totalEmissions;
-                    this.livestockResult.emissionFactor = emissionFactor;
-
-                    // 显示详细结果
-                    let message = '畜禽养殖碳排放计算结果：\n\n';
-                    if (pig > 0) message += `猪：${pig}头 → ${pigEmissions.toFixed(3)} tC/年\n`;
-                    if (cattle > 0) message += `牛：${cattle}头 → ${cattleEmissions.toFixed(3)} tC/年\n`;
-                    if (sheep > 0) message += `羊：${sheep}头 → ${sheepEmissions.toFixed(3)} tC/年\n`;
-                    if (donkey > 0) message += `驴：${donkey}头 → ${donkeyEmissions.toFixed(3)} tC/年\n`;
-                    if (poultry > 0) message += `家禽：${poultry}只 → ${poultryEmissions.toFixed(3)} tC/年\n`;
-                    message += `\n总碳排放量：${totalEmissions.toFixed(3)} tC/年`;
-                    if (area > 0) {
-                        message += `\n碳排放因子：${emissionFactor.toFixed(3)} tC/公顷/年`;
-                    }
-
-                    alert(message);
-                },
-                // 重置畜禽养殖表单
-                resetLivestock() {
-                    this.livestock = {
-                        area: 0,
-                        pig: 0,
-                        cattle: 0,
-                        sheep: 0,
-                        donkey: 0,
-                        poultry: 0
-                    };
-                    this.livestockResult = {
-                        totalEmissions: 0,
-                        emissionFactor: 0
-                    };
-                },
-                // 预测区域农田CO2排放量
-                async predictCO2Emission() {
-                    // 验证输入
-                    if (!this.regionPrediction.province || !this.regionPrediction.city) {
-                        alert('请至少输入省份和城市信息');
-                        return;
-                    }
-                    
-                    try {
-                        this.co2PredictionResult.loading = true;
-                        
-                        // 构建请求数据
-                        const requestData = {
-                            '省': this.regionPrediction.province,
-                            '市': this.regionPrediction.city,
-                            '县': this.regionPrediction.county || '',
-                            '农田农作物总播种面积_千公顷': parseFloat(this.regionPrediction.totalArea) || 0,
-                            '小麦播种面积_千公顷': parseFloat(this.regionPrediction.wheatArea) || 0,
-                            '玉米播种面积_千公顷': parseFloat(this.regionPrediction.cornArea) || 0,
-                            '稻谷播种面积_千公顷': parseFloat(this.regionPrediction.riceArea) || 0,
-                            '大豆播种面积_千公顷': parseFloat(this.regionPrediction.soybeanArea) || 0,
-                            '小麦产量_万吨': parseFloat(this.regionPrediction.wheatYield) || 0,
-                            '玉米产量_万吨': parseFloat(this.regionPrediction.cornYield) || 0,
-                            '大豆产量_万吨': parseFloat(this.regionPrediction.soybeanYield) || 0,
-                            '稻谷产量_万吨': parseFloat(this.regionPrediction.riceYield) || 0
-                        };
-                        if (this.regionPrediction.predictionMethod === 'ml') {
-                            requestData.method = 'ml';
-                        }
-                        
-                        console.log('发送预测请求:', requestData);
-                        
-                        // 调用后端接口
-                        const response = await axios.post(`${API_BASE}${API_PATHS.PREDICTION_CO2}`, requestData);
-                        
-                        console.log('预测响应:', response.data);
-                        
-                        if (response.data.success) {
-                            this.co2PredictionResult.emission = response.data.data.co2_emission;
-                            this.co2PredictionResult.unit = response.data.data.unit || '';
-                            
-                            let message = `区域：${response.data.data.province}-${response.data.data.city}`;
-                            if (response.data.data.county) {
-                                message += `-${response.data.data.county}`;
-                            }
-                            message += `\n预测CO2排放量：${response.data.data.co2_emission.toFixed(2)} ${response.data.data.unit}`;
-                            if (response.data.data.co2_intensity_kg_per_mu != null) {
-                                message += `\n强度：${Number(response.data.data.co2_intensity_kg_per_mu).toFixed(4)} kg/亩`;
-                            }
-                            if (response.data.data.prediction_method) {
-                                message += `\n方法：${response.data.data.prediction_method}`;
-                            }
-                            alert(message);
-                        } else {
-                            alert('预测失败：' + (response.data.message || '未知错误'));
-                        }
-                    } catch (error) {
-                        console.error('预测请求失败:', error);
-                        alert('预测失败：' + (error.response?.data?.message || error.message || '网络错误'));
-                    } finally {
-                        this.co2PredictionResult.loading = false;
-                    }
-                },
-                // 重置区域预测表单
-                resetRegionPrediction() {
-                    this.regionPrediction = {
-                        predictionMethod: 'empirical',
-                        province: '',
-                        city: '',
-                        county: '',
-                        totalArea: 0,
-                        wheatArea: 0,
-                        cornArea: 0,
-                        riceArea: 0,
-                        soybeanArea: 0,
-                        wheatYield: 0,
-                        cornYield: 0,
-                        soybeanYield: 0,
-                        riceYield: 0
-                    };
-                    this.co2PredictionResult = {
-                        emission: 0,
-                        unit: '',
-                        loading: false
-                    };
-                },
-
-            }
-};
+      try {
+        const { data } = await axios.delete(
+          `${API_BASE}${API_PATHS.OPERATOR_RECORDS}/${row.id}`,
+          this.getAuthConfig()
+        )
+        const body = this.unwrapApiData(data)
+        if (!body || body.ok !== true) {
+          throw new Error((body && body.message) || '删除失败')
+        }
+        this.$message.success('记录已删除')
+        await this.loadHistory(this.historyPage)
+      } catch (error) {
+        this.$message.error(`删除失败：${this.extractError(error, '网络异常')}`)
+      }
+    },
+    showRecordDetail(row) {
+      this.detailRecord = row
+      this.detailDialogVisible = true
+    },
+    loadRecordForEdit(row) {
+      if (!row) return
+      const operator = this.operators.find(item => item.name === row.operatorKey || item.name === row.operatorName)
+      if (!operator) {
+        this.$message.warning('当前记录对应的算子已不可用')
+        return
+      }
+      const inputParams = this.parseInputParams(row.inputParamsJson)
+      this.selectOperator(operator)
+      operator.parameters.forEach(field => {
+        const rawValue = inputParams[field.name]
+        if (rawValue === undefined || rawValue === null || rawValue === '') return
+        if (field.type === 'number') {
+          this.$set(this.formValues, field.name, Number(rawValue))
+        } else if (field.type === 'integer') {
+          this.$set(this.formValues, field.name, parseInt(rawValue, 10))
+        } else if (field.type === 'boolean') {
+          this.$set(this.formValues, field.name, !!rawValue)
+        } else {
+          this.$set(this.formValues, field.name, rawValue)
+        }
+      })
+      this.editingRecordId = row.id
+      this.detailRecord = row
+      this.detailDialogVisible = false
+      this.resultData = {
+        value: row.resultValue,
+        unit: row.resultUnit,
+        formula: row.resultFormula,
+        description: row.resultDescription,
+        reasoning: row.resultReasoning
+      }
+      this.$message.info(`已载入记录 #${row.id}，修改参数后可直接更新`)
+    },
+    parseInputParams(value) {
+      if (!value) return {}
+      if (typeof value === 'object') return value
+      try {
+        return JSON.parse(value)
+      } catch (error) {
+        return {}
+      }
+    },
+    formatNumber(value) {
+      if (value === null || value === undefined || value === '') return '-'
+      const num = Number(value)
+      if (!Number.isFinite(num)) return String(value)
+      return num.toLocaleString('zh-CN', {
+        maximumFractionDigits: 4
+      })
+    },
+    formatDate(value) {
+      if (!value) return '-'
+      const text = String(value).replace('T', ' ')
+      return text.length > 19 ? text.slice(0, 19) : text
+    },
+    prettyJson(value) {
+      if (!value) return '{}'
+      if (typeof value === 'string') {
+        try {
+          return JSON.stringify(JSON.parse(value), null, 2)
+        } catch (error) {
+          return value
+        }
+      }
+      return JSON.stringify(value, null, 2)
+    },
+    unwrapApiData(payload) {
+      if (payload && typeof payload === 'object' && Object.prototype.hasOwnProperty.call(payload, 'data') && Object.prototype.hasOwnProperty.call(payload, 'code')) {
+        return payload.data || {}
+      }
+      return payload || {}
+    },
+    extractError(error, fallback) {
+      return (error && error.response && error.response.data && (error.response.data.message || error.response.data.error))
+        || (error && error.message)
+        || fallback
+    }
+  }
+}
 </script>
 
 <style lang="less" scoped>
-.calculate-page {
-  padding: 20px;
-  background: #f5f7fa;
+.operator-page {
+  padding: 24px;
+  background: #f4f8f4;
+  min-height: 100vh;
 }
 
-/* ===== 公式卡片 ===== */
-.formula-card {
-  padding: 20px;
-  margin-bottom: 20px;
-  border-radius: 12px;
+.hero-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: stretch;
+  padding: 28px 30px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #214d30, #2f6b40 58%, #4d9264);
+  color: #fff;
+  box-shadow: 0 18px 48px rgba(34, 77, 48, 0.16);
 }
 
-.formula-title {
-  font-size: 22px;
-  font-weight: bold;
-  color: #2b7a3b;
-  margin-bottom: 10px;
-}
-
-.formula-box p {
-  text-align: left;
-  line-height: 1.9;
-  color: #333;
-  font-size: 15px;
-}
-
-.field-hint {
-  display: block;
+.hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
   font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
+  letter-spacing: 0.08em;
 }
 
-/* ===== 表格（绿色扁平风）===== */
-.coeff-table-container {
+.hero-panel h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.hero-panel p {
+  margin: 0;
+  max-width: 720px;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.7;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 160px));
+  gap: 14px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-label {
+  margin-top: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.main-grid {
   margin-top: 20px;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 20px;
 }
 
-.coeff-table {
+.operator-sidebar,
+.history-card,
+.workspace-card {
+  border: 1px solid #e0ebe2;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.operator-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 760px;
+  overflow: hidden;
+}
+
+.sidebar-top {
+  padding: 18px;
+  border-bottom: 1px solid #edf3ee;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #203c28;
+}
+
+.panel-subtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #718274;
+}
+
+.editing-inline {
+  display: inline-block;
+  margin-left: 10px;
+  color: #4d8a60;
+  font-weight: 600;
+}
+
+.operator-groups {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.operator-group + .operator-group {
+  margin-top: 18px;
+}
+
+.group-name {
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #6e836f;
+  letter-spacing: 0.06em;
+}
+
+.operator-item {
   width: 100%;
-  border-collapse: collapse;
+  text-align: left;
+  padding: 14px 14px 13px;
+  border: 1px solid #e2ebe3;
+  border-radius: 14px;
+  background: #fafcfb;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.operator-item + .operator-item {
   margin-top: 10px;
 }
 
-.coeff-table th,
-.coeff-table td {
-  border: 1px solid #cce7cc;
-  padding: 10px;
-  text-align: center;
+.operator-item:hover {
+  border-color: #b9d3bf;
+  background: #f4faf5;
 }
 
-.coeff-table th {
-  background: #e9f7e9;
-  font-weight: bold;
+.operator-item.active {
+  border-color: #4d8a60;
+  background: linear-gradient(135deg, rgba(77, 138, 96, 0.12), rgba(77, 138, 96, 0.04));
+  box-shadow: 0 10px 24px rgba(77, 138, 96, 0.12);
 }
 
-/* ===== 搜索栏 + 按钮区域 ===== */
-.action-bar {
-  display: flex;
-  justify-content: space-between;
-  margin: 20px 0;
-}
-
-.search-box {
-  width: 260px;
-}
-
-/* 三种绿色按钮 */
-.btn-green-1 {
-  background: #3da361 !important;
-  border-color: #3da361 !important;
-  color: white !important;
-}
-
-.btn-green-2 {
-  background: #4bb56f !important;
-  border-color: #4bb56f !important;
-  color: white !important;
-}
-
-.btn-green-3 {
-  background: #63c57f !important;
-  border-color: #63c57f !important;
-  color: white !important;
-}
-
-.btn-area {
-  display: flex;
-  gap: 12px;
-}
-
-/* ===== 列表 ===== */
-.table-card {
-  padding: 15px;
-  border-radius: 12px;
-}
-
-.data-table {
+.operator-item-name {
+  display: block;
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #1d3a26;
 }
 
-/* 修复乱码：强制中文字体 */
-.data-table * {
-  font-family: "Microsoft YaHei", "PingFang SC", sans-serif !important;
+.operator-item-desc {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #758776;
 }
 
-/* ===== 分页 ===== */
-.pagination {
-  margin-top: 15px;
-  text-align: center;
+.workspace {
+  min-width: 0;
 }
 
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+  gap: 20px;
+}
+
+.workspace-card {
+  min-height: 560px;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.operator-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #f3f8f4;
+  color: #35533d;
+  font-size: 12px;
+}
+
+.dynamic-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.field-desc {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #8a9a8c;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.result-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.result-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #edf7ef, #f7fbf8);
+}
+
+.result-value {
+  font-size: 34px;
+  font-weight: 700;
+  color: #20492e;
+  line-height: 1;
+}
+
+.result-unit {
+  font-size: 14px;
+  color: #69806f;
+}
+
+.result-summary {
+  font-size: 14px;
+  line-height: 1.75;
+  color: #425546;
+}
+
+.result-block {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f9fbf9;
+  border: 1px solid #e7efea;
+}
+
+.result-block-title,
+.detail-title {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #264631;
+}
+
+.result-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, "Microsoft YaHei", monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #425546;
+}
+
+.result-text {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #425546;
+}
+
+.history-card {
+  margin-top: 20px;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-search {
+  width: 220px;
+}
+
+.history-table {
+  width: 100%;
+}
+
+.history-table /deep/ .cell {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+.history-table /deep/ .el-table__body-wrapper {
+  overflow-x: hidden !important;
+}
+
+.history-pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 18px;
+}
+
+.danger-text {
+  color: #d9534f;
+}
+
+.detail-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-line {
+  font-size: 14px;
+  color: #334a39;
+}
+
+.detail-section {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f8fbf9;
+  border: 1px solid #e6efe8;
+}
+
+@media (max-width: 1360px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1180px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .operator-sidebar {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .operator-page {
+    padding: 16px;
+  }
+
+  .hero-panel {
+    flex-direction: column;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dynamic-form {
+    grid-template-columns: 1fr;
+  }
+
+  .history-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .history-search {
+    width: 100%;
+  }
+}
 </style>

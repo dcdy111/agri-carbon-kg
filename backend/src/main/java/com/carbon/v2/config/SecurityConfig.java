@@ -28,6 +28,7 @@ public class SecurityConfig {
                 // 注册页“检查账号是否可用”属于公共能力：不需要登录态
                 .antMatchers(HttpMethod.GET, "/api/v1/users/check").permitAll()
                 .antMatchers("/api/v1/portal/**").permitAll()
+                .antMatchers("/operator-records/**", "/api/v1/operator-records/**").authenticated()
                 .antMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
                 // 门户业务接口：前端未统一带 JWT，匿名可访问（后续可按模块收紧）
                 .antMatchers("/crop/**", "/crops/**", "/carbon/**", "/knowledge/**",
@@ -50,4 +51,3 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
-

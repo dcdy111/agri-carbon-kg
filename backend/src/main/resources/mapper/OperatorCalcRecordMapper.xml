@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.carbon.v2.api.v1.mapper.OperatorCalcRecordMapper">
+
+    <resultMap id="OperatorCalcRecordMap" type="com.carbon.v2.api.v1.entity.OperatorCalcRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="operator_key" property="operatorKey"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="category" property="category"/>
+        <result column="input_params_json" property="inputParamsJson"/>
+        <result column="result_value" property="resultValue"/>
+        <result column="result_unit" property="resultUnit"/>
+        <result column="result_formula" property="resultFormula"/>
+        <result column="result_description" property="resultDescription"/>
+        <result column="result_reasoning" property="resultReasoning"/>
+        <result column="summary" property="summary"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <sql id="cols">
+        id, user_id, operator_key, operator_name, category, input_params_json,
+        result_value, result_unit, result_formula, result_description, result_reasoning,
+        summary, created_at
+    </sql>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*)
+        FROM operator_calc_record
+        WHERE user_id = #{userId}
+        <if test="operatorName != null and operatorName != ''">
+            AND operator_name LIKE CONCAT('%', #{operatorName}, '%')
+        </if>
+    </select>
+
+    <select id="selectPageByUserId" resultMap="OperatorCalcRecordMap">
+        SELECT <include refid="cols"/>
+        FROM operator_calc_record
+        WHERE user_id = #{userId}
+        <if test="operatorName != null and operatorName != ''">
+            AND operator_name LIKE CONCAT('%', #{operatorName}, '%')
+        </if>
+        ORDER BY id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findById" resultMap="OperatorCalcRecordMap">
+        SELECT <include refid="cols"/>
+        FROM operator_calc_record
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO operator_calc_record (
+            user_id, operator_key, operator_name, category, input_params_json,
+            result_value, result_unit, result_formula, result_description, result_reasoning,
+            summary
+        ) VALUES (
+            #{userId}, #{operatorKey}, #{operatorName}, #{category}, #{inputParamsJson},
+            #{resultValue}, #{resultUnit}, #{resultFormula}, #{resultDescription}, #{resultReasoning},
+            #{summary}
+        )
+    </insert>
+
+    <update id="updateByIdAndUserId">
+        UPDATE operator_calc_record
+        SET operator_key = #{operatorKey},
+            operator_name = #{operatorName},
+            category = #{category},
+            input_params_json = #{inputParamsJson},
+            result_value = #{resultValue},
+            result_unit = #{resultUnit},
+            result_formula = #{resultFormula},
+            result_description = #{resultDescription},
+            result_reasoning = #{resultReasoning},
+            summary = #{summary}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteByIdAndUserId">
+        DELETE FROM operator_calc_record
+        WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+</mapper>
