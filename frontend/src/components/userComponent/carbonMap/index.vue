@@ -10,16 +10,21 @@
         <li>
           <div class="boxall" style="height: 3.2rem">
             <div class="alltitle">全国粮食生产碳排放长期趋势（1997-2020）</div>
+            <div class="panel-note-inline">展示全国粮食生产碳排放总量与年度增速</div>
             <div class="allnav" id="echart1"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
-            <div class="alltitle">全国农业投入与产出变化指数（2016=100）</div>
+            <div class="panel-head panel-head-stack">
+              <div class="alltitle alltitle-compact">全国粮食生产相关投入与产出变化指数（以2016年为基期）</div>
+              <div class="panel-note">将 2016 年统一记为 100，用于观察粮食生产相关投入与产出变化节奏</div>
+            </div>
             <div class="allnav" id="echart2"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
             <div class="alltitle">FAOSTAT Farm gate 温室气体构成（{{ farmGateYear }}）</div>
+            <div class="panel-note-inline">用于提供全国农业温室气体构成参考，不等同于粮食生产碳排放口径</div>
             <div style="height: 100%; width: 100%">
               <div class="sy" id="fb1"></div>
               <div class="sy" id="fb2"></div>
@@ -64,17 +69,20 @@
         </li>
         <li>
           <div class="boxall" style="height: 3.2rem">
-            <div class="alltitle">全国农业碳效代理指标</div>
+            <div class="alltitle">全国粮食生产相关投入强度代理指标</div>
+            <div class="panel-note-inline">反映单位粮食产出对应的化肥、灌溉与农膜投入强度</div>
             <div class="allnav" id="echart4"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
-            <div class="alltitle">2020年高排放省份碳源结构拆解</div>
+            <div class="alltitle">2020年高排放省份排放来源结构</div>
+            <div class="panel-note-inline">比较高排放省份在农资、土地、秸秆与水稻过程中的来源差异</div>
             <div class="allnav" id="echart5"></div>
             <div class="boxfoot"></div>
           </div>
           <div class="boxall" style="height: 3.2rem">
             <div class="alltitle">2020年全国高排放省份 TOP10</div>
+            <div class="panel-note-inline">默认强调头部省份，悬停可查看具体数值</div>
             <div class="allnav" id="echart6"></div>
             <div class="boxfoot"></div>
           </div>
@@ -178,6 +186,37 @@ html {
 .carbon-map-container {
   background: #1a3a25;
   min-height: 100vh;
+}
+
+.panel-note-inline {
+  margin: 0.02rem 0 0.06rem;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.11rem;
+  line-height: 1.4;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.12rem;
+}
+
+.panel-head-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.04rem;
+}
+
+.alltitle-compact {
+  line-height: 1.25;
+}
+
+.panel-note {
+  color: rgba(201, 226, 255, 0.72);
+  font-size: 0.12rem;
+  line-height: 1.35;
 }
 
 .map {

@@ -11,7 +11,7 @@
           <div class="boxall" style="height: 2.65rem">
             <div class="panel-head panel-head-stack">
               <div class="alltitle alltitle-compact">西南四省市粮食生产碳排放</div>
-              <div class="panel-note">固定对照 1997 与 2020，口径为粮食生产碳排放</div>
+              <div class="panel-note">固定对照 1997 与 2020，口径统一为粮食生产碳排放</div>
             </div>
             <div class="boxnav" id="sinkEmissionChart"></div>
           </div>
@@ -24,6 +24,7 @@
                 <button class="step-btn" :disabled="!canShiftYear(cropYears, selectedCropYear, 1)" @click="shiftYear('crop', cropYears, 1)">›</button>
               </div>
             </div>
+            <div class="panel-note-inline">以分年切换方式查看西南四省市主要粮食与经济作物产量对比</div>
             <div class="boxnav boxnav-tall" id="sinkCropChart"></div>
           </div>
         </li>
@@ -55,7 +56,7 @@
           <div class="boxall map-panel" style="height: 3.55rem">
             <div class="panel-head panel-head-stack">
               <div class="alltitle">西南区域双时点版图</div>
-              <div class="map-note">左侧 1997，右侧 2020，悬停查看省份数据</div>
+              <div class="map-note">左侧 1997，右侧 2020，突出西南区域对照并支持悬停查看数据</div>
             </div>
             <div class="boxnav map-compare-nav">
               <div class="map-mini-panel">
@@ -70,13 +71,14 @@
           </div>
           <div class="boxall" style="height: 2.95rem">
             <div class="panel-head">
-              <div class="alltitle">单位农业产值化肥投入代理图</div>
+              <div class="alltitle">西南单位农业产值化肥投入代理对比</div>
               <div class="year-stepper">
                 <button class="step-btn" :disabled="!canShiftYear(efficiencyYears, selectedEfficiencyYear, -1)" @click="shiftYear('efficiency', efficiencyYears, -1)">‹</button>
                 <span class="step-label">{{ selectedEfficiencyYear }}</span>
                 <button class="step-btn" :disabled="!canShiftYear(efficiencyYears, selectedEfficiencyYear, 1)" @click="shiftYear('efficiency', efficiencyYears, 1)">›</button>
               </div>
             </div>
+            <div class="panel-note-inline">用农业产值与化肥投入的关系近似观察区域碳效差异</div>
             <div class="boxnav" id="sinkEfficiencyChart"></div>
           </div>
         </li>
@@ -90,24 +92,26 @@
                 <button class="step-btn" :disabled="!canShiftYear(areaYears, selectedAreaYear, 1)" @click="shiftYear('area', areaYears, 1)">›</button>
               </div>
             </div>
+            <div class="panel-note-inline">按年份切换播种面积结构，辅助解释产量与排放差异</div>
             <div class="boxnav" id="sinkAreaChart"></div>
           </div>
           <div class="boxall" style="height: 2.7rem">
             <div class="panel-head panel-head-stack">
               <div class="alltitle alltitle-compact">西南四省市排放来源对比</div>
-              <div class="panel-note">每个省展示 1997 与 2020 两根堆叠柱，直接比较结构变化</div>
+              <div class="panel-note">每个省展示 1997 与 2020 两根堆叠柱，直接比较排放来源结构变化</div>
             </div>
             <div class="boxnav" id="sinkStructureChart"></div>
           </div>
           <div class="boxall" style="height: 2.9rem">
             <div class="panel-head">
-              <div class="alltitle">西南畜产品产量补充视图</div>
+              <div class="alltitle">西南畜产品产量补充对比</div>
               <div class="year-stepper">
                 <button class="step-btn" :disabled="!canShiftYear(livestockYears, selectedLivestockYear, -1)" @click="shiftYear('livestock', livestockYears, -1)">‹</button>
                 <span class="step-label">{{ selectedLivestockYear }}</span>
                 <button class="step-btn" :disabled="!canShiftYear(livestockYears, selectedLivestockYear, 1)" @click="shiftYear('livestock', livestockYears, 1)">›</button>
               </div>
             </div>
+            <div class="panel-note-inline">作为区域农业基础补充信息，不直接用于粮食生产碳排放核算</div>
             <div class="boxnav" id="sinkLivestockChart"></div>
           </div>
         </li>
@@ -298,6 +302,13 @@ html {
   color: rgba(255, 255, 255, 0.62);
   font-size: 0.12rem;
   line-height: 1.45;
+}
+
+.panel-note-inline {
+  margin: -0.06rem 0 0.06rem;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.11rem;
+  line-height: 1.4;
 }
 
 .panel-head-stack .panel-note,

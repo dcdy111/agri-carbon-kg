@@ -92,12 +92,45 @@ function shortName(name) {
     .replace("塑料薄膜", "农膜");
 }
 
+function formatValue(value, digits = 1) {
+  const number = Number(value || 0);
+  return Number.isFinite(number) ? number.toFixed(digits) : "0.0";
+}
+
+function bindAutoTooltip(chart, seriesIndex, dataLength, delay = 2200, showTip = false) {
+  if (!chart || !dataLength) return;
+  if (chart.__carbonTipTimer) clearInterval(chart.__carbonTipTimer);
+  let currentIndex = -1;
+  const tick = () => {
+    chart.dispatchAction({ type: "downplay", seriesIndex });
+    currentIndex = (currentIndex + 1) % dataLength;
+    chart.dispatchAction({ type: "highlight", seriesIndex, dataIndex: currentIndex });
+    if (showTip) {
+      chart.dispatchAction({ type: "showTip", seriesIndex, dataIndex: currentIndex });
+    }
+  };
+  tick();
+  chart.__carbonTipTimer = setInterval(tick, delay);
+}
+
 function initTrendChart(payload) {
   const chart = useChart("echart1");
   if (!chart) return;
   const trend = payload.charts?.nationalTrend || {};
   chart.setOption({
-    tooltip: { trigger: "axis" },
+    tooltip: {
+      trigger: "axis",
+      formatter(params) {
+        const year = params?.[0]?.axisValueLabel || "";
+        const total = params?.[0]?.data ?? 0;
+        const growth = params?.[1]?.data;
+        return [
+          `<strong>${year}年</strong>`,
+          `粮食生产碳排放：${formatValue(total, 2)} 万吨`,
+          `年度增速：${growth == null ? "—" : `${formatValue(growth, 2)}%`}`,
+        ].join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       textStyle: { color: "rgba(255,255,255,.72)", fontSize: 12 },
@@ -142,13 +175,30 @@ function initTrendChart(payload) {
             { offset: 1, color: "#0f7bff" },
           ]),
         },
+        markPoint: {
+          symbol: "circle",
+          symbolSize: 26,
+          itemStyle: { color: "#ffe36c" },
+          label: { color: "#04111f", fontSize: 10, formatter: "最新" },
+          data: trend.years?.length
+            ? [
+                {
+                  coord: [
+                    trend.years[trend.years.length - 1],
+                    trend.emissionWanTon?.[trend.emissionWanTon.length - 1] || 0,
+                  ],
+                },
+              ]
+            : [],
+        },
       },
       {
         name: "同比增速",
         type: "line",
         yAxisIndex: 1,
         smooth: true,
-        showSymbol: false,
+        showSymbol: true,
+        symbolSize: 5,
         data: trend.growthPct || [],
         lineStyle: { color: "#ffde72", width: 2 },
         areaStyle: {
@@ -170,7 +220,17 @@ function initInputOutputChart(payload) {
   const colors = ["#2fd3c4", "#58b3ff", "#ffb347", "#9b7dff"];
   const legendData = (io.series || []).map((item) => item.shortName || shortName(item.name));
   chart.setOption({
-    tooltip: { trigger: "axis" },
+    tooltip: {
+      trigger: "axis",
+      formatter(params) {
+        const year = params?.[0]?.axisValueLabel || "";
+        const lines = [`<strong>${year}年（2016=100）</strong>`];
+        params.forEach((item) => {
+          lines.push(`${item.marker}${item.seriesName}：${formatValue(item.data, 1)}`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 2,
       left: "center",
@@ -231,7 +291,13 @@ function initFarmGateDonuts(payload) {
         textStyle: { color: "#fff", fontSize: 18, fontWeight: 600 },
         subtextStyle: { color: "rgba(255,255,255,.62)", fontSize: 12 },
       },
-      tooltip: { trigger: "item", formatter: "{b}: {c}%" },
+      tooltip: {
+        trigger: "item",
+        formatter(params) {
+          if (params.name === "其他") return "";
+          return `${farmGate.year || ""}年 ${params.name}：${formatValue(params.value, 1)}%`;
+        },
+      },
       series: [
         {
           type: "pie",
@@ -270,7 +336,17 @@ function initEfficiencyChart(payload) {
   };
   const legendData = (efficiency.series || []).map((item) => aliasMap[item.name] || item.name);
   chart.setOption({
-    tooltip: { trigger: "axis" },
+    tooltip: {
+      trigger: "axis",
+      formatter(params) {
+        const year = params?.[0]?.axisValueLabel || "";
+        const lines = [`<strong>${year}年</strong>`];
+        params.forEach((item) => {
+          lines.push(`${item.marker}${item.seriesName}：${formatValue(item.data, 2)}`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 2,
       left: "center",
@@ -316,7 +392,19 @@ function initSourceChart(payload) {
   const source = payload.charts?.topSource2020 || {};
   const colors = ["#36c7ff", "#59e0a6", "#ffc96b", "#9e85ff"];
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const province = params?.[0]?.axisValueLabel || "";
+        const total = params.reduce((sum, item) => sum + Number(item.data || 0), 0);
+        const lines = [`<strong>${province}</strong>`, `2020年粮食生产碳排放：${formatValue(total, 2)} 万吨`];
+        params.forEach((item) => {
+          lines.push(`${item.marker}${item.seriesName}：${formatValue(item.data, 2)} 万吨`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       icon: "roundRect",
@@ -355,8 +443,16 @@ function initRankingChart(payload) {
   if (!chart) return;
   const ranking = payload.charts?.provinceRanking2020 || [];
   const sorted = [...ranking].sort((a, b) => a.value - b.value);
+  const topHighlightStart = Math.max(0, sorted.length - 3);
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const item = sorted[params?.[0]?.dataIndex || 0];
+        return `<strong>${item?.name || ""}</strong><br/>2020年粮食生产碳排放：${formatValue(item?.value, 2)} 万吨`;
+      },
+    },
     grid: { left: "18%", right: "10%", top: 20, bottom: 14, containLabel: true },
     xAxis: {
       type: "value",
@@ -375,7 +471,19 @@ function initRankingChart(payload) {
     series: [
       {
         type: "bar",
-        data: sorted.map((item) => item.value),
+        data: sorted.map((item, index) => ({
+          value: item.value,
+          itemStyle:
+            index >= topHighlightStart
+              ? {
+                  borderRadius: [0, 6, 6, 0],
+                  color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                    { offset: 0, color: "#ffe27a" },
+                    { offset: 1, color: "#ff9f43" },
+                  ]),
+                }
+              : undefined,
+        })),
         barMaxWidth: 14,
         itemStyle: {
           borderRadius: [0, 6, 6, 0],
@@ -409,7 +517,8 @@ function initMapChart(payload) {
 
   function buildOption(year) {
     const mapData = mapInfo.valuesByYear?.[year] || [];
-    const topSpots = mapData
+    const rankedData = [...mapData].sort((a, b) => b.value - a.value);
+    const topSpots = rankedData
       .slice(0, 4)
       .map((item) => ({
         name: item.name,
@@ -424,7 +533,14 @@ function initMapChart(payload) {
         extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
         formatter(params) {
           const value = Array.isArray(params.value) ? params.value[2] : params.value;
-          return `${params.name}<br/>${year}：${value || 0} 万吨`;
+          const rank = rankedData.findIndex((item) => item.name === params.name);
+          return [
+            `<strong>${params.name}</strong>`,
+            `${year}年粮食生产碳排放：${formatValue(value, 2)} 万吨`,
+            rank >= 0 ? `省级排序：第 ${rank + 1} 位` : "",
+          ]
+            .filter(Boolean)
+            .join("<br/>");
         },
       },
       visualMap: {
@@ -478,6 +594,8 @@ function initMapChart(payload) {
   chart2020.setOption(buildOption("2020"));
   bindResize(chart1997);
   bindResize(chart2020);
+  bindAutoTooltip(chart1997, 0, (mapInfo.valuesByYear?.["1997"] || []).length);
+  bindAutoTooltip(chart2020, 0, (mapInfo.valuesByYear?.["2020"] || []).length);
 }
 
 export function initCarbonMapCharts() {

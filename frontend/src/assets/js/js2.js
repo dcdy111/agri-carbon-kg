@@ -65,6 +65,27 @@ function getYearValue(group, yearKey, region, indicator) {
   return group?.valuesByYear?.[String(yearKey)]?.[region]?.[indicator] ?? 0;
 }
 
+function formatValue(value, digits = 1) {
+  const number = Number(value || 0);
+  return Number.isFinite(number) ? number.toFixed(digits) : "0.0";
+}
+
+function bindAutoTooltip(chart, seriesIndex, dataLength, delay = 2400, showTip = false) {
+  if (!chart || !dataLength) return;
+  if (chart.__sinkTipTimer) clearInterval(chart.__sinkTipTimer);
+  let currentIndex = -1;
+  const tick = () => {
+    chart.dispatchAction({ type: "downplay", seriesIndex });
+    currentIndex = (currentIndex + 1) % dataLength;
+    chart.dispatchAction({ type: "highlight", seriesIndex, dataIndex: currentIndex });
+    if (showTip) {
+      chart.dispatchAction({ type: "showTip", seriesIndex, dataIndex: currentIndex });
+    }
+  };
+  tick();
+  chart.__sinkTipTimer = setInterval(tick, delay);
+}
+
 function initEmissionChart(payload) {
   const chart = useChart("sinkEmissionChart");
   if (!chart) return;
@@ -75,7 +96,22 @@ function initEmissionChart(payload) {
   const regions = latestData.map((item) => item.name);
   const baseMap = Object.fromEntries(baseData.map((item) => [item.name, item.value]));
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const region = params?.[0]?.axisValueLabel || "";
+        const base = params?.[0]?.data ?? 0;
+        const latest = params?.[1]?.data ?? 0;
+        const delta = latest - base;
+        return [
+          `<strong>${region}</strong>`,
+          `${baseYear}年：${formatValue(base, 2)} 万吨`,
+          `${latestYear}年：${formatValue(latest, 2)} 万吨`,
+          `变化：${delta >= 0 ? "+" : ""}${formatValue(delta, 2)} 万吨`,
+        ].join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       right: 0,
@@ -120,10 +156,20 @@ function initEmissionChart(payload) {
             { offset: 1, color: "#1f81ff" },
           ]),
         },
+        label: {
+          show: true,
+          position: "top",
+          color: "rgba(255,255,255,.85)",
+          fontSize: 10,
+          formatter(value) {
+            return formatValue(value.data, 1);
+          },
+        },
       },
     ],
   });
   bindResize(chart);
+  bindAutoTooltip(chart, 1, regions.length);
 }
 
 function initCropYieldChart(payload) {
@@ -135,7 +181,18 @@ function initCropYieldChart(payload) {
   const regions = group.regions || SOUTHWEST;
   const colors = ["#58d5ff", "#7dffb6", "#ffc86b", "#9e85ff"];
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const crop = params?.[0]?.axisValueLabel || "";
+        const lines = [`<strong>${selectedYear}年 ${crop}</strong>`];
+        params.forEach((item) => {
+          lines.push(`${item.marker}${item.seriesName}：${formatValue(item.data, 2)} 万吨`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
@@ -176,7 +233,18 @@ function initAreaChart(payload) {
   const regions = group.regions || SOUTHWEST;
   const colors = ["#00d8a8", "#43b8ff", "#ffd36a", "#8f75ff"];
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const crop = params?.[0]?.axisValueLabel || "";
+        const lines = [`<strong>${selectedYear}年 ${crop}</strong>`];
+        params.forEach((item) => {
+          lines.push(`${item.marker}${item.seriesName}：${formatValue(item.data, 2)} 千公顷`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
@@ -218,7 +286,18 @@ function initStructureChart(payload) {
   const colors = ["#43c7ff", "#65e6a3", "#ffc96b", "#ff8c8c"];
   const categories = SOUTHWEST.flatMap((region) => years.map((year) => `${region}\n${year}`));
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const label = params?.[0]?.axisValueLabel || "";
+        const lines = [`<strong>${label.replace("\n", " ")}</strong>`];
+        params.forEach((item) => {
+          lines.push(`${item.marker}${item.seriesName}：${formatValue(item.data, 2)} 万吨`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
@@ -273,9 +352,9 @@ function initEfficiencyChart(payload) {
         const point = points[params.dataIndex] || {};
         return [
           `<strong>${point.region || ""}</strong>`,
-          `农业产值：${point.output || 0} 亿元`,
-          `化肥投入：${point.fertilizer || 0} 万吨`,
-          `单位产值化肥投入：${point.ratio || 0} 万吨/亿元`,
+          `${selectedYear}年农业产值：${formatValue(point.output, 2)} 亿元`,
+          `${selectedYear}年化肥投入：${formatValue(point.fertilizer, 2)} 万吨`,
+          `单位产值化肥投入：${formatValue(point.ratio, 4)} 万吨/亿元`,
         ].join("<br/>");
       },
     },
@@ -312,6 +391,9 @@ function initEfficiencyChart(payload) {
             return points[params.dataIndex]?.region || "";
           },
           color: "#fff",
+          backgroundColor: "rgba(5,20,35,0.58)",
+          borderRadius: 10,
+          padding: [2, 6],
         },
         itemStyle: {
           color(params) {
@@ -335,7 +417,18 @@ function initLivestockChart(payload) {
   const regions = group.regions || SOUTHWEST;
   const colors = ["#4dd8ff", "#7dffb6", "#ffd36a", "#9b7dff"];
   chart.setOption({
-    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      formatter(params) {
+        const item = params?.[0]?.axisValueLabel || "";
+        const lines = [`<strong>${selectedYear}年 ${item}</strong>`];
+        params.forEach((seriesItem) => {
+          lines.push(`${seriesItem.marker}${seriesItem.seriesName}：${formatValue(seriesItem.data, 2)}`);
+        });
+        return lines.join("<br/>");
+      },
+    },
     legend: {
       top: 0,
       textStyle: { color: "rgba(255,255,255,.72)", fontSize: 11 },
@@ -385,6 +478,7 @@ function initSouthwestMap(payload) {
       dataByName[item.name] = item.value;
     });
     const mapData = SOUTHWEST.map((name) => ({ name, value: dataByName[name] || 0 }));
+    const ranked = [...mapData].sort((a, b) => b.value - a.value);
     const scatter = SOUTHWEST.map((name) => ({
       name,
       value: (PROVINCE_CENTER[name] || []).concat(dataByName[name] || 0),
@@ -396,7 +490,14 @@ function initSouthwestMap(payload) {
         extraCssText: "max-width: 220px; white-space: normal; line-height: 1.6;",
         formatter(params) {
           const value = Array.isArray(params.value) ? params.value[2] : params.value;
-          return `${params.name}<br/>${selectedYear}：${value || 0} 万吨`;
+          const rank = ranked.findIndex((item) => item.name === params.name);
+          return [
+            `<strong>${params.name}</strong>`,
+            `${selectedYear}年粮食生产碳排放：${formatValue(value, 2)} 万吨`,
+            rank >= 0 ? `西南区域排序：第 ${rank + 1} 位` : "",
+          ]
+            .filter(Boolean)
+            .join("<br/>");
         },
       },
       visualMap: {
@@ -456,6 +557,8 @@ function initSouthwestMap(payload) {
   chart2020.setOption(buildOption(years[1] || years[0]));
   bindResize(chart1997);
   bindResize(chart2020);
+  bindAutoTooltip(chart1997, 0, SOUTHWEST.length);
+  bindAutoTooltip(chart2020, 0, SOUTHWEST.length);
 }
 
 export function initCarbonSinkCharts() {
